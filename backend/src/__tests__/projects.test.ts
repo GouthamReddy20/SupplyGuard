@@ -9,6 +9,7 @@ import {
   createProjectService,
   type ProjectRecord,
   type ProjectRepository,
+  type ProjectService,
 } from '../services/project.service.js';
 
 const USER_A: AuthenticatedUser = {
@@ -445,5 +446,129 @@ describe('Project management CRUD APIs (/api/v1/projects)', () => {
       expect(r.body.error.code).toBe('DATABASE_UNAVAILABLE');
       expect(r.body.error.message).not.toContain('P1001');
     }
+  });
+
+  it('rejects duplicate, missing, additional, and unrelated P2002 targets while matching exact constraint and 3-field set', async () => {
+    const baseRepo = createInMemoryProjectRepo();
+
+    for (const badTarget of [
+      ['ownerId', 'ownerId', 'repoOwner'],
+      ['ownerId', 'repoOwner'],
+      ['ownerId', 'repoOwner', 'repoName', 'extra'],
+      ['ownerId', 'repoOwner', 'other'],
+      'User_email_key',
+    ]) {
+      const repo: ProjectRepository = {
+        ...baseRepo,
+        async create() {
+          throw new Prisma.PrismaClientKnownRequestError('Unique', {
+            code: 'P2002',
+            clientVersion: '6.19.3',
+            meta: { target: badTarget },
+          });
+        },
+      };
+      const res = await request(makeTestApp(repo).app)
+        .post('/api/v1/projects')
+        .send({ repoUrl: 'https://github.com/org/repo' });
+      expect(res.status).toBe(500);
+      expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+    }
+
+    const exactConstraintRepo: ProjectRepository = {
+      ...baseRepo,
+      async create() {
+        throw new Prisma.PrismaClientKnownRequestError('Unique', {
+          code: 'P2002',
+          clientVersion: '6.19.3',
+          meta: { target: 'Project_ownerId_repoOwner_repoName_key' },
+        });
+      },
+    };
+    const exactRes = await request(makeTestApp(exactConstraintRepo).app)
+      .post('/api/v1/projects')
+      .send({ repoUrl: 'https://github.com/org/repo' });
+    expect(exactRes.status).toBe(409);
+    expect(exactRes.body.error.code).toBe('PROJECT_ALREADY_EXISTS');
+  });
+
+  it('rejects misleading substring P2003 field_name values while accepting exact defaultPolicyId metadata', async () => {
+    const baseRepo = createInMemoryProjectRepo();
+
+    for (const misleadingMeta of [
+      { field_name: 'OtherTable_defaultPolicyId_fkey' },
+      { field_name: 'fake_defaultPolicyId' },
+      { constraint: 'Other_Project_defaultPolicyId_fkey' },
+    ]) {
+      const repo: ProjectRepository = {
+        ...baseRepo,
+        async create() {
+          throw new Prisma.PrismaClientKnownRequestError('FK', {
+            code: 'P2003',
+            clientVersion: '6.19.3',
+            meta: misleadingMeta,
+          });
+        },
+      };
+      const res = await request(makeTestApp(repo).app)
+        .post('/api/v1/projects')
+        .send({ repoUrl: 'https://github.com/org/repo' });
+      expect(res.status).toBe(500);
+      expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+    }
+
+    for (const exactMeta of [
+      { field_name: 'defaultPolicyId' },
+      { constraint: 'Project_defaultPolicyId_fkey' },
+    ]) {
+      const repo: ProjectRepository = {
+        ...baseRepo,
+        async create() {
+          throw new Prisma.PrismaClientKnownRequestError('FK', {
+            code: 'P2003',
+            clientVersion: '6.19.3',
+            meta: exactMeta,
+          });
+        },
+      };
+      const res = await request(makeTestApp(repo).app)
+        .post('/api/v1/projects')
+        .send({ repoUrl: 'https://github.com/org/repo' });
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    }
+  });
+
+  it('does not classify an unrelated SyntaxError with status 400 as INVALID_JSON', async () => {
+    const throwingService: ProjectService = {
+      async createProject() {
+        const err = Object.assign(new SyntaxError('Unrelated syntax failure'), { status: 400 });
+        throw err;
+      },
+      async listProjects() {
+        throw new Error('unused');
+      },
+      async getProjectById() {
+        throw new Error('unused');
+      },
+      async deleteProject() {
+        throw new Error('unused');
+      },
+    };
+
+    const app = createApp({
+      authMiddleware: (req, _res, next) => {
+        req.user = USER_A;
+        next();
+      },
+      projectService: throwingService,
+    });
+
+    const res = await request(app)
+      .post('/api/v1/projects')
+      .send({ repoUrl: 'https://github.com/org/repo' });
+    expect(res.status).toBe(500);
+    expect(res.body.error.code).toBe('INTERNAL_SERVER_ERROR');
+    expect(res.body.error.code).not.toBe('INVALID_JSON');
   });
 });

@@ -76,7 +76,13 @@ export interface ProjectService {
 }
 
 const DEFAULT_POLICY_VERSION = 'policy_v1';
-const EXPECTED_UNIQUE_FIELDS = new Set(['ownerId', 'repoOwner', 'repoName']);
+const EXPECTED_UNIQUE_CONSTRAINT = 'Project_ownerId_repoOwner_repoName_key';
+const EXPECTED_UNIQUE_FIELDS = ['ownerId', 'repoOwner', 'repoName'] as const;
+const EXPECTED_DEFAULT_POLICY_FK_CONSTRAINT = 'Project_defaultPolicyId_fkey';
+const EXPECTED_DEFAULT_POLICY_FK_FIELD_NAMES = new Set([
+  EXPECTED_DEFAULT_POLICY_FK_CONSTRAINT,
+  'defaultPolicyId',
+]);
 
 export function toProjectDto(record: ProjectRecord): ProjectDto {
   return {
@@ -98,10 +104,14 @@ function isProjectUniqueRepoConflict(err: Prisma.PrismaClientKnownRequestError):
   }
   const target = err.meta?.target;
   if (typeof target === 'string') {
-    return target === 'Project_ownerId_repoOwner_repoName_key';
+    return target === EXPECTED_UNIQUE_CONSTRAINT;
   }
-  if (Array.isArray(target) && target.length === EXPECTED_UNIQUE_FIELDS.size) {
-    return target.every((field) => typeof field === 'string' && EXPECTED_UNIQUE_FIELDS.has(field));
+  if (Array.isArray(target) && target.length === EXPECTED_UNIQUE_FIELDS.length) {
+    const distinctFields = new Set(target);
+    return (
+      distinctFields.size === EXPECTED_UNIQUE_FIELDS.length &&
+      EXPECTED_UNIQUE_FIELDS.every((field) => distinctFields.has(field))
+    );
   }
   return false;
 }
@@ -112,10 +122,10 @@ function isDefaultPolicyForeignKeyError(err: Prisma.PrismaClientKnownRequestErro
   }
   const fieldName = err.meta?.field_name;
   const constraint = err.meta?.constraint;
-  if (typeof fieldName === 'string' && fieldName.includes('defaultPolicyId')) {
+  if (typeof fieldName === 'string' && EXPECTED_DEFAULT_POLICY_FK_FIELD_NAMES.has(fieldName)) {
     return true;
   }
-  if (typeof constraint === 'string' && constraint === 'Project_defaultPolicyId_fkey') {
+  if (typeof constraint === 'string' && constraint === EXPECTED_DEFAULT_POLICY_FK_CONSTRAINT) {
     return true;
   }
   return false;

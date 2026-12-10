@@ -28,8 +28,8 @@ function isMalformedJsonError(err: unknown): boolean {
   if (!(err instanceof SyntaxError)) {
     return false;
   }
-  const bodyParserErr = err as SyntaxError & { type?: unknown; status?: unknown };
-  return bodyParserErr.type === 'entity.parse.failed' || bodyParserErr.status === 400;
+  const bodyParserErr = err as SyntaxError & { type?: unknown };
+  return bodyParserErr.type === 'entity.parse.failed';
 }
 
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
