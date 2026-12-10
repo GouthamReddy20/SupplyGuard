@@ -5,11 +5,9 @@ const validProdBase: NodeJS.ProcessEnv = {
   NODE_ENV: 'production',
   PORT: '8080',
   CORS_ORIGIN: 'https://supplyguard.vercel.app',
-  DATABASE_URL: 'postgresql://supplyguard_app:placeholder@pooler.supabase.com:6543/postgres',
-  DIRECT_URL: 'postgresql://postgres:placeholder@db.supabase.co:5432/postgres',
+  DATABASE_URL: 'postgresql://supplyguard_app:placeholder@pooler.supabase.com:5432/postgres',
+  DIRECT_URL: 'postgresql://postgres:placeholder@pooler.supabase.com:5432/postgres',
   SUPABASE_URL: 'https://example-project.supabase.co',
-  SUPABASE_JWKS_URL: 'https://example-project.supabase.co/auth/v1/.well-known/jwks.json',
-  SUPABASE_JWT_ISSUER: 'https://example-project.supabase.co/auth/v1',
 };
 
 describe('Environment configuration & CORS allowlist validation', () => {
@@ -19,6 +17,8 @@ describe('Environment configuration & CORS allowlist validation', () => {
     expect(parsed.port).toBe(4000);
     expect(parsed.corsOrigins).toEqual(['http://localhost:5173']);
     expect(parsed.databaseUrl).toBeUndefined();
+    expect(parsed.supabaseJwksUrl).toBeUndefined();
+    expect(parsed.supabaseJwtIssuer).toBeUndefined();
   });
 
   it('supports test environment without DB/Supabase keys', () => {
@@ -27,7 +27,7 @@ describe('Environment configuration & CORS allowlist validation', () => {
     expect(parsed.corsOrigins).toEqual(['http://localhost:5173']);
   });
 
-  it('parses valid production config with deduplicated HTTPS CORS origins', () => {
+  it('derives JWKS URL and JWT issuer from SUPABASE_URL when overrides are omitted', () => {
     const parsed = parseEnv({
       ...validProdBase,
       CORS_ORIGIN:
@@ -39,6 +39,71 @@ describe('Environment configuration & CORS allowlist validation', () => {
       'https://supplyguard.vercel.app',
       'https://admin.supplyguard.app',
     ]);
+    expect(parsed.supabaseUrl).toBe('https://example-project.supabase.co');
+    expect(parsed.supabaseJwksUrl).toBe(
+      'https://example-project.supabase.co/auth/v1/.well-known/jwks.json',
+    );
+    expect(parsed.supabaseJwtIssuer).toBe('https://example-project.supabase.co/auth/v1');
+  });
+
+  it('accepts matching explicit SUPABASE_JWKS_URL and SUPABASE_JWT_ISSUER', () => {
+    const parsed = parseEnv({
+      NODE_ENV: 'development',
+      SUPABASE_URL: 'https://example-project.supabase.co/',
+      SUPABASE_JWKS_URL: 'https://example-project.supabase.co/auth/v1/.well-known/jwks.json',
+      SUPABASE_JWT_ISSUER: 'https://example-project.supabase.co/auth/v1/',
+    });
+    expect(parsed.supabaseUrl).toBe('https://example-project.supabase.co');
+    expect(parsed.supabaseJwksUrl).toBe(
+      'https://example-project.supabase.co/auth/v1/.well-known/jwks.json',
+    );
+    expect(parsed.supabaseJwtIssuer).toBe('https://example-project.supabase.co/auth/v1');
+  });
+
+  it('rejects SUPABASE_JWKS_URL or SUPABASE_JWT_ISSUER when SUPABASE_URL is absent', () => {
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        SUPABASE_JWKS_URL: 'https://example-project.supabase.co/auth/v1/.well-known/jwks.json',
+        SUPABASE_JWT_ISSUER: 'https://example-project.supabase.co/auth/v1',
+      }),
+    ).toThrow(EnvValidationError);
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'test',
+        SUPABASE_JWT_ISSUER: 'https://example-project.supabase.co/auth/v1',
+      }),
+    ).toThrow(EnvValidationError);
+  });
+
+  it('rejects mismatched JWKS URL, issuer, or non-root SUPABASE_URL', () => {
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        SUPABASE_URL: 'https://example-project.supabase.co',
+        SUPABASE_JWKS_URL: 'https://other-project.supabase.co/auth/v1/.well-known/jwks.json',
+      }),
+    ).toThrow(EnvValidationError);
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        SUPABASE_URL: 'https://example-project.supabase.co',
+        SUPABASE_JWKS_URL: 'https://example-project.supabase.co/custom/jwks.json',
+      }),
+    ).toThrow(EnvValidationError);
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        SUPABASE_URL: 'https://example-project.supabase.co',
+        SUPABASE_JWT_ISSUER: 'https://other-project.supabase.co/auth/v1',
+      }),
+    ).toThrow(EnvValidationError);
+    expect(() =>
+      parseEnv({
+        NODE_ENV: 'development',
+        SUPABASE_URL: 'https://example-project.supabase.co/extra-path',
+      }),
+    ).toThrow(EnvValidationError);
   });
 
   it('rejects missing CORS_ORIGIN in production (no localhost fallback)', () => {
@@ -83,14 +148,8 @@ describe('Environment configuration & CORS allowlist validation', () => {
     );
   });
 
-  it('rejects missing required database or Supabase URLs in production', () => {
-    for (const key of [
-      'DATABASE_URL',
-      'DIRECT_URL',
-      'SUPABASE_URL',
-      'SUPABASE_JWKS_URL',
-      'SUPABASE_JWT_ISSUER',
-    ] as const) {
+  it('rejects missing required database or SUPABASE_URL in production', () => {
+    for (const key of ['DATABASE_URL', 'DIRECT_URL', 'SUPABASE_URL'] as const) {
       const env = { ...validProdBase };
       delete env[key];
       expect(() => parseEnv(env)).toThrow(EnvValidationError);

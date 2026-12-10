@@ -1,7 +1,9 @@
+import express from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import { HttpError } from '../middleware/errorHandler.js';
+import { HttpError, errorHandler } from '../middleware/errorHandler.js';
+import { requestIdMiddleware } from '../middleware/requestId.js';
 
 describe('Backend skeleton routes & error handling', () => {
   it('GET /api/v1/health returns 200 ok with request id header', async () => {
@@ -26,15 +28,14 @@ describe('Backend skeleton routes & error handling', () => {
   });
 
   it('forwards async route errors to uniform error handler (Express 5)', async () => {
-    const app = createApp({
-      registerTestRoutes: (testApp) => {
-        testApp.get('/api/v1/test-async-error', async () => {
-          throw new HttpError(500, 'TEST_FAILURE', 'Simulated async failure');
-        });
-      },
+    const testApp = express();
+    testApp.use(requestIdMiddleware);
+    testApp.get('/api/v1/test-async-error', async () => {
+      throw new HttpError(500, 'TEST_FAILURE', 'Simulated async failure');
     });
+    testApp.use(errorHandler);
 
-    const res = await request(app).get('/api/v1/test-async-error');
+    const res = await request(testApp).get('/api/v1/test-async-error');
 
     expect(res.status).toBe(500);
     expect(res.body.error).toEqual({

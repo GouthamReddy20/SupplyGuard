@@ -1,29 +1,35 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 1 Final Corrections Complete — **Awaiting Final ChatGPT & Owner Review (Phase 2 Not Started)**  
-**Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps`
+**Current Status:** Phase 3, Task 3.3 Complete — **Awaiting Review & Authorization for Task 3.4**  
+**Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
 
-## 1. Summary of Final Phase 1 Corrections (`v1.2-phase1`)
+## 1. Completed Milestones
 
-1. **Workflow Dispatch & Run Correlation (`TECHNICAL_DESIGN.md` Section 1.3):** Added dual handling for HTTP `200` (`workflow_run_id` persisted immediately) and HTTP `204` (deterministic multi-identifier correlation using `scan_id`, `display_title: "supplyguard-" + scan_id`, trusted runner repo, expected `workflow_id`, normalized `path`, `workflow_dispatch` event, bounded `created_at` window, and `manifest.json` verification—never using `name` or `display_title` alone), handling delayed visibility, timeouts, duplicate dispatches, and rejecting ambiguous/multiple matches.
-2. **Clean Separation of Reliability & Security Risk (`TECHNICAL_DESIGN.md` Section 6.3):** Removed `LOW_WITH_MINOR_OPT_META_GAP` from Security Risk categories; optional metadata gaps affect only `EvidenceReliabilityAssessment` and optional metadata warnings without numerical weights.
-3. **Zhou et al. Citation (`RESEARCH_NOTES.md` Section 2.2):** Cited published ACM CODASPY '26 (`DOI: 10.1145/3800506.3803490`) with published figures (92.0% false-positive rate, 61.9% reduction via function-call analysis), explicitly separating earlier preprint figures (`arXiv:2511.20313`) and avoiding overgeneralization.
-4. **Consistent SLSA Wording (`TECHNICAL_DESIGN.md`, `RESEARCH_NOTES.md`):** Clarified that v1 provides immutable commit binding and trusted-runner execution isolation, which do not constitute full SLSA provenance attestation (signed SLSA provenance remains deferred).
-5. **Documentation Consistency (`DECISIONS.md`, `TASKS.md`, `IMPLEMENTATION_STATUS.md`, `PROJECT_CONTEXT.md`, `HANDOFF.md`):** Moved `PD-01`–`PD-07` out of unresolved status (leaving only `UQ-08` for Phase 2), fixed stale Phase 0/Phase 1 headings, and aligned all documents on Phase 1 awaiting final review with Phase 2 not started.
-6. **Artifact Storage Architecture (`TECHNICAL_DESIGN.md` Section 2.1):** Defined private Supabase Storage (`supplyguard-artifacts`, no public URLs, backend-only `service_role` access, deterministic paths, SHA-256 verification, size/retention limits) for raw artifacts alongside PostgreSQL for relational metadata, hashes, provenance, and normalized findings.
-7. **Schema & Policy Immutability Clarifications (`TECHNICAL_DESIGN.md` Section 3 & 3.1):** Made `componentId` and `sbomArtifactId` nullable on findings so unmatched findings are never silently discarded (preserving `unmatchedIdentifier` and `rawMatch`), and defined multi-layer policy immutability enforcement (no in-place edits/deletes of referenced `Policy` rows, `rulesSha256` pre-evaluation verification, `policyId`/`policyVersion`/`policySnapshot`/`policySnapshotHash` on `AssuranceDecision`, `ON DELETE RESTRICT`, and Phase 3 `BEFORE UPDATE OR DELETE` PostgreSQL trigger).
-8. **Compliance:** Zero application code, Git initialization, Prisma schemas/migrations, GitHub Actions workflows, or installed dependencies exist.
+- **Phase 0 & Phase 1:** Approved and closed.
+- **Phase 2 (`c93fb68`):** Windows-native npm workspaces monorepo (`frontend/` + `backend/`) with TypeScript, ESLint, Prettier, and Vitest.
+- **Task 3.1 (`500f23f`):** `.env.*` Git exclusion, `.env.example` templates, fail-fast `env.ts`, and explicit CORS origin allowlist.
+- **Task 3.2 (`98a9b67`):** Prisma `6.19.3`, `supplyguard_app` least-privilege Session Pooler runtime role, `User`/`Policy`/`Project` schema, deployed `20261210000001_init_phase3` migration (RLS, `Policy` immutability trigger/`CHECK`, `User` lowercase `CHECK`), and seeded `policy_v1`.
+- **Task 3.3:**
+  - Added `jose@^6.3.1` and enforced `SUPABASE_URL` derivation/consistency in `backend/src/config/env.ts` (rejecting standalone JWKS/issuer endpoints when `SUPABASE_URL` is absent).
+  - Created `backend/src/lib/prisma.ts` singleton + graceful `SIGINT`/`SIGTERM` shutdown in `backend/src/server.ts`.
+  - Created `backend/src/services/userProfile.service.ts` (Supabase `sub` → `User` lookup/provisioning, `RESEARCHER` default, `P2002` concurrency recovery, `409 EMAIL_CONFLICT` preservation, `503 DATABASE_UNAVAILABLE`).
+  - Created `backend/src/middleware/requireAuth.ts` (`ES256`/`RS256` allowlist, required `exp` & `sub`, `nbf`, `iss`, `aud: 'authenticated'`, UUID `sub`, signed `email` claim, `cooldownDuration` JWKS rotation, fail-closed `503 AUTH_NOT_CONFIGURED`).
+  - Created `backend/src/routes/auth.route.ts` (`GET /api/v1/auth/me` returning minimized `{ user: { id, email, displayName, role } }`) and updated `backend/src/app.ts` (removing `registerTestRoutes`).
 
 ---
 
-## 2. Remaining Open Item
+## 2. Pending Owner Actions (For Live End-to-End Supabase Auth Testing)
 
-- **`UQ-08` (Phase 2):** Initialize a dedicated `.git` inside `Goutham-DevsecOps` (to isolate from `C:\Users\Admin\.git`) once Phase 2 is authorized.
+1. Confirm **Email/Password** provider is enabled in Supabase Auth.
+2. Confirm asymmetric JWT signing keys (**`ES256`** or **`RS256`**) are active in Supabase Auth → Signing Keys.
+3. Create a test researcher user in Supabase Auth and set `SUPABASE_URL` in gitignored `backend/.env`.
+
+*(Note: All Task 3.3 offline JWT, JWKS rotation, concurrency, and failure tests pass without live Supabase Auth credentials.)*
 
 ---
 
 ## 3. Next Recommended Step
 
-Wait for final ChatGPT and owner review of the Phase 1 documentation and explicit authorization to begin **Phase 2: Development Environment and Application Skeleton**.
+Review Task 3.3 and authorize **Phase 3, Task 3.4: Project Management CRUD APIs (`/api/v1/projects*`)** with strict GitHub URL normalization, Zod validation, and `ownerId` authorization tests.

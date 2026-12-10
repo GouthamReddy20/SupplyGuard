@@ -5,9 +5,9 @@
 ## Phase Overview
 
 - [x] **Phase 0:** Project foundation and documentation *(Approved & Closed)*
-- [x] **Phase 1:** Research and technical design *(Final Corrections Complete — Awaiting Final Review; Phase 2 Not Started)*
-- [ ] **Phase 2:** Development environment and application skeleton
-- [ ] **Phase 3:** Database and authentication
+- [x] **Phase 1:** Research and technical design *(Approved & Closed)*
+- [x] **Phase 2:** Development environment and application skeleton *(Completed — `c93fb68`)*
+- [/] **Phase 3:** Database and authentication *(Tasks 3.1, 3.2, 3.3 complete; Tasks 3.4–3.5 pending)*
 - [ ] **Phase 4:** Project intake and GitHub integration
 - [ ] **Phase 5:** Trusted GitHub Actions analysis infrastructure
 - [ ] **Phase 6:** SBOM generation and import
@@ -33,7 +33,7 @@
 
 ---
 
-## Phase 1 — Research and Technical Design (Final Corrections Complete — Awaiting Final Review; Phase 2 Not Started)
+## Phase 1 — Research and Technical Design (Approved & Closed)
 
 - [x] Resolve open architectural/scoping questions (`UQ-01` through `UQ-06` in `DECISIONS.md` and `TECHNICAL_DESIGN.md`) with documented recommendations
 - [x] Conduct literature & prior-art survey on SBOM quality evaluation, dependency reliability, vulnerability matching, and policy-based assurance (`RESEARCH_NOTES.md` with verified citations)
@@ -41,11 +41,28 @@
 - [x] Design REST API contract, scan lifecycle state machine, database ER model, and GitHub Actions artifact/provenance protocol (`TECHNICAL_DESIGN.md` Sections 2–5)
 - [x] Define controlled experimental design, ground-truth dataset criteria, and baseline comparators (`TECHNICAL_DESIGN.md` Section 7 & `RESEARCH_NOTES.md`)
 - [x] Apply Phase 1 post-review design corrections (`PD-01`–`PD-07`, expanded ER model, `/api/v1/` contracts, `display_title` + multi-identifier correlation, policy immutability enforcement, SLSA wording consistency, private Supabase Storage, and separated reliability/risk matrix)
-- [ ] **Gate:** ChatGPT & project owner final review of Phase 1 corrections and explicit authorization to begin Phase 2
+- [x] **Gate:** ChatGPT & project owner final review of Phase 1 corrections and explicit authorization to begin Phase 2
 
 ---
 
-## Phases 2–14 — Planned High-Level Milestones (Not Yet Started)
+## Phase 2 — Development Environment and Application Skeleton (Completed — `c93fb68`)
+
+- [x] Initialize dedicated `.git` inside `Goutham-DevsecOps` (`main` pushed to `GouthamReddy20/SupplyGuard`)
+- [x] Scaffold npm workspaces monorepo (`frontend/` React 19 + Vite 8 + Tailwind 4; `backend/` Node 22 + Express 5 + TypeScript 5.9 + ESLint 10 + Prettier + Vitest 5)
+
+---
+
+## Phase 3 — Database and Authentication (In Progress)
+
+- [x] **Task 3.1:** Environment templates, `.gitignore` `.env.*` protection, fail-fast `env.ts`, and explicit CORS origin allowlist (`500f23f`)
+- [x] **Task 3.2:** Prisma `6.19.3` setup, least-privilege `supplyguard_app` role provisioning, `User`/`Policy`/`Project` schema, shadow-DB-free `20261210000001_init_phase3` migration (RLS lockdown, `Policy` immutability trigger/`CHECK`, `User` lowercase email `CHECK`), and idempotent `policy_v1` seed (`98a9b67`)
+- [x] **Task 3.3:** `jose` asymmetric (`ES256`/`RS256`) JWKS JWT middleware (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, and offline JWKS/concurrency tests
+- [ ] **Task 3.4:** Project management CRUD APIs (`/api/v1/projects*`), strict GitHub URL normalization, Zod validation, and ownership tests
+- [ ] **Task 3.5:** Frontend Supabase Auth integration and protected project intake UI
+
+---
+
+## Phases 4–14 — Planned High-Level Milestones (Not Yet Started)
 
 - **Phase 2:** Initialize local `.git` repository inside workspace; scaffold TypeScript/Express backend and React/Vite/Tailwind frontend skeletons, linting, and test runners (Windows-native).
 - **Phase 3:** Configure Supabase PostgreSQL + Prisma ORM schema, migrations, authentication, and project ownership enforcement.

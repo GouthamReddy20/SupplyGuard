@@ -1,14 +1,15 @@
 import cors from 'cors';
-import express, { type Express } from 'express';
+import express, { type Express, type RequestHandler } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { createAuthRouter } from './routes/auth.route.js';
 import { healthRouter } from './routes/health.route.js';
 
 export interface CreateAppOptions {
-  registerTestRoutes?: (app: Express) => void;
+  authMiddleware?: RequestHandler;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -30,10 +31,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use(requestIdMiddleware);
 
   app.use('/api/v1', healthRouter);
-
-  if (options.registerTestRoutes) {
-    options.registerTestRoutes(app);
-  }
+  app.use('/api/v1/auth', createAuthRouter(options.authMiddleware));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -138,6 +138,75 @@ function validateUrl(
   return trimmed;
 }
 
+function parseSupabaseAuthConfig(
+  raw: NodeJS.ProcessEnv,
+  isProd: boolean,
+): {
+  supabaseUrl?: string;
+  supabaseJwksUrl?: string;
+  supabaseJwtIssuer?: string;
+} {
+  const rawSupabaseUrl = validateUrl('SUPABASE_URL', raw.SUPABASE_URL, ['https:'], isProd);
+  const rawJwksUrl = validateUrl('SUPABASE_JWKS_URL', raw.SUPABASE_JWKS_URL, ['https:'], false);
+  const rawJwtIssuer = validateUrl(
+    'SUPABASE_JWT_ISSUER',
+    raw.SUPABASE_JWT_ISSUER,
+    ['https:'],
+    false,
+  );
+
+  if (!rawSupabaseUrl) {
+    if (rawJwksUrl || rawJwtIssuer) {
+      throw new EnvValidationError(
+        'SUPABASE_URL is required when SUPABASE_JWKS_URL or SUPABASE_JWT_ISSUER is configured.',
+      );
+    }
+    return {};
+  }
+
+  const parsedBase = new URL(rawSupabaseUrl);
+  if (
+    parsedBase.username !== '' ||
+    parsedBase.password !== '' ||
+    parsedBase.pathname !== '/' ||
+    parsedBase.search !== '' ||
+    parsedBase.hash !== ''
+  ) {
+    throw new EnvValidationError(
+      'SUPABASE_URL must be a bare https:// origin without path, query, hash, or credentials.',
+    );
+  }
+
+  const supabaseUrl = parsedBase.origin;
+  const expectedJwksUrl = `${supabaseUrl}/auth/v1/.well-known/jwks.json`;
+  const expectedJwtIssuer = `${supabaseUrl}/auth/v1`;
+
+  if (rawJwksUrl) {
+    const parsedJwks = new URL(rawJwksUrl);
+    if (
+      parsedJwks.origin !== supabaseUrl ||
+      parsedJwks.pathname !== '/auth/v1/.well-known/jwks.json' ||
+      parsedJwks.search !== '' ||
+      parsedJwks.hash !== ''
+    ) {
+      throw new EnvValidationError(`SUPABASE_JWKS_URL must match "${expectedJwksUrl}".`);
+    }
+  }
+
+  if (rawJwtIssuer) {
+    const normalizedIssuer = rawJwtIssuer.replace(/\/+$/, '');
+    if (normalizedIssuer !== expectedJwtIssuer) {
+      throw new EnvValidationError(`SUPABASE_JWT_ISSUER must match "${expectedJwtIssuer}".`);
+    }
+  }
+
+  return {
+    supabaseUrl,
+    supabaseJwksUrl: expectedJwksUrl,
+    supabaseJwtIssuer: expectedJwtIssuer,
+  };
+}
+
 export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
   const nodeEnv = parseNodeEnv(raw.NODE_ENV);
   const port = parsePort(raw.PORT);
@@ -151,19 +220,7 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
     isProd,
   );
   const directUrl = validateUrl('DIRECT_URL', raw.DIRECT_URL, ['postgresql:', 'postgres:'], isProd);
-  const supabaseUrl = validateUrl('SUPABASE_URL', raw.SUPABASE_URL, ['https:'], isProd);
-  const supabaseJwksUrl = validateUrl(
-    'SUPABASE_JWKS_URL',
-    raw.SUPABASE_JWKS_URL,
-    ['https:'],
-    isProd,
-  );
-  const supabaseJwtIssuer = validateUrl(
-    'SUPABASE_JWT_ISSUER',
-    raw.SUPABASE_JWT_ISSUER,
-    ['https:'],
-    isProd,
-  );
+  const { supabaseUrl, supabaseJwksUrl, supabaseJwtIssuer } = parseSupabaseAuthConfig(raw, isProd);
 
   return {
     port,

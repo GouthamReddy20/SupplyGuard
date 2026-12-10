@@ -1,15 +1,16 @@
 # SupplyGuard — Implementation Status
 
 **Last Updated:** 2026-12-10  
-**Current Phase:** Phase 1 Final Corrections Complete — Awaiting Final Review; Phase 2 Not Started
+**Current Phase:** Phase 3 In Progress (Tasks 3.1, 3.2, and 3.3 Complete; Tasks 3.4–3.5 Pending)
 
 ---
 
 ## 1. Workspace & Environment Verification
 
-Inspected `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps`:
-- **Verified local toolchain:** Windows, `Node v22.19.0`, `npm 11.0.0`, `git version 2.51.0.windows.1`.
-- **Observed environment hazards (`UQ-08`):** Ancestor `.git` at `C:\Users\Admin\.git` and OneDrive-synced Desktop path; `git init` inside `Goutham-DevsecOps` is deferred to Phase 2 per Phase 1 restrictions.
+- **Repository:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`).
+- **Verified local toolchain:** Windows-native, `Node v22.19.0`, `npm 11.0.0`, `git version 2.51.0.windows.1`.
+- **Supabase Database State:** `20261210000001_init_phase3` deployed (`User`, `Policy`, `Project` tables with RLS lockdown, `Policy` immutability trigger/constraints, `supplyguard_app` least-privilege runtime role, `policy_v1` seeded).
+- **Supabase Auth Env State:** `SUPABASE_URL` / `SUPABASE_JWKS_URL` / `SUPABASE_JWT_ISSUER` are not yet populated in `backend/.env`; live Supabase token verification remains deferred until owner configures Supabase Auth asymmetric signing (`ES256`/`RS256`).
 
 ---
 
@@ -18,28 +19,14 @@ Inspected `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps`:
 | Component | Status | Notes |
 |---|---|---|
 | Project Documentation Baseline (Phase 0) | **Approved & Closed** | 6 core markdown records established. |
-| Research & Technical Design (Phase 1 + Final Corrections) | **Completed (Awaiting Final Review)** | `TECHNICAL_DESIGN.md` (`v1.2-phase1`) updated with HTTP 200/204 `display_title` + multi-identifier dispatch correlation, separated reliability vs. risk matrix, private Supabase Storage + PostgreSQL architecture, nullable unmatched-finding & multi-layer policy immutability enforcement, SLSA consistency across docs, and Zhou et al. CODASPY '26 citation. Phase 2 has not started. |
-| Frontend (`React + Vite + Tailwind + TS`) | Not Started | Prohibited in Phase 1; scheduled for Phase 2 / Phase 10. |
-| Backend (`Node.js + Express + TS`) | Not Started | Prohibited in Phase 1; scheduled for Phase 2+. |
-| Database Schema (`Supabase + Prisma`) | Not Started | Expanded 16-entity ER design in `TECHNICAL_DESIGN.md`; migrations scheduled for Phase 3. |
-| GitHub Integration & Intake | Not Started | `/api/v1/` contracts designed; code scheduled for Phase 4. |
-| Dedicated Analysis Repo & GH Actions (`Syft`/`Grype`) | Not Started | Provenance & artifact protocol designed; workflow creation scheduled for Phase 5. |
-| SBOM Ingestion & Validation | Not Started | Multipart upload (`<= 10 MB`) & provenance validation designed; scheduled for Phase 6. |
-| SBOM Quality & Consistency Analyzer | Not Started | Scoped to npm & Maven (`PD-04`); scheduled for Phase 7. |
-| Vulnerability, License & Metadata Analyzer | Not Started | SPDX expression parser & uncertainty model designed (`PD-06`); scheduled for Phase 8. |
-| Evidence Reliability & Assurance Engine | Not Started | 2-layer model + refined decision matrix designed; scheduled for Phase 9. |
-| Security & Integration Test Suite | Not Started | Scheduled for Phase 11. |
-| Controlled Experimental Evaluation | Not Started | Methodology designed; execution & Phase 12 calibration scheduled for Phase 12. |
-| Production Deployment (Vercel / Render / Supabase) | Not Started | Scheduled for Phase 13. |
-
----
-
-## 3. Files Present in Workspace
-
-- `PROJECT_CONTEXT.md`
-- `DECISIONS.md`
-- `TASKS.md`
-- `IMPLEMENTATION_STATUS.md`
-- `RESEARCH_NOTES.md`
-- `HANDOFF.md`
-- `TECHNICAL_DESIGN.md`
+| Research & Technical Design (Phase 1) | **Approved & Closed** | `TECHNICAL_DESIGN.md` (`v1.2-phase1`) approved. |
+| Monorepo Skeleton (Phase 2) | **Completed (`c93fb68`)** | React 19 + Vite 8 + Tailwind 4 (`frontend/`), Express 5 + TS 5.9 (`backend/`), ESLint 10, Prettier, Vitest 5. |
+| Env Validation & CORS Allowlist (Task 3.1) | **Completed (`500f23f`)** | Fail-fast `parseEnv`, `.env.*` Git ignore, explicit origin allowlist. |
+| Database & Prisma Foundation (Task 3.2) | **Completed (`98a9b67`)** | Prisma `6.19.3`, `supplyguard_app` role, `User`/`Policy`/`Project` migration, `policy_v1` seed. |
+| Supabase JWT Auth Middleware (Task 3.3) | **Completed** | `jose` (`ES256`/`RS256`) JWKS verification (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, offline tests. |
+| Project Management CRUD APIs (Task 3.4) | Not Started | Next Phase 3 task (pending approval). |
+| Frontend Supabase Auth & Project UI (Task 3.5) | Not Started | Scheduled after Task 3.4. |
+| GitHub Integration & Intake (Phase 4) | Not Started | Scheduled for Phase 4. |
+| Dedicated Analysis Repo & GH Actions (Phase 5) | Not Started | Scheduled for Phase 5. |
+| SBOM Ingestion, Quality, Vulns, Reliability (Phases 6–9) | Not Started | Scheduled for Phases 6–9. |
+| Dashboard, Security Tests, Experiments, Deploy (Phases 10–13) | Not Started | Scheduled for Phases 10–13. |
