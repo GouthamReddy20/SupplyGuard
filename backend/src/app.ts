@@ -7,9 +7,12 @@ import { notFoundHandler } from './middleware/notFound.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { createAuthRouter } from './routes/auth.route.js';
 import { healthRouter } from './routes/health.route.js';
+import { createProjectsRouter } from './routes/projects.route.js';
+import type { ProjectService } from './services/project.service.js';
 
 export interface CreateAppOptions {
   authMiddleware?: RequestHandler;
+  projectService?: ProjectService;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -27,11 +30,12 @@ export function createApp(options: CreateAppOptions = {}): Express {
       },
     }),
   );
-  app.use(express.json({ limit: '1mb' }));
   app.use(requestIdMiddleware);
+  app.use(express.json({ limit: '1mb' }));
 
   app.use('/api/v1', healthRouter);
   app.use('/api/v1/auth', createAuthRouter(options.authMiddleware));
+  app.use('/api/v1/projects', createProjectsRouter(options.authMiddleware, options.projectService));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,7 +1,7 @@
 # SupplyGuard — Implementation Status
 
 **Last Updated:** 2026-12-10  
-**Current Phase:** Phase 3 In Progress (Tasks 3.1, 3.2, and 3.3 Complete; Tasks 3.4–3.5 Pending)
+**Current Phase:** Phase 3 In Progress (Tasks 3.1–3.4 Complete; Task 3.5 Pending)
 
 ---
 
@@ -23,9 +23,9 @@
 | Monorepo Skeleton (Phase 2) | **Completed (`c93fb68`)** | React 19 + Vite 8 + Tailwind 4 (`frontend/`), Express 5 + TS 5.9 (`backend/`), ESLint 10, Prettier, Vitest 5. |
 | Env Validation & CORS Allowlist (Task 3.1) | **Completed (`500f23f`)** | Fail-fast `parseEnv`, `.env.*` Git ignore, explicit origin allowlist. |
 | Database & Prisma Foundation (Task 3.2) | **Completed (`98a9b67`)** | Prisma `6.19.3`, `supplyguard_app` role, `User`/`Policy`/`Project` migration, `policy_v1` seed. |
-| Supabase JWT Auth Middleware (Task 3.3) | **Completed** | `jose` (`ES256`/`RS256`) JWKS verification (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, offline tests. |
-| Project Management CRUD APIs (Task 3.4) | Not Started | Next Phase 3 task (pending approval). |
-| Frontend Supabase Auth & Project UI (Task 3.5) | Not Started | Scheduled after Task 3.4. |
+| Supabase JWT Auth Middleware (Task 3.3) | **Completed (`0cb62fb`)** | `jose` (`ES256`/`RS256`) JWKS verification (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, offline tests. |
+| Project Management CRUD APIs (Task 3.4) | **Completed** | Protected `/api/v1/projects` CRUD (`POST`, `GET`, `GET /:id`, `DELETE /:id`), pre-`URL` raw GitHub URL normalization, Zod strict/branch validation, `ProjectDto`, deterministic pagination, precise `P2002`/`P2003` mapping, offline tests. |
+| Frontend Supabase Auth & Project UI (Task 3.5) | Not Started | Next Phase 3 task (pending approval). |
 | GitHub Integration & Intake (Phase 4) | Not Started | Scheduled for Phase 4. |
 | Dedicated Analysis Repo & GH Actions (Phase 5) | Not Started | Scheduled for Phase 5. |
 | SBOM Ingestion, Quality, Vulns, Reliability (Phases 6–9) | Not Started | Scheduled for Phases 6–9. |
