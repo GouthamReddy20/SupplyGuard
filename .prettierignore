@@ -1,0 +1,9 @@
+# Preserve authoritative Phase 0/1 Markdown documents untouched
+/*.md
+
+# Dependencies & build outputs
+node_modules/
+dist/
+build/
+coverage/
+.vite/
