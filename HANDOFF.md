@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 3, Task 3.4 Complete — **Awaiting Review & Authorization for Task 3.5**  
+**Current Status:** Phase 3, Task 3.5 Implemented — **Phase 3 In Progress Pending Live Supabase Integration Verification**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -17,13 +17,16 @@
   - Created `backend/src/services/userProfile.service.ts` (Supabase `sub` → `User` lookup/provisioning, `RESEARCHER` default, `P2002` concurrency recovery, `409 EMAIL_CONFLICT` preservation, `503 DATABASE_UNAVAILABLE`).
   - Created `backend/src/middleware/requireAuth.ts` (`ES256`/`RS256` allowlist, required `exp` & `sub`, `nbf`, `iss`, `aud: 'authenticated'`, UUID `sub`, signed `email` claim, `cooldownDuration` JWKS rotation, fail-closed `503 AUTH_NOT_CONFIGURED`).
   - Created `backend/src/routes/auth.route.ts` (`GET /api/v1/auth/me` returning minimized `{ user: { id, email, displayName, role } }`) and updated `backend/src/app.ts` (removing `registerTestRoutes`).
-- **Task 3.4:**
-  - Added `zod@^4.6.7` in `backend/package.json` and enhanced `backend/src/middleware/errorHandler.ts` with `ValidationErrorDetail` and `400 INVALID_JSON` handling for malformed JSON (`entity.parse.failed`).
-  - Created `backend/src/validators/githubUrl.ts` with pre-`URL` raw path/traversal/percent-encoding rejection and canonical lowercase `https://github.com/<owner>/<repo>` normalization.
-  - Created `backend/src/validators/project.schema.ts` with `z.strictObject` schemas (rejecting `ownerId`/`userId` spoofing), Git branch/ref component validation, pagination query validation, and UUID parameter validation.
-  - Created `backend/src/services/project.service.ts` with `ProjectDto` omission of `ownerId`, deterministic `createdAt DESC, id DESC` pagination, verified `defaultPolicyId` / `policy_v1` resolution, `deleteMany` `{ count === 0 }` -> `404 PROJECT_NOT_FOUND`, and precise `P2002`/`P2003`/DB-outage error mapping.
-  - Created `backend/src/routes/projects.route.ts` (protected by real `requireAuth` by default) and mounted `/api/v1/projects` in `backend/src/app.ts` (after ordering `requestIdMiddleware` ahead of `express.json()`).
+- **Task 3.4 (`d6e872c`, `90aaace`):**
+  - Added `zod@^4.6.7` in `backend/package.json` and enhanced `backend/src/middleware/errorHandler.ts` with `ValidationErrorDetail` and strict `400 INVALID_JSON` handling (`entity.parse.failed`).
+  - Created `backend/src/validators/githubUrl.ts`, `backend/src/validators/project.schema.ts`, `backend/src/services/project.service.ts`, and `backend/src/routes/projects.route.ts` with strict `ownerId` scoping, exact `P2002`/`P2003` mapping, and `deleteMany` count checks.
   - Added automated unit/integration tests in `backend/src/__tests__/githubUrl.test.ts` and `backend/src/__tests__/projects.test.ts`.
+- **Task 3.5:**
+  - Added `@supabase/supabase-js@^2.120.0` in `frontend/package.json` and structured public env validation in `frontend/src/config/env.ts` (`VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+  - Created `frontend/src/types/api.ts`, `frontend/src/lib/supabase.ts`, and `frontend/src/lib/api.ts` (per-request `getSession()` token lookup, single coordinated refresh-and-retry on `401 TOKEN_EXPIRED`, immediate fail-closed handling on permanent `401` codes, `204` & `content-type` JSON handling, `AbortError` preservation).
+  - Created `frontend/src/auth/AuthContext.ts` and `frontend/src/auth/AuthProvider.tsx` with dual generation counters (`authEventGenerationRef` + `sessionIdentityGenerationRef`), synchronous `onAuthStateChange` handling, and `/api/v1/auth/me` profile sync.
+  - Created Sign-In-only `AuthForm.tsx`, `BackendStatusBadge.tsx`, `ProjectForm.tsx`, `ProjectList.tsx`, `ProjectDetail.tsx`, and `DeleteProjectDialog.tsx`, integrated into `frontend/src/App.tsx`.
+  - Added offline tests (`env.test.ts`, `api.test.ts`, `auth.test.tsx`, `projects.test.tsx`, `App.test.tsx`) including all three concurrency regression tests; verified `frontend/dist/` contains zero backend secret patterns.
 
 ---
 
@@ -31,12 +34,12 @@
 
 1. Confirm **Email/Password** provider is enabled in Supabase Auth.
 2. Confirm asymmetric JWT signing keys (**`ES256`** or **`RS256`**) are active in Supabase Auth → Signing Keys.
-3. Create a test researcher user in Supabase Auth and set `SUPABASE_URL` in gitignored `backend/.env`.
+3. Create two test researcher accounts (Accounts A & B) in Supabase Auth, set `SUPABASE_URL` in gitignored `backend/.env`, and create gitignored `frontend/.env` with `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`.
 
-*(Note: All Task 3.3 offline JWT, JWKS rotation, concurrency, and failure tests pass without live Supabase Auth credentials.)*
+*(Note: All Tasks 3.1–3.5 offline tests, builds, and secret scans pass without live Supabase Auth credentials.)*
 
 ---
 
 ## 3. Next Recommended Step
 
-Review Task 3.4 and authorize **Phase 3, Task 3.5: Frontend Supabase Auth Integration and Protected Project Intake UI**.
+Review Task 3.5, then either authorize controlled **live Phase 3 integration verification** (Accounts A & B against the development Supabase project) to close Phase 3, or proceed to **Phase 4** planning once Phase 3 closure criteria are satisfied.
