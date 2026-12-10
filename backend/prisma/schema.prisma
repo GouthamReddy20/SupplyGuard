@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  RESEARCHER
+  ADMIN
+}
+
+enum LicenseProfile {
+  OSS_REVIEW
+  STRICT_COMMERCIAL
+}
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  supabaseAuthId String    @unique @db.Uuid
+  email          String    @unique
+  displayName    String?
+  role           UserRole  @default(RESEARCHER)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  projects       Project[]
+}
+
+model Policy {
+  id             String         @id @default(uuid()) @db.Uuid
+  version        String         @unique
+  name           String
+  licenseProfile LicenseProfile @default(OSS_REVIEW)
+  rulesConfig    Json
+  rulesSha256    String
+  isImmutable    Boolean        @default(true)
+  createdAt      DateTime       @default(now())
+  projects       Project[]
+}
+
+model Project {
+  id              String   @id @default(uuid()) @db.Uuid
+  ownerId         String   @db.Uuid
+  defaultPolicyId String?  @db.Uuid
+  name            String
+  repoOwner       String
+  repoName        String
+  repoUrl         String
+  defaultBranch   String   @default("main")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  owner         User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  defaultPolicy Policy? @relation(fields: [defaultPolicyId], references: [id], onDelete: Restrict)
+
+  @@unique([ownerId, repoOwner, repoName])
+  @@index([ownerId, createdAt(sort: Desc)])
+}
