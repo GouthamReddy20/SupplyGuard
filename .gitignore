@@ -10,10 +10,10 @@ build/
 .vite/
 coverage/
 
-# Environment files
+# Environment files (keep .env.example templates tracked)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # OS & editor artifacts
 .DS_Store

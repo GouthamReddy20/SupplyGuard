@@ -43,4 +43,18 @@ describe('Backend skeleton routes & error handling', () => {
       requestId: expect.any(String),
     });
   });
+
+  it('allows configured CORS origin and omits header for disallowed origin', async () => {
+    const app = createApp();
+
+    const allowed = await request(app).get('/api/v1/health').set('Origin', 'http://localhost:5173');
+    expect(allowed.status).toBe(200);
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+
+    const disallowed = await request(app)
+      .get('/api/v1/health')
+      .set('Origin', 'https://evil.example.com');
+    expect(disallowed.status).toBe(200);
+    expect(disallowed.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });

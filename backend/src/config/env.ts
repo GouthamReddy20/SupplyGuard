@@ -2,10 +2,179 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const rawPort = Number(process.env.PORT ?? 4000);
+export type NodeEnv = 'development' | 'test' | 'production';
 
-export const env = {
-  port: Number.isInteger(rawPort) && rawPort > 0 ? rawPort : 4000,
-  nodeEnv: process.env.NODE_ENV ?? 'development',
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5173',
-} as const;
+export interface AppEnv {
+  readonly port: number;
+  readonly nodeEnv: NodeEnv;
+  readonly corsOrigins: readonly string[];
+  readonly databaseUrl?: string;
+  readonly directUrl?: string;
+  readonly supabaseUrl?: string;
+  readonly supabaseJwksUrl?: string;
+  readonly supabaseJwtIssuer?: string;
+}
+
+export class EnvValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'EnvValidationError';
+  }
+}
+
+const LOCAL_HOSTNAMES = new Set(['localhost', '127.0.0.1', '::1', '[::1]', '0.0.0.0']);
+
+function parseNodeEnv(value: string | undefined): NodeEnv {
+  const normalized = (value ?? 'development').trim();
+  if (normalized === 'development' || normalized === 'test' || normalized === 'production') {
+    return normalized;
+  }
+  throw new EnvValidationError(
+    `Invalid NODE_ENV "${normalized}". Expected "development", "test", or "production".`,
+  );
+}
+
+function parsePort(value: string | undefined): number {
+  if (value === undefined || value.trim() === '') {
+    return 4000;
+  }
+  const parsed = Number(value.trim());
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
+    throw new EnvValidationError(
+      `Invalid PORT "${value}". Expected an integer between 1 and 65535.`,
+    );
+  }
+  return parsed;
+}
+
+function parseCorsOrigins(raw: string | undefined, nodeEnv: NodeEnv): readonly string[] {
+  if (raw === undefined || raw.trim() === '') {
+    if (nodeEnv === 'production') {
+      throw new EnvValidationError(
+        'CORS_ORIGIN is required in production and must not fall back to localhost or wildcard.',
+      );
+    }
+    return ['http://localhost:5173'];
+  }
+
+  const entries = raw.split(',').map((entry) => entry.trim());
+  if (entries.some((entry) => entry.length === 0)) {
+    throw new EnvValidationError(
+      'CORS_ORIGIN contains an empty entry. Remove leading, trailing, or consecutive commas.',
+    );
+  }
+
+  const normalizedOrigins: string[] = [];
+  for (const entry of entries) {
+    if (entry === '*' || entry.includes('*')) {
+      throw new EnvValidationError(
+        `CORS_ORIGIN "${entry}" is invalid. Wildcard origins are not permitted.`,
+      );
+    }
+
+    let parsed: URL;
+    try {
+      parsed = new URL(entry);
+    } catch {
+      throw new EnvValidationError(`CORS_ORIGIN "${entry}" is not a valid URL.`);
+    }
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+      throw new EnvValidationError(`CORS_ORIGIN "${entry}" must use http: or https: protocol.`);
+    }
+
+    if (parsed.username !== '' || parsed.password !== '') {
+      throw new EnvValidationError(`CORS_ORIGIN "${entry}" must not include embedded credentials.`);
+    }
+
+    if (parsed.pathname !== '/' || parsed.search !== '' || parsed.hash !== '') {
+      throw new EnvValidationError(
+        `CORS_ORIGIN "${entry}" must be a bare origin without path, query, or hash.`,
+      );
+    }
+
+    if (nodeEnv === 'production') {
+      if (parsed.protocol !== 'https:') {
+        throw new EnvValidationError(`CORS_ORIGIN "${entry}" must use https: in production.`);
+      }
+      if (LOCAL_HOSTNAMES.has(parsed.hostname.toLowerCase())) {
+        throw new EnvValidationError(
+          `CORS_ORIGIN "${entry}" must not use a localhost/loopback origin in production.`,
+        );
+      }
+    }
+
+    normalizedOrigins.push(parsed.origin);
+  }
+
+  return Array.from(new Set(normalizedOrigins));
+}
+
+function validateUrl(
+  name: string,
+  value: string | undefined,
+  allowedProtocols: readonly string[],
+  required: boolean,
+): string | undefined {
+  const trimmed = value?.trim();
+  if (!trimmed) {
+    if (required) {
+      throw new EnvValidationError(`${name} is required in production.`);
+    }
+    return undefined;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new EnvValidationError(`${name} must be a valid URL.`);
+  }
+
+  if (!allowedProtocols.includes(parsed.protocol)) {
+    throw new EnvValidationError(`${name} must use one of [${allowedProtocols.join(', ')}].`);
+  }
+
+  return trimmed;
+}
+
+export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
+  const nodeEnv = parseNodeEnv(raw.NODE_ENV);
+  const port = parsePort(raw.PORT);
+  const corsOrigins = parseCorsOrigins(raw.CORS_ORIGIN, nodeEnv);
+  const isProd = nodeEnv === 'production';
+
+  const databaseUrl = validateUrl(
+    'DATABASE_URL',
+    raw.DATABASE_URL,
+    ['postgresql:', 'postgres:'],
+    isProd,
+  );
+  const directUrl = validateUrl('DIRECT_URL', raw.DIRECT_URL, ['postgresql:', 'postgres:'], isProd);
+  const supabaseUrl = validateUrl('SUPABASE_URL', raw.SUPABASE_URL, ['https:'], isProd);
+  const supabaseJwksUrl = validateUrl(
+    'SUPABASE_JWKS_URL',
+    raw.SUPABASE_JWKS_URL,
+    ['https:'],
+    isProd,
+  );
+  const supabaseJwtIssuer = validateUrl(
+    'SUPABASE_JWT_ISSUER',
+    raw.SUPABASE_JWT_ISSUER,
+    ['https:'],
+    isProd,
+  );
+
+  return {
+    port,
+    nodeEnv,
+    corsOrigins,
+    databaseUrl,
+    directUrl,
+    supabaseUrl,
+    supabaseJwksUrl,
+    supabaseJwtIssuer,
+  };
+}
+
+export const env: AppEnv = parseEnv(process.env);
