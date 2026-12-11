@@ -45,6 +45,46 @@ export interface CreateProjectInput {
   readonly defaultBranch?: string;
 }
 
+export type ScanLifecycleStatus =
+  | 'QUEUED'
+  | 'DISPATCHED'
+  | 'RUNNING'
+  | 'COLLECTING_RESULTS'
+  | 'PROCESSING'
+  | 'COMPLETED'
+  | 'FAILED'
+  | 'TIMED_OUT'
+  | 'CANCELLED';
+
+export interface Scan {
+  readonly id: string;
+  readonly projectId: string;
+  readonly requestedRef: string;
+  readonly resolvedCommitSha: string;
+  readonly lifecycleStatus: ScanLifecycleStatus;
+  readonly idempotencyKey: string | null;
+  readonly errorCode: string | null;
+  readonly errorMessage: string | null;
+  readonly startedAt: string | null;
+  readonly completedAt: string | null;
+  readonly createdAt: string;
+}
+
+export interface CreateScanResponse {
+  readonly scan: Scan;
+  readonly deduplicated: boolean;
+  readonly reason?: 'IDEMPOTENCY_KEY_REPLAY' | 'ACTIVE_SCAN_EXISTS';
+}
+
+export interface ScanResponse {
+  readonly scan: Scan;
+}
+
+export interface PaginatedScansResponse {
+  readonly items: readonly Scan[];
+  readonly pagination: PaginationMeta;
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;

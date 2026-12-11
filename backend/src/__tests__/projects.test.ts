@@ -12,6 +12,16 @@ import {
   type ProjectRepository,
   type ProjectService,
 } from '../services/project.service.js';
+import type { GitHubService } from '../services/github.service.js';
+
+const STUB_GITHUB_SERVICE: GitHubService = {
+  async verifyPublicRepository() {
+    return { defaultBranch: 'main', archived: false };
+  },
+  async resolveRefToCommitSha() {
+    return '0123456789abcdef0123456789abcdef01234567';
+  },
+};
 
 const USER_A: AuthenticatedUser = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -116,7 +126,7 @@ function makeTestApp(repo: ProjectRepository, activeUser: AuthenticatedUser = US
   return {
     app: createApp({
       authMiddleware,
-      projectService: createProjectService(repo),
+      projectService: createProjectService(repo, STUB_GITHUB_SERVICE),
     }),
     setActiveUser(user: AuthenticatedUser) {
       currentUser = user;

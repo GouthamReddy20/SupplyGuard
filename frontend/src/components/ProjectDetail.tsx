@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, type ApiClient } from '../lib/api';
-import type { Project } from '../types/api';
+import type { Project, Scan } from '../types/api';
 
 export interface ProjectDetailProps {
   readonly projectId: string;
@@ -12,6 +12,7 @@ export interface ProjectDetailProps {
 interface ProjectDetailState {
   readonly requestKey: string;
   readonly project: Project | null;
+  readonly scans: readonly Scan[];
   readonly errorMessage: string | null;
 }
 
@@ -22,28 +23,38 @@ export function ProjectDetail({
   onRequestDelete,
 }: ProjectDetailProps) {
   const [retryCounter, setRetryCounter] = useState(0);
-  const requestKey = `${projectId}:${retryCounter}`;
+  const [scanRefresh, setScanRefresh] = useState(0);
+  const requestKey = `${projectId}:${retryCounter}:${scanRefresh}`;
 
   const [state, setState] = useState<ProjectDetailState>({
     requestKey: '',
     project: null,
+    scans: [],
     errorMessage: null,
   });
+
+  const [refInput, setRefInput] = useState('');
+  const [isQueueing, setIsQueueing] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
 
   const isLoading = state.requestKey !== requestKey;
 
   useEffect(() => {
     const controller = new AbortController();
 
-    void apiClient
-      .getProject(projectId, controller.signal)
-      .then((res) => {
+    void Promise.all([
+      apiClient.getProject(projectId, controller.signal),
+      apiClient.listProjectScans(projectId, { page: 1, limit: 10 }, controller.signal),
+    ])
+      .then(([projectRes, scansRes]) => {
         if (controller.signal.aborted) {
           return;
         }
         setState({
           requestKey,
-          project: res.project,
+          project: projectRes.project,
+          scans: scansRes.items,
           errorMessage: null,
         });
       })
@@ -58,6 +69,7 @@ export function ProjectDetail({
         setState({
           requestKey,
           project: null,
+          scans: [],
           errorMessage: message,
         });
       });
@@ -66,6 +78,46 @@ export function ProjectDetail({
       controller.abort();
     };
   }, [apiClient, projectId, requestKey]);
+
+  async function handleQueueScan(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (isQueueing || !state.project) {
+      return;
+    }
+
+    setScanError(null);
+    setScanNotice(null);
+    setIsQueueing(true);
+
+    const trimmedRef = refInput.trim();
+    const idempotencyKey =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `scan-${Date.now()}`;
+
+    try {
+      const res = await apiClient.createScan(
+        state.project.id,
+        trimmedRef ? { ref: trimmedRef } : {},
+        idempotencyKey,
+      );
+      setRefInput('');
+      setScanNotice(
+        res.deduplicated
+          ? `Existing ${res.scan.lifecycleStatus} scan reused (${res.scan.resolvedCommitSha.slice(0, 8)}).`
+          : `Queued scan at commit ${res.scan.resolvedCommitSha.slice(0, 8)}.`,
+      );
+      setScanRefresh((n) => n + 1);
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        setScanError(err.message);
+      } else {
+        setScanError('Unable to queue scan. Please try again.');
+      }
+    } finally {
+      setIsQueueing(false);
+    }
+  }
 
   return (
     <section
@@ -111,7 +163,7 @@ export function ProjectDetail({
           </button>
         </div>
       ) : state.project ? (
-        <div className="mt-5 space-y-5">
+        <div className="mt-5 space-y-6">
           <div>
             <h2 id="project-detail-heading" className="text-xl font-semibold text-white">
               {state.project.name}
@@ -171,9 +223,91 @@ export function ProjectDetail({
             </div>
           </dl>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/40 p-4 text-xs text-slate-400">
-            Repository scanning, SBOM analysis, and assurance decisions will be integrated in Phases
-            4–10.
+          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+            <h3 className="text-sm font-semibold text-white">Queue Repository Scan</h3>
+            <p className="mt-1 text-xs text-slate-400">
+              Resolve a branch or tag to an immutable commit SHA and queue a scan.
+            </p>
+
+            {scanNotice && (
+              <div
+                role="status"
+                className="mt-3 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200"
+              >
+                {scanNotice}
+              </div>
+            )}
+
+            {scanError && (
+              <div
+                role="alert"
+                className="mt-3 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+              >
+                {scanError}
+              </div>
+            )}
+
+            <form
+              onSubmit={(e) => void handleQueueScan(e)}
+              className="mt-3 flex flex-wrap items-end gap-3"
+            >
+              <div className="min-w-[220px] flex-1">
+                <label
+                  htmlFor="scan-ref-input"
+                  className="block text-xs font-medium text-slate-300"
+                >
+                  Branch or Tag Ref <span className="text-slate-500">(optional)</span>
+                </label>
+                <input
+                  id="scan-ref-input"
+                  type="text"
+                  value={refInput}
+                  onChange={(e) => setRefInput(e.target.value)}
+                  disabled={isQueueing}
+                  maxLength={255}
+                  placeholder={state.project.defaultBranch}
+                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={isQueueing}
+                className="rounded-lg bg-emerald-600 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isQueueing ? 'Queueing...' : 'Queue Scan'}
+              </button>
+            </form>
+          </div>
+
+          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+            <h3 className="text-sm font-semibold text-white">Recent Scans</h3>
+            {state.scans.length === 0 ? (
+              <p className="mt-2 text-xs text-slate-400">
+                No scans queued yet for this repository.
+              </p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-800">
+                {state.scans.map((scan) => (
+                  <li
+                    key={scan.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <span className="font-medium text-slate-200">{scan.requestedRef}</span>{' '}
+                      <span className="font-mono text-slate-400">{scan.resolvedCommitSha}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="rounded bg-slate-800 px-2 py-0.5 font-medium text-emerald-300">
+                        {scan.lifecycleStatus}
+                      </span>
+                      <span className="text-slate-500">
+                        {new Date(scan.createdAt).toLocaleString()}
+                      </span>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       ) : null}

@@ -115,6 +115,16 @@ function createMockApiClient(overrides: Partial<ApiClient> = {}): ApiClient {
       throw new Error('unused');
     }),
     deleteProject: vi.fn(async () => undefined),
+    createScan: vi.fn(async () => {
+      throw new Error('unused');
+    }),
+    listProjectScans: vi.fn(async () => ({
+      items: [],
+      pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+    })),
+    getScan: vi.fn(async () => {
+      throw new Error('unused');
+    }),
     ...overrides,
   };
 }

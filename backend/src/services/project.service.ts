@@ -2,6 +2,7 @@ import { Prisma } from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import { parseAndNormalizeGitHubRepoUrl } from '../validators/githubUrl.js';
+import { defaultGitHubService, type GitHubService } from './github.service.js';
 
 export interface ProjectRecord {
   readonly id: string;
@@ -192,12 +193,19 @@ function mapPersistenceError(err: unknown): HttpError {
   return new HttpError(503, 'DATABASE_UNAVAILABLE', 'Project storage is temporarily unavailable.');
 }
 
-export function createProjectService(repo: ProjectRepository): ProjectService {
+export function createProjectService(
+  repo: ProjectRepository,
+  githubService: GitHubService = defaultGitHubService,
+): ProjectService {
   return {
     async createProject(ownerId: string, input: CreateProjectInput): Promise<ProjectDto> {
       const normalized = parseAndNormalizeGitHubRepoUrl(input.repoUrl);
+      const repoMeta = await githubService.verifyPublicRepository(
+        normalized.repoOwner,
+        normalized.repoName,
+      );
       const name = input.name ?? `${normalized.repoOwner}/${normalized.repoName}`;
-      const defaultBranch = input.defaultBranch ?? 'main';
+      const defaultBranch = input.defaultBranch ?? repoMeta.defaultBranch ?? 'main';
 
       let resolvedPolicyId: string | null;
       try {

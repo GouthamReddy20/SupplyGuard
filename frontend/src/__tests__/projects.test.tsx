@@ -90,6 +90,16 @@ describe('Project management UI', () => {
       }),
       getProject: vi.fn(async () => ({ project: storedProjects[0]! })),
       deleteProject: vi.fn(async () => undefined),
+      createScan: vi.fn(async () => {
+        throw new Error('unused');
+      }),
+      listProjectScans: vi.fn(async () => ({
+        items: [],
+        pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+      })),
+      getScan: vi.fn(async () => {
+        throw new Error('unused');
+      }),
     };
 
     render(
@@ -174,6 +184,29 @@ describe('Project management UI', () => {
         }
         throw new ApiClientError(404, 'PROJECT_NOT_FOUND', 'Project not found.');
       }),
+      createScan: vi.fn(async (projectId, input) => ({
+        scan: {
+          id: 'scan-1',
+          projectId,
+          requestedRef: input?.ref ?? 'main',
+          resolvedCommitSha: 'a'.repeat(40),
+          lifecycleStatus: 'QUEUED' as const,
+          idempotencyKey: 'idem-1',
+          errorCode: null,
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          createdAt: '2026-12-11T00:00:00.000Z',
+        },
+        deduplicated: false,
+      })),
+      listProjectScans: vi.fn(async () => ({
+        items: [],
+        pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+      })),
+      getScan: vi.fn(async () => {
+        throw new Error('unused');
+      }),
     };
 
     render(
@@ -198,7 +231,13 @@ describe('Project management UI', () => {
 
     await waitFor(() => {
       expect(screen.getByText('policy-uuid-123')).toBeInTheDocument();
-      expect(screen.getByText(/integrated in Phases 4–10/i)).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /Queue Repository Scan/i })).toBeInTheDocument();
+    });
+
+    // Queue a scan from ProjectDetail
+    fireEvent.click(screen.getByRole('button', { name: /^Queue Scan$/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Queued scan at commit aaaaaaaa/i)).toBeInTheDocument();
     });
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Projects/i }));

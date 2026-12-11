@@ -1,7 +1,7 @@
 # SupplyGuard — Implementation Status
 
 **Last Updated:** 2026-12-11  
-**Current Phase:** Phase 3 Complete — Ready for Phase 4 Planning & Authorization
+**Current Phase:** Phase 4 Complete — Ready for Phase 5 Planning & Authorization
 
 ---
 
@@ -26,7 +26,7 @@
 | Supabase JWT Auth Middleware (Task 3.3) | **Completed (`0cb62fb`)** | `jose` (`ES256`/`RS256`) JWKS verification (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, offline tests. |
 | Project Management CRUD APIs (Task 3.4) | **Completed (`90aaace`)** | Protected `/api/v1/projects` CRUD (`POST`, `GET`, `GET /:id`, `DELETE /:id`), pre-`URL` raw GitHub URL normalization, Zod strict/branch validation, `ProjectDto`, deterministic pagination, precise `P2002`/`P2003` mapping, offline tests. |
 | Frontend Supabase Auth & Project UI (Task 3.5) | **Completed (`67da898`, `15b7212`)** | `@supabase/supabase-js` Sign-In-only auth, dual-generation concurrency guard (`AuthProvider` + `INITIAL_SESSION, null` fix), centralized API client (`api.ts`), Project CRUD UI, 18 offline frontend + 44 backend tests, 0-hit `frontend/dist` secret scan, and live Account A/B end-to-end verification. |
-| GitHub Integration & Intake (Phase 4) | Not Started | Scheduled for Phase 4. |
+| GitHub Integration & Intake (Phase 4) | **Completed** | `20261211000001_add_scan_phase4` (`Scan` table + RLS/grants + partial unique index), `github.service.ts` (public repo check, branch/tag/annotated-tag SHA resolution, 403/429/redirect handling), `scan.service.ts` (idempotency & active-scan dedup), `scans.route.ts`, minimal `ProjectDetail.tsx` scan UI, 51 backend + 18 frontend tests. |
 | Dedicated Analysis Repo & GH Actions (Phase 5) | Not Started | Scheduled for Phase 5. |
 | SBOM Ingestion, Quality, Vulns, Reliability (Phases 6–9) | Not Started | Scheduled for Phases 6–9. |
 | Dashboard, Security Tests, Experiments, Deploy (Phases 10–13) | Not Started | Scheduled for Phases 10–13. |

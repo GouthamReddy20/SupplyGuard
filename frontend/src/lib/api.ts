@@ -2,8 +2,11 @@ import type {
   AuthMeResponse,
   BackendErrorBody,
   CreateProjectInput,
+  CreateScanResponse,
   PaginatedProjectsResponse,
+  PaginatedScansResponse,
   ProjectResponse,
+  ScanResponse,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -46,6 +49,18 @@ export interface ApiClient {
   createProject(input: CreateProjectInput, signal?: AbortSignal): Promise<ProjectResponse>;
   getProject(id: string, signal?: AbortSignal): Promise<ProjectResponse>;
   deleteProject(id: string, signal?: AbortSignal): Promise<void>;
+  createScan(
+    projectId: string,
+    input?: { readonly ref?: string },
+    idempotencyKey?: string,
+    signal?: AbortSignal,
+  ): Promise<CreateScanResponse>;
+  listProjectScans(
+    projectId: string,
+    params?: { readonly page?: number; readonly limit?: number },
+    signal?: AbortSignal,
+  ): Promise<PaginatedScansResponse>;
+  getScan(scanId: string, signal?: AbortSignal): Promise<ScanResponse>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -124,7 +139,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   async function request<T>(
     path: string,
-    init: { method: string; body?: unknown; signal?: AbortSignal },
+    init: {
+      method: string;
+      body?: unknown;
+      headers?: Record<string, string>;
+      signal?: AbortSignal;
+    },
     tokenOverride?: string,
     hasRetried = false,
   ): Promise<T> {
@@ -138,6 +158,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     const headers: Record<string, string> = {
       Accept: 'application/json',
       Authorization: `Bearer ${token}`,
+      ...init.headers,
     };
 
     const requestInit: RequestInit = {
@@ -235,6 +256,37 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     deleteProject(id, signal) {
       return request<void>(`/projects/${encodeURIComponent(id)}`, {
         method: 'DELETE',
+        signal,
+      });
+    },
+    createScan(projectId, input = {}, idempotencyKey, signal) {
+      return request<CreateScanResponse>(`/projects/${encodeURIComponent(projectId)}/scans`, {
+        method: 'POST',
+        body: input,
+        headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : undefined,
+        signal,
+      });
+    },
+    listProjectScans(projectId, params, signal) {
+      const query = new URLSearchParams();
+      if (params?.page !== undefined) {
+        query.set('page', String(params.page));
+      }
+      if (params?.limit !== undefined) {
+        query.set('limit', String(params.limit));
+      }
+      const qs = query.toString();
+      return request<PaginatedScansResponse>(
+        `/projects/${encodeURIComponent(projectId)}/scans${qs ? `?${qs}` : ''}`,
+        {
+          method: 'GET',
+          signal,
+        },
+      );
+    },
+    getScan(scanId, signal) {
+      return request<ScanResponse>(`/scans/${encodeURIComponent(scanId)}`, {
+        method: 'GET',
         signal,
       });
     },
