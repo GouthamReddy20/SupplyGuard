@@ -7,6 +7,8 @@ import type {
   PaginatedScansResponse,
   ProjectResponse,
   ScanResponse,
+  ScanSbomsResponse,
+  ImportSbomResponse,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -61,6 +63,9 @@ export interface ApiClient {
     signal?: AbortSignal,
   ): Promise<PaginatedScansResponse>;
   getScan(scanId: string, signal?: AbortSignal): Promise<ScanResponse>;
+  listScanSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
+  ingestGeneratedSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
+  importSbom?(scanId: string, file: File, signal?: AbortSignal): Promise<ImportSbomResponse>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -289,6 +294,48 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         method: 'GET',
         signal,
       });
+    },
+    listScanSboms(scanId, signal) {
+      return request<ScanSbomsResponse>(`/scans/${encodeURIComponent(scanId)}/sboms`, {
+        method: 'GET',
+        signal,
+      });
+    },
+    ingestGeneratedSboms(scanId, signal) {
+      return request<ScanSbomsResponse>(
+        `/scans/${encodeURIComponent(scanId)}/sboms/ingest-generated`,
+        {
+          method: 'POST',
+          signal,
+        },
+      );
+    },
+    async importSbom(scanId, file, signal) {
+      const formData = new FormData();
+      formData.append('file', file);
+      const token = await options.getAccessToken();
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      const res = await fetch(`${baseUrl}/scans/${encodeURIComponent(scanId)}/sboms/import`, {
+        method: 'POST',
+        headers,
+        body: formData,
+        signal,
+      });
+      if (res.status === 401) {
+        onAuthFailureHandler?.(
+          new ApiClientError(401, 'UNAUTHORIZED', 'Authentication is required.'),
+        );
+      }
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as {
+          error?: { code?: string; message?: string };
+        } | null;
+        throw new Error(body?.error?.message ?? `SBOM import failed (${res.status})`);
+      }
+      return (await res.json()) as ImportSbomResponse;
     },
     setOnAuthFailure(handler) {
       onAuthFailureHandler = handler;

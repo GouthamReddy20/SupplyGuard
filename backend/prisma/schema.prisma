@@ -89,6 +89,7 @@ model Scan {
   project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
   scanJob   ScanJob?
   artifacts ScanArtifact[]
+  sboms     SbomArtifact[]
 
   @@unique([projectId, idempotencyKey])
   @@index([projectId, createdAt(sort: Desc)])
@@ -150,9 +151,96 @@ model ScanArtifact {
   provenanceDetails  Json?        @db.JsonB
   createdAt          DateTime     @default(now())
 
-  scan    Scan    @relation(fields: [scanId], references: [id], onDelete: Cascade)
-  scanJob ScanJob @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+  scan    Scan           @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  scanJob ScanJob        @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+  sboms   SbomArtifact[]
 
   @@unique([scanId, artifactName])
+  @@unique([scanId, id])
   @@index([scanId])
+}
+
+enum SbomOrigin {
+  GENERATED
+  IMPORTED
+}
+
+enum SbomFormat {
+  CYCLONEDX
+  SPDX
+}
+
+enum ImportedProvenanceStatus {
+  VERIFIED_MATCH
+  MISMATCH
+  UNVERIFIED_EXTERNAL
+}
+
+model SbomArtifact {
+  id                       String                    @id @default(uuid()) @db.Uuid
+  scanId                   String                    @db.Uuid
+  scanArtifactId           String?                   @db.Uuid
+  origin                   SbomOrigin
+  format                   SbomFormat
+  specVersion              String
+  sha256                   String                    @db.Char(64)
+  toolName                 String?
+  toolVersion              String?
+  importedProvenanceStatus ImportedProvenanceStatus?
+  rawMetadata              Json                      @db.JsonB
+  componentCount           Int                       @default(0)
+  edgeCount                Int                       @default(0)
+  storageBucket            String
+  storageKey               String
+  sizeBytes                Int
+  createdAt                DateTime                  @default(now())
+
+  scan         Scan             @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  scanArtifact ScanArtifact?    @relation(fields: [scanId, scanArtifactId], references: [scanId, id], onDelete: NoAction)
+  components   Component[]
+  edges        DependencyEdge[]
+
+  @@unique([scanId, origin, format, sha256])
+  @@index([scanId])
+}
+
+model Component {
+  id                String   @id @default(uuid()) @db.Uuid
+  sbomArtifactId    String   @db.Uuid
+  bomRef            String?
+  name              String
+  version           String?
+  purl              String?
+  cpe               String?
+  licenseDeclared   String?
+  licenseConcluded  String?
+  licenseRaw        Json?    @db.JsonB
+  supplier          String?
+  hasHashes         Boolean  @default(false)
+  dependencyScope   String?
+  createdAt         DateTime @default(now())
+
+  sbomArtifact SbomArtifact     @relation(fields: [sbomArtifactId], references: [id], onDelete: Cascade)
+  parentEdges  DependencyEdge[] @relation("EdgeParent")
+  childEdges   DependencyEdge[] @relation("EdgeChild")
+
+  @@unique([sbomArtifactId, id])
+  @@index([sbomArtifactId])
+  @@index([sbomArtifactId, bomRef])
+}
+
+model DependencyEdge {
+  id                String @id @default(uuid()) @db.Uuid
+  sbomArtifactId    String @db.Uuid
+  parentComponentId String @db.Uuid
+  childComponentId  String @db.Uuid
+  parentBomRef      String
+  childBomRef       String
+
+  sbomArtifact    SbomArtifact @relation(fields: [sbomArtifactId], references: [id], onDelete: Cascade)
+  parentComponent Component    @relation("EdgeParent", fields: [sbomArtifactId, parentComponentId], references: [sbomArtifactId, id], onDelete: Cascade)
+  childComponent  Component    @relation("EdgeChild", fields: [sbomArtifactId, childComponentId], references: [sbomArtifactId, id], onDelete: Cascade)
+
+  @@unique([sbomArtifactId, parentComponentId, childComponentId])
+  @@index([sbomArtifactId])
 }

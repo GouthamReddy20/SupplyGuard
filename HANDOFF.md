@@ -37,8 +37,10 @@
 
 3. **Phase 5 (Trusted GitHub Actions Runner & Artifact Ingestion):** Private `GouthamReddy20/supplyguard-runner` (`68c6b3e4384f0f1fb0c201e3c1fd60b9a0d4d2ec`) verified via live E2E run `48754963807` (`expressjs/express` @ `43fca52d28a422c8be48fd489cbd4f2d6152bab6`): provenance, ZIP SHA-256 digest, manifest checksums, and all 5 artifacts (`manifest.json`, `grype-report.json`, `repo-evidence.json`, `sbom-cyclonedx.json`, `sbom-spdx.json`) ingested into private `supplyguard-artifacts` bucket; `ScanJob=SUCCEEDED`, `Scan=COLLECTING_RESULTS`, and DB/Storage cleanup verified (`0` remaining records/objects). Phase 5 completes artifact collection only; downstream SBOM/vulnerability analysis belongs to Phases 6–9. Unresolved Prisma CLI/toolchain `npm audit` findings (4 high-severity advisories) remain documented as a Phase 13 packaging risk.
 
+4. **Phase 6 (SBOM Generation, Import & Validation):** Deployed `20261211000003_add_sbom_models_phase6` (`SbomArtifact`, `Component`, `DependencyEdge` with composite same-SBOM and same-scan FKs + RLS), implemented `sbom.validator.ts`, `sbom.service.ts`, `sboms.route.ts`, and `ScanSbomPanel.tsx` (`GENERATED` vs `IMPORTED`, CycloneDX `1.4–1.6` & SPDX `2.2–2.3`, isolated per-attempt storage keys, paginated retrieval). `Scan.lifecycleStatus` remains `COLLECTING_RESULTS`.
+
 ---
 
 ## 3. Next Recommended Step
 
-Authorize **Phase 6: SBOM Ingestion & Persistence** (CycloneDX/SPDX parsing, schema/size/depth limits, and generated vs. imported SBOM persistence).
+Authorize **Phase 7: SBOM Quality, Completeness & Consistency Assessment**.

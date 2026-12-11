@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, type ApiClient } from '../lib/api';
 import type { Project, Scan } from '../types/api';
+import { ScanSbomPanel } from './ScanSbomPanel';
 
 export interface ProjectDetailProps {
   readonly projectId: string;
@@ -303,6 +304,9 @@ export function ProjectDetail({
                       <span className="text-slate-500">
                         {new Date(scan.createdAt).toLocaleString()}
                       </span>
+                    </div>
+                    <div className="w-full">
+                      <ScanSbomPanel scanId={scan.id} apiClient={apiClient} />
                     </div>
                   </li>
                 ))}

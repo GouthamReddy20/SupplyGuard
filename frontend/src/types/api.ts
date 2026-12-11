@@ -85,6 +85,35 @@ export interface PaginatedScansResponse {
   readonly pagination: PaginationMeta;
 }
 
+export type SbomOrigin = 'GENERATED' | 'IMPORTED';
+export type SbomFormat = 'CYCLONEDX' | 'SPDX';
+export type ImportedProvenanceStatus = 'VERIFIED_MATCH' | 'MISMATCH' | 'UNVERIFIED_EXTERNAL';
+
+export interface SbomArtifactDto {
+  readonly id: string;
+  readonly scanId: string;
+  readonly scanArtifactId: string | null;
+  readonly origin: SbomOrigin;
+  readonly format: SbomFormat;
+  readonly specVersion: string;
+  readonly sha256: string;
+  readonly toolName: string | null;
+  readonly toolVersion: string | null;
+  readonly importedProvenanceStatus: ImportedProvenanceStatus | null;
+  readonly componentCount: number;
+  readonly edgeCount: number;
+  readonly sizeBytes: number;
+  readonly createdAt: string;
+}
+
+export interface ScanSbomsResponse {
+  readonly sboms: readonly SbomArtifactDto[];
+}
+
+export interface ImportSbomResponse {
+  readonly sbom: SbomArtifactDto;
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;
