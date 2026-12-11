@@ -160,6 +160,11 @@ export function AuthProvider({
       } else if (session !== null) {
         // Same-user event (e.g., TOKEN_REFRESHED): keep identity generation and in-flight sync intact
         setActiveSession(session);
+      } else {
+        // Null session event when no user was previously observed (e.g., INITIAL_SESSION with no session)
+        setActiveSession(null);
+        setUser(null);
+        setAuthStatus('unauthenticated');
       }
     });
 

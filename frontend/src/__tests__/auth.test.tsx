@@ -376,4 +376,35 @@ describe('Authentication lifecycle & concurrency', () => {
     });
     expect(apiClient.getMe).toHaveBeenCalledTimes(1);
   });
+
+  it('Regression 4: transitions to Sign-In screen when onAuthStateChange emits INITIAL_SESSION with null session', async () => {
+    const { authClient } = createMockAuthClient(null);
+    const originalOnAuthStateChange = authClient.onAuthStateChange;
+    authClient.onAuthStateChange = vi.fn((cb) => {
+      const sub = originalOnAuthStateChange(cb);
+      queueMicrotask(() => {
+        cb('INITIAL_SESSION', null);
+      });
+      return sub;
+    });
+
+    const apiClient = createMockApiClient();
+
+    render(
+      <App
+        autoCheckHealth={false}
+        envResult={VALID_ENV}
+        authClient={authClient}
+        apiClient={apiClient}
+      />,
+    );
+
+    expect(screen.getByText(/Initializing SupplyGuard session/i)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: /Sign in to SupplyGuard/i })).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/Initializing SupplyGuard session/i)).not.toBeInTheDocument();
+    expect(apiClient.getMe).not.toHaveBeenCalled();
+  });
 });

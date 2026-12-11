@@ -4,7 +4,8 @@ import type { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.js';
-import type { AuthenticatedUser } from '../middleware/requireAuth.js';
+import { env } from '../config/env.js';
+import { createRequireAuth, type AuthenticatedUser } from '../middleware/requireAuth.js';
 import {
   createProjectService,
   type ProjectRecord,
@@ -124,9 +125,11 @@ function makeTestApp(repo: ProjectRepository, activeUser: AuthenticatedUser = US
 }
 
 describe('Project management CRUD APIs (/api/v1/projects)', () => {
-  it('enforces real requireAuth by default (fails closed 503 when auth is unconfigured)', async () => {
+  it('enforces real requireAuth by default and fails closed 503 when auth is unconfigured', async () => {
     const prodApp = createApp();
     const id = randomUUID();
+    const expectedStatus = env.supabaseUrl ? 401 : 503;
+    const expectedCode = env.supabaseUrl ? 'MISSING_TOKEN' : 'AUTH_NOT_CONFIGURED';
 
     for (const reqPromise of [
       request(prodApp).post('/api/v1/projects').send({ repoUrl: 'https://github.com/a/b' }),
@@ -135,9 +138,16 @@ describe('Project management CRUD APIs (/api/v1/projects)', () => {
       request(prodApp).delete(`/api/v1/projects/${id}`),
     ]) {
       const res = await reqPromise;
-      expect(res.status).toBe(503);
-      expect(res.body.error.code).toBe('AUTH_NOT_CONFIGURED');
+      expect(res.status).toBe(expectedStatus);
+      expect(res.body.error.code).toBe(expectedCode);
     }
+
+    const unconfiguredApp = createApp({
+      authMiddleware: createRequireAuth({ jwksUrl: '', jwtIssuer: '' }),
+    });
+    const unconfiguredRes = await request(unconfiguredApp).get('/api/v1/projects');
+    expect(unconfiguredRes.status).toBe(503);
+    expect(unconfiguredRes.body.error.code).toBe('AUTH_NOT_CONFIGURED');
   });
 
   it('creates a project with normalized fields, default policy_v1, and explicit ProjectDto', async () => {
