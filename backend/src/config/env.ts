@@ -13,6 +13,14 @@ export interface AppEnv {
   readonly supabaseUrl?: string;
   readonly supabaseJwksUrl?: string;
   readonly supabaseJwtIssuer?: string;
+  readonly supabaseServiceRoleKey?: string;
+  readonly supabaseArtifactsBucket: string;
+  readonly runnerOwner?: string;
+  readonly runnerRepo?: string;
+  readonly runnerRepoId?: number;
+  readonly runnerWorkflowId?: string;
+  readonly runnerWorkflowPath: string;
+  readonly githubRunnerPat?: string;
 }
 
 export class EnvValidationError extends Error {
@@ -222,6 +230,16 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
   const directUrl = validateUrl('DIRECT_URL', raw.DIRECT_URL, ['postgresql:', 'postgres:'], isProd);
   const { supabaseUrl, supabaseJwksUrl, supabaseJwtIssuer } = parseSupabaseAuthConfig(raw, isProd);
 
+  const rawRepoId = raw.SUPPLYGUARD_RUNNER_REPO_ID?.trim();
+  let runnerRepoId: number | undefined;
+  if (rawRepoId) {
+    const parsedRepoId = Number(rawRepoId);
+    if (!Number.isInteger(parsedRepoId) || parsedRepoId <= 0) {
+      throw new EnvValidationError('SUPPLYGUARD_RUNNER_REPO_ID must be a positive integer.');
+    }
+    runnerRepoId = parsedRepoId;
+  }
+
   return {
     port,
     nodeEnv,
@@ -231,6 +249,14 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
     supabaseUrl,
     supabaseJwksUrl,
     supabaseJwtIssuer,
+    supabaseServiceRoleKey: raw.SUPABASE_SERVICE_ROLE_KEY?.trim() || undefined,
+    supabaseArtifactsBucket: raw.SUPABASE_ARTIFACTS_BUCKET?.trim() || 'supplyguard-artifacts',
+    runnerOwner: raw.SUPPLYGUARD_RUNNER_OWNER?.trim() || undefined,
+    runnerRepo: raw.SUPPLYGUARD_RUNNER_REPO?.trim() || undefined,
+    runnerRepoId,
+    runnerWorkflowId: raw.SUPPLYGUARD_WORKFLOW_ID?.trim() || undefined,
+    runnerWorkflowPath: raw.SUPPLYGUARD_WORKFLOW_PATH?.trim() || '.github/workflows/analyze.yml',
+    githubRunnerPat: raw.GITHUB_RUNNER_PAT?.trim() || undefined,
   };
 }
 

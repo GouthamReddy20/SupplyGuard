@@ -67,7 +67,7 @@
 - **Phase 2:** Initialize local `.git` repository inside workspace; scaffold TypeScript/Express backend and React/Vite/Tailwind frontend skeletons, linting, and test runners (Windows-native).
 - **Phase 3:** Configure Supabase PostgreSQL + Prisma ORM schema, migrations, authentication, and project ownership enforcement.
 - **Phase 4:** Implement GitHub repository URL/SSRF validation, branch/tag → immutable commit SHA resolution, project intake, and scan queueing/idempotency.
-- **Phase 5:** Establish dedicated SupplyGuard analysis repository with pinned GitHub Actions workflow running Syft & Grype + artifact integrity/provenance handshake with backend.
+- **Phase 5 (Completed):** Established private `GouthamReddy20/supplyguard-runner` (`68c6b3e4384f0f1fb0c201e3c1fd60b9a0d4d2ec`) with 40-char SHA-pinned workflow, bounded static collector, Syft & Grype (`v7.4.3`), manifest/SHA-256 verification, private `supplyguard-artifacts` upload, and live E2E verification (`48754963807`, 5 artifacts, `ScanJob=SUCCEEDED`, `Scan=COLLECTING_RESULTS`, cleanup verified). Phase 5 completes artifact collection only; downstream SBOM/vulnerability analysis belongs to Phases 6–9.
 - **Phase 6:** Implement CycloneDX and SPDX SBOM ingestion, schema/size/depth limits, and separate persistence of generated vs. imported SBOMs.
 - **Phase 7:** Implement SBOM completeness, identifier (PURL/CPE), metadata, dependency graph, and independent repository manifest consistency checks.
 - **Phase 8:** Implement Grype vulnerability normalization, direct/transitive context mapping, license policy checks, and failure-safe error handling.

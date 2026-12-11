@@ -1,5 +1,9 @@
 import { Router, type RequestHandler } from 'express';
 import { getAuthenticatedUser, requireAuth } from '../middleware/requireAuth.js';
+import {
+  defaultRunnerDispatchService,
+  type RunnerDispatchService,
+} from '../services/runnerDispatch.service.js';
 import { defaultScanService, type ScanService } from '../services/scan.service.js';
 import { formatZodValidationError, projectIdParamsSchema } from '../validators/project.schema.js';
 import {
@@ -12,6 +16,7 @@ import {
 export function createScansRouter(
   authMiddleware: RequestHandler = requireAuth,
   scanService: ScanService = defaultScanService,
+  runnerService: RunnerDispatchService = defaultRunnerDispatchService,
 ): Router {
   const router = Router();
 
@@ -61,6 +66,28 @@ export function createScansRouter(
 
     const scan = await scanService.getScanById(user.id, params.data.id);
     res.status(200).json({ scan });
+  });
+
+  router.post('/scans/:id/dispatch', authMiddleware, async (req, res) => {
+    const user = getAuthenticatedUser(req);
+    const params = scanIdParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      throw formatZodValidationError(params.error);
+    }
+
+    const result = await runnerService.dispatchScan(user.id, params.data.id);
+    res.status(202).json(result);
+  });
+
+  router.post('/scans/:id/reconcile', authMiddleware, async (req, res) => {
+    const user = getAuthenticatedUser(req);
+    const params = scanIdParamsSchema.safeParse(req.params);
+    if (!params.success) {
+      throw formatZodValidationError(params.error);
+    }
+
+    const result = await runnerService.reconcileAndIngestRun(user.id, params.data.id);
+    res.status(200).json(result);
   });
 
   return router;

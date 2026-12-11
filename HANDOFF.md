@@ -35,8 +35,10 @@
 1. **Phase 3 (Supabase Auth & Project CRUD):** `ES256` JWKS endpoint live (`200`), `prisma migrate status` up to date, `supplyguard_app` connected, `policy_v1` immutable seed verified, 2 `RESEARCHER` accounts provisioned, Account A/B `404` isolation and cleanup verified.
 2. **Phase 4 (GitHub Integration & Scan Queueing — `25ee44d`):** `20261211000001_add_scan_phase4` deployed; Account A registered `expressjs/express` (`11252009-15e5-42a3-bfe2-1ad8d1f51fab`) and queued scan `05824b7c-f894-470d-af70-dff6e19a249d` (`202`, `master`, `43fca52d28a422c8be48fd489cbd4f2d6152bab6`, `QUEUED`); Account B received `404` on `GET /scans/:id`, `GET /projects/:id/scans`, and `POST /projects/:id/scans`; Account A deleted the temporary project (`204`) and PostgreSQL confirmed `0` remaining temporary `Project` or `Scan` rows.
 
+3. **Phase 5 (Trusted GitHub Actions Runner & Artifact Ingestion):** Private `GouthamReddy20/supplyguard-runner` (`68c6b3e4384f0f1fb0c201e3c1fd60b9a0d4d2ec`) verified via live E2E run `48754963807` (`expressjs/express` @ `43fca52d28a422c8be48fd489cbd4f2d6152bab6`): provenance, ZIP SHA-256 digest, manifest checksums, and all 5 artifacts (`manifest.json`, `grype-report.json`, `repo-evidence.json`, `sbom-cyclonedx.json`, `sbom-spdx.json`) ingested into private `supplyguard-artifacts` bucket; `ScanJob=SUCCEEDED`, `Scan=COLLECTING_RESULTS`, and DB/Storage cleanup verified (`0` remaining records/objects). Phase 5 completes artifact collection only; downstream SBOM/vulnerability analysis belongs to Phases 6–9. Unresolved Prisma CLI/toolchain `npm audit` findings (4 high-severity advisories) remain documented as a Phase 13 packaging risk.
+
 ---
 
 ## 3. Next Recommended Step
 
-Review Phase 4 closure (`Scan` model, GitHub repo/ref SHA resolution, idempotent scan queueing, 51 backend + 20 frontend tests, and live Account A/B verification) and authorize **Phase 5: Trusted GitHub Actions Analysis Infrastructure (`supplyguard-runner`)**.
+Authorize **Phase 6: SBOM Ingestion & Persistence** (CycloneDX/SPDX parsing, schema/size/depth limits, and generated vs. imported SBOM persistence).

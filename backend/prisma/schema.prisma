@@ -86,9 +86,73 @@ model Scan {
   completedAt       DateTime?
   createdAt         DateTime            @default(now())
 
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project   Project        @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  scanJob   ScanJob?
+  artifacts ScanArtifact[]
 
   @@unique([projectId, idempotencyKey])
   @@index([projectId, createdAt(sort: Desc)])
   @@index([projectId, resolvedCommitSha, lifecycleStatus])
+}
+
+enum ScanJobStatus {
+  PENDING_DISPATCH
+  DISPATCHED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  TIMED_OUT
+}
+
+enum ArtifactType {
+  MANIFEST
+  SYFT_CDX
+  SYFT_SPDX
+  GRYPE_JSON
+  REPO_EVIDENCE
+  IMPORTED_SBOM_RAW
+}
+
+model ScanJob {
+  id                  String        @id @default(uuid()) @db.Uuid
+  scanId              String        @unique @db.Uuid
+  runnerRepo          String
+  workflowId          String
+  workflowPath        String
+  workflowRunId       String?
+  runAttempt          Int           @default(1)
+  displayTitle        String
+  triggerEvent        String        @default("workflow_dispatch")
+  jobStatus           ScanJobStatus @default(PENDING_DISPATCH)
+  dispatchAttempts    Int           @default(0)
+  pollAttempts        Int           @default(0)
+  dispatchAttemptedAt DateTime?
+  dispatchedAt        DateTime?
+  finishedAt          DateTime?
+  lastErrorCode       String?
+  createdAt           DateTime      @default(now())
+
+  scan      Scan           @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  artifacts ScanArtifact[]
+}
+
+model ScanArtifact {
+  id                 String       @id @default(uuid()) @db.Uuid
+  scanId             String       @db.Uuid
+  scanJobId          String       @db.Uuid
+  artifactName       String
+  artifactType       ArtifactType
+  storageBucket      String
+  storageKey         String
+  sha256             String       @db.Char(64)
+  sizeBytes          Int
+  provenanceVerified Boolean      @default(false)
+  provenanceDetails  Json?        @db.JsonB
+  createdAt          DateTime     @default(now())
+
+  scan    Scan    @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  scanJob ScanJob @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
+
+  @@unique([scanId, artifactName])
+  @@index([scanId])
 }

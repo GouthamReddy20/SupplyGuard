@@ -10,12 +10,14 @@ import { healthRouter } from './routes/health.route.js';
 import { createProjectsRouter } from './routes/projects.route.js';
 import { createScansRouter } from './routes/scans.route.js';
 import type { ProjectService } from './services/project.service.js';
+import type { RunnerDispatchService } from './services/runnerDispatch.service.js';
 import type { ScanService } from './services/scan.service.js';
 
 export interface CreateAppOptions {
   authMiddleware?: RequestHandler;
   projectService?: ProjectService;
   scanService?: ScanService;
+  runnerService?: RunnerDispatchService;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -39,7 +41,10 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use('/api/v1', healthRouter);
   app.use('/api/v1/auth', createAuthRouter(options.authMiddleware));
   app.use('/api/v1/projects', createProjectsRouter(options.authMiddleware, options.projectService));
-  app.use('/api/v1', createScansRouter(options.authMiddleware, options.scanService));
+  app.use(
+    '/api/v1',
+    createScansRouter(options.authMiddleware, options.scanService, options.runnerService),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);
