@@ -7,7 +7,7 @@
 - [x] **Phase 0:** Project foundation and documentation *(Approved & Closed)*
 - [x] **Phase 1:** Research and technical design *(Approved & Closed)*
 - [x] **Phase 2:** Development environment and application skeleton *(Completed — `c93fb68`)*
-- [/] **Phase 3:** Database and authentication *(Tasks 3.1–3.5 implemented; live Supabase verification pending to close Phase 3)*
+- [x] **Phase 3:** Database and authentication *(Completed — `500f23f`, `98a9b67`, `0cb62fb`, `d6e872c`, `90aaace`, `67da898`, `15b7212`; live Supabase Auth & cross-user isolation verified)*
 - [ ] **Phase 4:** Project intake and GitHub integration
 - [ ] **Phase 5:** Trusted GitHub Actions analysis infrastructure
 - [ ] **Phase 6:** SBOM generation and import
@@ -52,13 +52,13 @@
 
 ---
 
-## Phase 3 — Database and Authentication (In Progress)
+## Phase 3 — Database and Authentication (Completed & Verified)
 
 - [x] **Task 3.1:** Environment templates, `.gitignore` `.env.*` protection, fail-fast `env.ts`, and explicit CORS origin allowlist (`500f23f`)
 - [x] **Task 3.2:** Prisma `6.19.3` setup, least-privilege `supplyguard_app` role provisioning, `User`/`Policy`/`Project` schema, shadow-DB-free `20261210000001_init_phase3` migration (RLS lockdown, `Policy` immutability trigger/`CHECK`, `User` lowercase email `CHECK`), and idempotent `policy_v1` seed (`98a9b67`)
 - [x] **Task 3.3:** `jose` asymmetric (`ES256`/`RS256`) JWKS JWT middleware (`requireAuth`), `userProfile.service.ts`, `GET /api/v1/auth/me`, `prisma.ts` singleton + graceful shutdown, and offline JWKS/concurrency tests (`0cb62fb`)
 - [x] **Task 3.4:** Project management CRUD APIs (`/api/v1/projects*`), strict GitHub URL normalization, Zod validation, and ownership tests (`d6e872c`, `90aaace`)
-- [x] **Task 3.5:** Frontend Supabase Auth integration and protected project intake UI *(offline tests & build verified; live integration pending)*
+- [x] **Task 3.5:** Frontend Supabase Auth integration, `INITIAL_SESSION, null` fix, and protected project intake UI (`67da898`, `15b7212`; offline tests, bundle secret scan, and live Account A/B end-to-end verification passed)
 
 ---
 

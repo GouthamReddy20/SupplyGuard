@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 3, Task 3.5 Implemented — **Phase 3 In Progress Pending Live Supabase Integration Verification**  
+**Current Status:** Phase 3 Complete — **Awaiting Review & Authorization for Phase 4**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -21,25 +21,22 @@
   - Added `zod@^4.6.7` in `backend/package.json` and enhanced `backend/src/middleware/errorHandler.ts` with `ValidationErrorDetail` and strict `400 INVALID_JSON` handling (`entity.parse.failed`).
   - Created `backend/src/validators/githubUrl.ts`, `backend/src/validators/project.schema.ts`, `backend/src/services/project.service.ts`, and `backend/src/routes/projects.route.ts` with strict `ownerId` scoping, exact `P2002`/`P2003` mapping, and `deleteMany` count checks.
   - Added automated unit/integration tests in `backend/src/__tests__/githubUrl.test.ts` and `backend/src/__tests__/projects.test.ts`.
-- **Task 3.5:**
+- **Task 3.5 (`67da898`, `15b7212`):**
   - Added `@supabase/supabase-js@^2.120.0` in `frontend/package.json` and structured public env validation in `frontend/src/config/env.ts` (`VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
   - Created `frontend/src/types/api.ts`, `frontend/src/lib/supabase.ts`, and `frontend/src/lib/api.ts` (per-request `getSession()` token lookup, single coordinated refresh-and-retry on `401 TOKEN_EXPIRED`, immediate fail-closed handling on permanent `401` codes, `204` & `content-type` JSON handling, `AbortError` preservation).
-  - Created `frontend/src/auth/AuthContext.ts` and `frontend/src/auth/AuthProvider.tsx` with dual generation counters (`authEventGenerationRef` + `sessionIdentityGenerationRef`), synchronous `onAuthStateChange` handling, and `/api/v1/auth/me` profile sync.
+  - Created `frontend/src/auth/AuthContext.ts` and `frontend/src/auth/AuthProvider.tsx` with dual generation counters (`authEventGenerationRef` + `sessionIdentityGenerationRef`), synchronous `onAuthStateChange` handling (including `INITIAL_SESSION, null` fix in `15b7212`), and `/api/v1/auth/me` profile sync.
   - Created Sign-In-only `AuthForm.tsx`, `BackendStatusBadge.tsx`, `ProjectForm.tsx`, `ProjectList.tsx`, `ProjectDetail.tsx`, and `DeleteProjectDialog.tsx`, integrated into `frontend/src/App.tsx`.
-  - Added offline tests (`env.test.ts`, `api.test.ts`, `auth.test.tsx`, `projects.test.tsx`, `App.test.tsx`) including all three concurrency regression tests; verified `frontend/dist/` contains zero backend secret patterns.
+  - Added 18 offline frontend tests (including all 4 concurrency/initialization regression tests) alongside 44 backend tests; verified `frontend/dist/` contains zero backend secret patterns.
 
 ---
 
-## 2. Pending Owner Actions (For Live End-to-End Supabase Auth Testing)
+## 2. Phase 3 Live Verification Summary
 
-1. Confirm **Email/Password** provider is enabled in Supabase Auth.
-2. Confirm asymmetric JWT signing keys (**`ES256`** or **`RS256`**) are active in Supabase Auth → Signing Keys.
-3. Create two test researcher accounts (Accounts A & B) in Supabase Auth, set `SUPABASE_URL` in gitignored `backend/.env`, and create gitignored `frontend/.env` with `VITE_API_BASE_URL`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`.
-
-*(Note: All Tasks 3.1–3.5 offline tests, builds, and secret scans pass without live Supabase Auth credentials.)*
+1. **Supabase Auth & DB:** `ES256` JWKS endpoint live (`200`), `prisma migrate status` up to date, `supplyguard_app` connected, `policy_v1` immutable seed verified, and 2 `RESEARCHER` accounts provisioned.
+2. **Account A & Account B Isolation:** Account A signed in, persisted session across reload, created temporary project `"SupplyGuard Phase 3 Test"` (`ab8109d4-2ab8-4f06-a4d1-266e27574a18`), Account B saw `0` projects and received `404` on both `GET` and `DELETE` for Account A's project, Account A verified the project remained intact, deleted it (`204`), and PostgreSQL confirmed `0` leftover test rows.
 
 ---
 
 ## 3. Next Recommended Step
 
-Review Task 3.5, then either authorize controlled **live Phase 3 integration verification** (Accounts A & B against the development Supabase project) to close Phase 3, or proceed to **Phase 4** planning once Phase 3 closure criteria are satisfied.
+Review Phase 3 closure and authorize **Phase 4: Project Intake & GitHub Integration** (commit SHA resolution and scan queueing/idempotency).
