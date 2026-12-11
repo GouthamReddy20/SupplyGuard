@@ -8,7 +8,7 @@
 - [x] **Phase 1:** Research and technical design *(Approved & Closed)*
 - [x] **Phase 2:** Development environment and application skeleton *(Completed — `c93fb68`)*
 - [x] **Phase 3:** Database and authentication *(Completed — `500f23f`, `98a9b67`, `0cb62fb`, `d6e872c`, `90aaace`, `67da898`, `15b7212`; live Supabase Auth & cross-user isolation verified)*
-- [x] **Phase 4:** Project intake and GitHub integration *(Completed — `Scan` model/migration, `github.service.ts` SHA resolution, `scan.service.ts` idempotency/dedup, `scans.route.ts`, and `ProjectDetail.tsx` scan UI)*
+- [x] **Phase 4:** Project intake and GitHub integration *(Completed — `25ee44d` + corrective verification; live Account A/B scan isolation & cleanup verified)*
 - [ ] **Phase 5:** Trusted GitHub Actions analysis infrastructure
 - [ ] **Phase 6:** SBOM generation and import
 - [ ] **Phase 7:** SBOM quality and dependency analysis

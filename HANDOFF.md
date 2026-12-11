@@ -30,13 +30,13 @@
 
 ---
 
-## 2. Phase 3 Live Verification Summary
+## 2. Phase 3 & Phase 4 Live Verification Summary
 
-1. **Supabase Auth & DB:** `ES256` JWKS endpoint live (`200`), `prisma migrate status` up to date, `supplyguard_app` connected, `policy_v1` immutable seed verified, and 2 `RESEARCHER` accounts provisioned.
-2. **Account A & Account B Isolation:** Account A signed in, persisted session across reload, created temporary project `"SupplyGuard Phase 3 Test"` (`ab8109d4-2ab8-4f06-a4d1-266e27574a18`), Account B saw `0` projects and received `404` on both `GET` and `DELETE` for Account A's project, Account A verified the project remained intact, deleted it (`204`), and PostgreSQL confirmed `0` leftover test rows.
+1. **Phase 3 (Supabase Auth & Project CRUD):** `ES256` JWKS endpoint live (`200`), `prisma migrate status` up to date, `supplyguard_app` connected, `policy_v1` immutable seed verified, 2 `RESEARCHER` accounts provisioned, Account A/B `404` isolation and cleanup verified.
+2. **Phase 4 (GitHub Integration & Scan Queueing — `25ee44d`):** `20261211000001_add_scan_phase4` deployed; Account A registered `expressjs/express` (`11252009-15e5-42a3-bfe2-1ad8d1f51fab`) and queued scan `05824b7c-f894-470d-af70-dff6e19a249d` (`202`, `master`, `43fca52d28a422c8be48fd489cbd4f2d6152bab6`, `QUEUED`); Account B received `404` on `GET /scans/:id`, `GET /projects/:id/scans`, and `POST /projects/:id/scans`; Account A deleted the temporary project (`204`) and PostgreSQL confirmed `0` remaining temporary `Project` or `Scan` rows.
 
 ---
 
 ## 3. Next Recommended Step
 
-Review Phase 4 closure (`Scan` model, GitHub repo/ref SHA resolution, idempotent scan queueing, and minimal scan UI) and authorize **Phase 5: Trusted GitHub Actions Analysis Infrastructure (`supplyguard-runner`)**.
+Review Phase 4 closure (`Scan` model, GitHub repo/ref SHA resolution, idempotent scan queueing, 51 backend + 20 frontend tests, and live Account A/B verification) and authorize **Phase 5: Trusted GitHub Actions Analysis Infrastructure (`supplyguard-runner`)**.

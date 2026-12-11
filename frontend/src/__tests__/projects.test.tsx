@@ -264,4 +264,171 @@ describe('Project management UI', () => {
       expect(screen.getByText('Page 1 of 1')).toBeInTheDocument();
     });
   });
+
+  it('displays queueing lock, prevents duplicate submissions, shows deduplication notice, and renders Recent Scans', async () => {
+    let resolveScan!: (value: Awaited<ReturnType<ApiClient['createScan']>>) => void;
+    const pendingScan = new Promise<Awaited<ReturnType<ApiClient['createScan']>>>((res) => {
+      resolveScan = res;
+    });
+
+    const queuedSha = 'b'.repeat(40);
+    const scansList = [
+      {
+        id: 'scan-1',
+        projectId: 'proj-1',
+        requestedRef: 'main',
+        resolvedCommitSha: queuedSha,
+        lifecycleStatus: 'QUEUED' as const,
+        idempotencyKey: 'idem-1',
+        errorCode: null,
+        errorMessage: null,
+        startedAt: null,
+        completedAt: null,
+        createdAt: '2026-12-11T00:00:00.000Z',
+      },
+    ];
+
+    const apiClient: ApiClient = {
+      getMe: vi.fn(async () => ({ user: USER_A })),
+      listProjects: vi.fn(async () => ({
+        items: [makeProject('proj-1', 'org/repo-one', 'policy-uuid-123')],
+        pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+      })),
+      createProject: vi.fn(async () => {
+        throw new Error('unused');
+      }),
+      getProject: vi.fn(async () => ({
+        project: makeProject('proj-1', 'org/repo-one', 'policy-uuid-123'),
+      })),
+      deleteProject: vi.fn(async () => undefined),
+      createScan: vi
+        .fn<ApiClient['createScan']>()
+        .mockReturnValueOnce(pendingScan)
+        .mockResolvedValueOnce({
+          scan: scansList[0]!,
+          deduplicated: true,
+          reason: 'ACTIVE_SCAN_EXISTS',
+        }),
+      listProjectScans: vi.fn(async () => ({
+        items: scansList,
+        pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+      })),
+      getScan: vi.fn(async () => {
+        throw new Error('unused');
+      }),
+    };
+
+    render(
+      <App
+        autoCheckHealth={false}
+        envResult={VALID_ENV}
+        authClient={createAuthenticatedAuthClient()}
+        apiClient={apiClient}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('org/repo-one')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /View Details/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(queuedSha)).toBeInTheDocument();
+      expect(screen.getByText('QUEUED')).toBeInTheDocument();
+    });
+
+    const queueButton = screen.getByRole('button', { name: /^Queue Scan$/i });
+    fireEvent.click(queueButton);
+    fireEvent.click(queueButton);
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Queueing\.\.\./i })).toBeDisabled();
+    });
+    expect(apiClient.createScan).toHaveBeenCalledTimes(1);
+
+    resolveScan({
+      scan: scansList[0]!,
+      deduplicated: true,
+      reason: 'ACTIVE_SCAN_EXISTS',
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/Existing QUEUED scan reused \(bbbbbbbb\)/i)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /^Queue Scan$/i })).toBeEnabled();
+    });
+  });
+
+  it('displays scan queue API error and keeps the UI usable for subsequent retries', async () => {
+    const apiClient: ApiClient = {
+      getMe: vi.fn(async () => ({ user: USER_A })),
+      listProjects: vi.fn(async () => ({
+        items: [makeProject('proj-1', 'org/repo-one', 'policy-uuid-123')],
+        pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+      })),
+      createProject: vi.fn(async () => {
+        throw new Error('unused');
+      }),
+      getProject: vi.fn(async () => ({
+        project: makeProject('proj-1', 'org/repo-one', 'policy-uuid-123'),
+      })),
+      deleteProject: vi.fn(async () => undefined),
+      createScan: vi
+        .fn<ApiClient['createScan']>()
+        .mockRejectedValueOnce(
+          new ApiClientError(503, 'GITHUB_RATE_LIMITED', 'GitHub API rate limit exceeded.'),
+        )
+        .mockResolvedValueOnce({
+          scan: {
+            id: 'scan-2',
+            projectId: 'proj-1',
+            requestedRef: 'main',
+            resolvedCommitSha: 'c'.repeat(40),
+            lifecycleStatus: 'QUEUED',
+            idempotencyKey: 'idem-2',
+            errorCode: null,
+            errorMessage: null,
+            startedAt: null,
+            completedAt: null,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+          deduplicated: false,
+        }),
+      listProjectScans: vi.fn(async () => ({
+        items: [],
+        pagination: { page: 1, limit: 10, total: 0, totalPages: 0 },
+      })),
+      getScan: vi.fn(async () => {
+        throw new Error('unused');
+      }),
+    };
+
+    render(
+      <App
+        autoCheckHealth={false}
+        envResult={VALID_ENV}
+        authClient={createAuthenticatedAuthClient()}
+        apiClient={apiClient}
+      />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('org/repo-one')).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /View Details/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^Queue Scan$/i })).toBeEnabled();
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /^Queue Scan$/i }));
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('GitHub API rate limit exceeded.');
+    });
+
+    // UI remains usable and succeeds on retry
+    fireEvent.click(screen.getByRole('button', { name: /^Queue Scan$/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/Queued scan at commit cccccccc/i)).toBeInTheDocument();
+    });
+  });
 });
