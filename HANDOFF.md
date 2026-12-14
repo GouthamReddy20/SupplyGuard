@@ -39,10 +39,10 @@
 
 4. **Phase 6 (SBOM Generation, Import & Validation):** Deployed `20261211000003_add_sbom_models_phase6` (`SbomArtifact`, `Component`, `DependencyEdge` with composite same-SBOM and same-scan FKs + RLS), implemented `sbom.validator.ts`, `sbom.service.ts`, `sboms.route.ts`, and `ScanSbomPanel.tsx` (`GENERATED` vs `IMPORTED`, CycloneDX `1.4–1.6` & SPDX `2.2–2.3`, isolated per-attempt storage keys, paginated retrieval). `Scan.lifecycleStatus` remains `COLLECTING_RESULTS`.
 
-5. **Phase 7 (SBOM Quality & Dependency Analysis):** Implemented `QualityFinding` schema & migration `20261211000004_add_quality_findings_phase7` (pending `prisma migrate deploy` when Supabase pooler is reachable), `identifierValidation.ts`, `qualityAnalysis.service.ts` (`D1–D4`, `pg_advisory_xact_lock`, iterative BFS/DFS, `MAX_GRAPH_COMPONENTS=25_000`, `MAX_GRAPH_EDGES=50_000`), `quality.route.ts`, `ScanQualityPanel.tsx`, and tests. `Scan.lifecycleStatus` remains `COLLECTING_RESULTS`.
+5. **Phase 7 (SBOM Quality & Dependency Analysis — `7e99eb0`):** Deployed `20261211000004_add_quality_findings_phase7` and `20261214000001_add_rls_policies_phase6_phase7` (`6` migrations up to date), verified PostgreSQL RLS (`true`), `supplyguard_app` grants, composite FKs, and live API smoke test (SBOM import `201`, idempotent repeat analysis, `D5_CONSISTENCY` preserved, `401`/`404` authz, `Scan.lifecycleStatus=COLLECTING_RESULTS`, DB + Storage cleanup verified). Clean-copy validation outside OneDrive (workaround for local OneDrive `jsdom` `EPERM`): `84` backend + `22` frontend tests passed. Four Prisma CLI `npm audit` advisories remain deferred to Phase 13.
 
 ---
 
 ## 3. Next Recommended Step
 
-Deploy `20261211000004_add_quality_findings_phase7` once Supabase is reachable, review & commit Phase 7, then authorize **Phase 8: Vulnerability & License Analysis**.
+Authorize **Phase 8: Vulnerability & License Analysis** (Grype findings normalization, `PD-06` SPDX license-expression evaluation, and failure-safe error handling).
