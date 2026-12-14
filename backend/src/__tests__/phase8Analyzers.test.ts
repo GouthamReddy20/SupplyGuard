@@ -499,3 +499,397 @@ describe('Phase 8 metadataAnalysis', () => {
     expect(res.summary.total).toBe(0);
   });
 });
+
+describe('Phase 8 targeted verification gaps', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('retains unique match in SBOM A and ambiguous unmatched finding in SBOM B with original scanArtifactId', async () => {
+    const grypeBuf = Buffer.from(
+      JSON.stringify({
+        descriptor: { version: '0.84.0', db: { built: '2026-12-10T00:00:00Z' } },
+        matches: [
+          {
+            vulnerability: {
+              id: 'CVE-2024-1111',
+              namespace: 'nvd:cpe',
+              severity: 'HIGH',
+            },
+            artifact: {
+              name: 'express',
+              version: '4.17.1',
+              type: 'npm',
+              purl: 'pkg:npm/express@4.17.1',
+            },
+          },
+        ],
+      }),
+      'utf8',
+    );
+    const grypeSha = createHash('sha256').update(grypeBuf).digest('hex');
+
+    const createdFindings: Array<Record<string, unknown>> = [];
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue({
+      id: 'scan-ambig',
+      scanJob: { jobStatus: 'SUCCEEDED' },
+      artifacts: [
+        {
+          id: 'art-grype-orig',
+          scanId: 'scan-ambig',
+          filename: 'grype-report.json',
+          storageKey: 'k-ambig',
+          sha256: grypeSha,
+          provenanceVerified: true,
+        },
+      ],
+      sboms: [
+        {
+          id: 'sbom-a',
+          sha256: 'sha-a',
+          format: 'CYCLONEDX',
+          components: [
+            {
+              id: 'comp-a1',
+              name: 'express',
+              version: '4.17.1',
+              purl: 'pkg:npm/express@4.17.1',
+              cpe: null,
+              dependencyScope: 'DIRECT',
+            },
+          ],
+        },
+        {
+          id: 'sbom-b',
+          sha256: 'sha-b',
+          format: 'SPDX',
+          components: [
+            {
+              id: 'comp-b1',
+              name: 'express',
+              version: '4.17.1',
+              purl: 'pkg:npm/express@4.17.1',
+              cpe: null,
+              dependencyScope: 'DIRECT',
+            },
+            {
+              id: 'comp-b2',
+              name: 'express',
+              version: '4.17.1',
+              purl: 'pkg:npm/express@4.17.1',
+              cpe: null,
+              dependencyScope: 'TRANSITIVE',
+            },
+          ],
+        },
+      ],
+    } as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'create').mockImplementation(
+      (async (args: { data: unknown }) => args.data) as never,
+    );
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (t: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        phase8AnalysisRun: { update: vi.fn(async (args: { data: unknown }) => args.data) },
+        vulnerabilityFinding: {
+          deleteMany: vi.fn(async () => ({ count: 0 })),
+          createMany: vi.fn(async (args: { data: Array<Record<string, unknown>> }) => {
+            createdFindings.push(...args.data);
+            return { count: args.data.length };
+          }),
+        },
+      };
+      return fn(tx);
+    }) as never);
+
+    const svc = createVulnerabilityAnalysisService({
+      downloadPrivateArtifact: vi.fn(async () => grypeBuf),
+    } as unknown as ArtifactStorageService);
+    const res = await svc.analyzeScanVulnerabilities('user-1', 'scan-ambig');
+
+    expect(res.status).toBe('SUCCEEDED_WITH_FINDINGS');
+    expect(createdFindings).toHaveLength(2);
+
+    const sbomAFinding = createdFindings.find((f) => f.sbomArtifactId === 'sbom-a');
+    const sbomBFinding = createdFindings.find((f) => f.sbomArtifactId === 'sbom-b');
+    expect(sbomAFinding).toMatchObject({
+      scanArtifactId: 'art-grype-orig',
+      sbomArtifactId: 'sbom-a',
+      componentId: 'comp-a1',
+      unmatchedIdentifier: null,
+    });
+    expect(sbomBFinding).toMatchObject({
+      scanArtifactId: 'art-grype-orig',
+      sbomArtifactId: 'sbom-b',
+      componentId: null,
+      unmatchedIdentifier: 'pkg:npm/express@4.17.1',
+    });
+  });
+
+  it('preserves previous successful findings and latest-successful-run when a subsequent retry fails', async () => {
+    const grypeBuf = Buffer.from(
+      JSON.stringify({
+        descriptor: { version: '0.84.0' },
+        matches: [
+          {
+            vulnerability: { id: 'CVE-2024-2222', namespace: 'nvd:cpe', severity: 'MEDIUM' },
+            artifact: {
+              name: 'lodash',
+              version: '4.17.20',
+              type: 'npm',
+              purl: 'pkg:npm/lodash@4.17.20',
+            },
+          },
+        ],
+      }),
+      'utf8',
+    );
+    const grypeSha = createHash('sha256').update(grypeBuf).digest('hex');
+
+    const runs: Array<Record<string, unknown>> = [];
+    let findings: Array<Record<string, unknown>> = [];
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue({
+      id: 'scan-retry',
+      scanJob: { jobStatus: 'SUCCEEDED' },
+      artifacts: [
+        {
+          id: 'art-retry',
+          scanId: 'scan-retry',
+          filename: 'grype-report.json',
+          storageKey: 'k-retry',
+          sha256: grypeSha,
+          provenanceVerified: true,
+        },
+      ],
+      sboms: [],
+    } as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'create').mockImplementation((async (args: {
+      data: Record<string, unknown>;
+    }) => {
+      const row = { ...args.data, startedAt: new Date(), finishedAt: null };
+      runs.push(row);
+      return row;
+    }) as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'update').mockImplementation((async (args: {
+      where: { id: string };
+      data: Record<string, unknown>;
+    }) => {
+      const target = runs.find((r) => r.id === args.where.id);
+      if (target) Object.assign(target, args.data);
+      return target;
+    }) as never);
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (t: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        phase8AnalysisRun: {
+          update: vi.fn(async (args: { where: { id: string }; data: Record<string, unknown> }) => {
+            const target = runs.find((r) => r.id === args.where.id);
+            if (target) Object.assign(target, args.data);
+            return target;
+          }),
+        },
+        vulnerabilityFinding: {
+          deleteMany: vi.fn(async (args: { where: { analysisRunId?: { not: string } } }) => {
+            const notId = args.where.analysisRunId?.not;
+            const before = findings.length;
+            findings = notId ? findings.filter((f) => f.analysisRunId === notId) : [];
+            return { count: before - findings.length };
+          }),
+          createMany: vi.fn(async (args: { data: Array<Record<string, unknown>> }) => {
+            findings.push(...args.data.map((d) => ({ ...d, createdAt: new Date() })));
+            return { count: args.data.length };
+          }),
+        },
+      };
+      return fn(tx);
+    }) as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'findFirst').mockImplementation((async () => {
+      const succeeded = runs
+        .filter(
+          (r) => r.status === 'SUCCEEDED_WITH_FINDINGS' || r.status === 'SUCCEEDED_ZERO_FINDINGS',
+        )
+        .sort((a, b) => (b.finishedAt as Date).getTime() - (a.finishedAt as Date).getTime());
+      return succeeded[0] ?? null;
+    }) as never);
+    vi.spyOn(prisma.vulnerabilityFinding, 'findMany').mockImplementation((async (args: {
+      where: { analysisRunId?: string };
+    }) => findings.filter((f) => f.analysisRunId === args.where.analysisRunId)) as never);
+    vi.spyOn(prisma.vulnerabilityFinding, 'count').mockImplementation(
+      (async (args: { where: { analysisRunId?: string } }) =>
+        findings.filter((f) => f.analysisRunId === args.where.analysisRunId).length) as never,
+    );
+
+    const downloadMock = vi
+      .fn<() => Promise<Buffer>>()
+      .mockResolvedValueOnce(grypeBuf)
+      .mockRejectedValueOnce(new Error('Simulated transient storage failure'));
+    const svc = createVulnerabilityAnalysisService({
+      downloadPrivateArtifact: downloadMock,
+    } as unknown as ArtifactStorageService);
+
+    const first = await svc.analyzeScanVulnerabilities('user-1', 'scan-retry');
+    expect(first.status).toBe('SUCCEEDED_WITH_FINDINGS');
+    expect(findings).toHaveLength(1);
+
+    await expect(svc.analyzeScanVulnerabilities('user-1', 'scan-retry')).rejects.toThrow(
+      'Simulated transient storage failure',
+    );
+
+    expect(runs).toHaveLength(2);
+    expect(runs[1]!.status).toBe('FAILED');
+    expect(findings).toHaveLength(1);
+    expect(findings[0]!.analysisRunId).toBe(first.analysisRunId);
+
+    const listed = await svc.listScanVulnerabilities('user-1', 'scan-retry', {});
+    expect(listed.analysisRunId).toBe(first.analysisRunId);
+    expect(listed.findings).toHaveLength(1);
+    expect(listed.findings[0]!.primaryVulnId).toBe('CVE-2024-2222');
+  });
+
+  it('serializes concurrent analyses via advisory lock and maintains consistent latest-run findings', async () => {
+    const grypeBuf = Buffer.from(
+      JSON.stringify({
+        descriptor: { version: '0.84.0' },
+        matches: [
+          {
+            vulnerability: { id: 'CVE-2024-3333', namespace: 'nvd:cpe', severity: 'HIGH' },
+            artifact: { name: 'axios', version: '1.6.0', type: 'npm', purl: 'pkg:npm/axios@1.6.0' },
+          },
+        ],
+      }),
+      'utf8',
+    );
+    const grypeSha = createHash('sha256').update(grypeBuf).digest('hex');
+
+    const runs: Array<Record<string, unknown>> = [];
+    let findings: Array<Record<string, unknown>> = [];
+    const lockOrder: string[] = [];
+    let lockChain = Promise.resolve();
+    let seqMs = 1_700_000_000_000;
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue({
+      id: 'scan-conc',
+      scanJob: { jobStatus: 'SUCCEEDED' },
+      artifacts: [
+        {
+          id: 'art-conc',
+          scanId: 'scan-conc',
+          filename: 'grype-report.json',
+          storageKey: 'k-conc',
+          sha256: grypeSha,
+          provenanceVerified: true,
+        },
+      ],
+      sboms: [],
+    } as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'create').mockImplementation((async (args: {
+      data: Record<string, unknown>;
+    }) => {
+      const row = { ...args.data, startedAt: new Date(), finishedAt: null };
+      runs.push(row);
+      return row;
+    }) as never);
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (t: unknown) => Promise<unknown>,
+    ) => {
+      const prev = lockChain;
+      let release!: () => void;
+      lockChain = new Promise<void>((r) => {
+        release = r;
+      });
+      await prev;
+      try {
+        const tx = {
+          $executeRaw: vi.fn(async () => {
+            lockOrder.push('lock');
+            return 1;
+          }),
+          phase8AnalysisRun: {
+            update: vi.fn(
+              async (args: { where: { id: string }; data: Record<string, unknown> }) => {
+                const target = runs.find((r) => r.id === args.where.id);
+                if (target) {
+                  seqMs += 100;
+                  Object.assign(target, args.data, { finishedAt: new Date(seqMs) });
+                }
+                return target;
+              },
+            ),
+          },
+          vulnerabilityFinding: {
+            deleteMany: vi.fn(async (args: { where: { analysisRunId?: { not: string } } }) => {
+              const notId = args.where.analysisRunId?.not;
+              const before = findings.length;
+              findings = notId ? findings.filter((f) => f.analysisRunId === notId) : [];
+              return { count: before - findings.length };
+            }),
+            createMany: vi.fn(async (args: { data: Array<Record<string, unknown>> }) => {
+              findings.push(...args.data.map((d) => ({ ...d, createdAt: new Date() })));
+              return { count: args.data.length };
+            }),
+          },
+        };
+        return await fn(tx);
+      } finally {
+        release();
+      }
+    }) as never);
+    vi.spyOn(prisma.phase8AnalysisRun, 'findFirst').mockImplementation((async () => {
+      const succeeded = runs
+        .filter(
+          (r) => r.status === 'SUCCEEDED_WITH_FINDINGS' || r.status === 'SUCCEEDED_ZERO_FINDINGS',
+        )
+        .sort((a, b) => {
+          const dt = (b.finishedAt as Date).getTime() - (a.finishedAt as Date).getTime();
+          return dt !== 0 ? dt : String(b.id).localeCompare(String(a.id));
+        });
+      return succeeded[0] ?? null;
+    }) as never);
+    vi.spyOn(prisma.vulnerabilityFinding, 'findMany').mockImplementation((async (args: {
+      where: { analysisRunId?: string };
+    }) => findings.filter((f) => f.analysisRunId === args.where.analysisRunId)) as never);
+    vi.spyOn(prisma.vulnerabilityFinding, 'count').mockImplementation(
+      (async (args: { where: { analysisRunId?: string } }) =>
+        findings.filter((f) => f.analysisRunId === args.where.analysisRunId).length) as never,
+    );
+
+    const svc = createVulnerabilityAnalysisService({
+      downloadPrivateArtifact: vi.fn(async () => grypeBuf),
+    } as unknown as ArtifactStorageService);
+
+    const [r1, r2] = await Promise.all([
+      svc.analyzeScanVulnerabilities('user-1', 'scan-conc'),
+      svc.analyzeScanVulnerabilities('user-1', 'scan-conc'),
+    ]);
+
+    expect(r1.status).toBe('SUCCEEDED_WITH_FINDINGS');
+    expect(r2.status).toBe('SUCCEEDED_WITH_FINDINGS');
+    expect(lockOrder).toHaveLength(2);
+    expect(findings).toHaveLength(1);
+
+    const listed = await svc.listScanVulnerabilities('user-1', 'scan-conc', {});
+    expect(listed.findings).toHaveLength(1);
+    expect(listed.analysisRunId).toBe(findings[0]!.analysisRunId);
+  });
+
+  it('evaluates SPDX NONE and malformed SPDX expressions as UNCERTAIN', () => {
+    const rules = extractLicenseRules({
+      licensePolicy: { permissive: ['MIT'], reviewWarn: [], strongCopyleft: [] },
+    });
+
+    const noneRes = evaluateLicenseExpression('NONE', rules);
+    expect(noneRes.status).toBe('UNCERTAIN');
+    expect(noneRes.parsedTree).toBeNull();
+    expect(noneRes.reason).toBe('License value is NONE.');
+
+    const malformedRes = evaluateLicenseExpression('MIT AND (Apache-2.0', rules);
+    expect(malformedRes.status).toBe('UNCERTAIN');
+    expect(malformedRes.parsedTree).toBeNull();
+    expect(malformedRes.reason).toContain('Malformed or unparseable SPDX expression');
+  });
+});

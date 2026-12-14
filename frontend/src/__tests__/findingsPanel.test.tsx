@@ -129,4 +129,78 @@ describe('ScanFindingsPanel', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Grype report missing');
     });
   });
+
+  it('ignores stale out-of-order responses when switching tabs quickly', async () => {
+    let resolveSlowVuln!: (val: unknown) => void;
+    const slowVulnPromise = new Promise((resolve) => {
+      resolveSlowVuln = resolve;
+    });
+
+    const apiClient = {
+      listVulnerabilities: vi.fn(() => slowVulnPromise),
+      listMetadata: vi.fn(async () => ({
+        findings: [
+          {
+            id: 'm-fresh',
+            scanId: 'scan-1',
+            analysisRunId: 'r-fresh',
+            sbomArtifactId: 'sbom-1',
+            componentId: null,
+            code: 'META_FRESH_RESULT',
+            severity: 'INFO' as const,
+            message: 'Fresh metadata result.',
+            details: {},
+            createdAt: '2026-12-14T00:00:00Z',
+          },
+        ],
+        pagination: { page: 1, limit: 25, total: 1, totalPages: 1 },
+      })),
+    } as unknown as ApiClient;
+
+    render(<ScanFindingsPanel scanId="scan-1" apiClient={apiClient} />);
+
+    // Start slow Vulnerabilities request first, then immediately switch to Metadata
+    fireEvent.click(screen.getByRole('button', { name: 'Vulnerabilities' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Metadata' }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/META_FRESH_RESULT/)).toBeInTheDocument();
+    });
+
+    // Resolve the stale Vulnerabilities request after Metadata already rendered
+    resolveSlowVuln({
+      findings: [
+        {
+          id: 'v-stale',
+          scanId: 'scan-1',
+          analysisRunId: 'r-stale',
+          scanArtifactId: 'art-1',
+          sbomArtifactId: 'sbom-1',
+          componentId: 'comp-1',
+          primaryVulnId: 'CVE-2024-STALE',
+          vulnNamespace: 'nvd:cpe',
+          cveId: 'CVE-2024-STALE',
+          aliases: [],
+          packageName: 'stale-pkg',
+          installedVersion: '1.0.0',
+          unmatchedIdentifier: null,
+          matchGroupKey: 'mgk-stale',
+          severity: 'CRITICAL' as const,
+          cvssMetrics: [],
+          maxCvssScore: 9.8,
+          dependencyContext: 'DIRECT' as const,
+          fixState: 'fixed',
+          fixedVersions: ['2.0.0'],
+          dataSource: null,
+          createdAt: '2026-12-14T00:00:00Z',
+        },
+      ],
+      pagination: { page: 1, limit: 25, total: 1, totalPages: 1 },
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText(/META_FRESH_RESULT/)).toBeInTheDocument();
+      expect(screen.queryByText(/CVE-2024-STALE/)).not.toBeInTheDocument();
+    });
+  });
 });
