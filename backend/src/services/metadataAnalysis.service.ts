@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import type { MetadataFindingSeverity, Phase8RunStatus, Prisma } from '@prisma/client';
+import { canonicalizeJson, type JsonValue } from '../lib/policyHash.js';
 import { prisma } from '../lib/prisma.js';
 import { HttpError } from '../middleware/errorHandler.js';
 
@@ -179,13 +180,18 @@ export function createMetadataAnalysisService(): MetadataAnalysisService {
       }
 
       const eligibleSboms = [...scan.sboms].sort((a, b) => a.id.localeCompare(b.id));
-      const inputFingerprint = sha256Json({
-        analyzerType: 'METADATA',
-        analyzerVersion: PHASE8_ANALYZER_VERSION,
-        sourceArtifacts: [],
-        eligibleSboms: eligibleSboms.map((s) => ({ id: s.id, sha256: s.sha256 })),
-        policyRulesSha256: null,
-      });
+      const inputFingerprint = createHash('sha256')
+        .update(
+          canonicalizeJson({
+            analyzerType: 'METADATA',
+            analyzerVersion: PHASE8_ANALYZER_VERSION,
+            sourceArtifacts: [],
+            eligibleSboms: eligibleSboms.map((s) => ({ id: s.id, sha256: s.sha256 })),
+            policyRulesSha256: null,
+          } as unknown as JsonValue),
+          'utf8',
+        )
+        .digest('hex');
 
       const runId = randomUUID();
       await prisma.phase8AnalysisRun.create({
@@ -212,23 +218,26 @@ export function createMetadataAnalysisService(): MetadataAnalysisService {
         const finalStatus: Phase8RunStatus =
           pending.length > 0 ? 'SUCCEEDED_WITH_FINDINGS' : 'SUCCEEDED_ZERO_FINDINGS';
 
-        await prisma.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:METADATA:' + scan.id}))`;
-          await tx.metadataFinding.deleteMany({
-            where: { scanId: scan.id, analysisRunId: { not: runId } },
-          });
-          await tx.phase8AnalysisRun.update({
-            where: { id: runId },
-            data: {
-              status: finalStatus,
-              summary: summary as unknown as Prisma.InputJsonValue,
-              finishedAt: new Date(),
-            },
-          });
-          if (pending.length > 0) {
-            await tx.metadataFinding.createMany({ data: pending });
-          }
-        });
+        await prisma.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:METADATA:' + scan.id}))`;
+            await tx.metadataFinding.deleteMany({
+              where: { scanId: scan.id, analysisRunId: { not: runId } },
+            });
+            await tx.phase8AnalysisRun.update({
+              where: { id: runId },
+              data: {
+                status: finalStatus,
+                summary: summary as unknown as Prisma.InputJsonValue,
+                finishedAt: new Date(),
+              },
+            });
+            if (pending.length > 0) {
+              await tx.metadataFinding.createMany({ data: pending });
+            }
+          },
+          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
+        );
 
         return { analysisRunId: runId, status: finalStatus, summary };
       } catch (err) {

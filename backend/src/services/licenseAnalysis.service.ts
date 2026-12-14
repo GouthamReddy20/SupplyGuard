@@ -302,23 +302,26 @@ export function createLicenseAnalysisService(): LicenseAnalysisService {
         const finalStatus: Phase8RunStatus =
           pending.length > 0 ? 'SUCCEEDED_WITH_FINDINGS' : 'SUCCEEDED_ZERO_FINDINGS';
 
-        await prisma.$transaction(async (tx) => {
-          await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:LICENSE:' + scan.id}))`;
-          await tx.licenseFinding.deleteMany({
-            where: { scanId: scan.id, analysisRunId: { not: runId } },
-          });
-          await tx.phase8AnalysisRun.update({
-            where: { id: runId },
-            data: {
-              status: finalStatus,
-              summary: summary as unknown as Prisma.InputJsonValue,
-              finishedAt: new Date(),
-            },
-          });
-          if (pending.length > 0) {
-            await tx.licenseFinding.createMany({ data: pending });
-          }
-        });
+        await prisma.$transaction(
+          async (tx) => {
+            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:LICENSE:' + scan.id}))`;
+            await tx.licenseFinding.deleteMany({
+              where: { scanId: scan.id, analysisRunId: { not: runId } },
+            });
+            await tx.phase8AnalysisRun.update({
+              where: { id: runId },
+              data: {
+                status: finalStatus,
+                summary: summary as unknown as Prisma.InputJsonValue,
+                finishedAt: new Date(),
+              },
+            });
+            if (pending.length > 0) {
+              await tx.licenseFinding.createMany({ data: pending });
+            }
+          },
+          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
+        );
 
         return { analysisRunId: runId, status: finalStatus, summary };
       } catch (err) {

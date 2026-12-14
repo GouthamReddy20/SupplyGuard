@@ -1814,27 +1814,39 @@ export function createAssuranceService(
     const genSboms = scan.sboms.filter((s) => s.origin === 'GENERATED');
     const allSboms = scan.sboms;
 
-    const expectedVulnFp = grypeArt
-      ? sha256Canonical({
+    const vulnFingerprintPayload = grypeArt
+      ? {
           analyzerType: 'VULNERABILITY',
           analyzerVersion: '1.0',
           sourceArtifacts: [{ id: grypeArt.id, sha256: grypeArt.sha256 }],
           eligibleSboms: genSboms.map((s) => ({ id: s.id, sha256: s.sha256 })),
           policyRulesSha256: null,
-        })
+        }
       : null;
 
-    const expectedMetaFp = sha256Canonical({
+    const expectedVulnFps: readonly string[] = vulnFingerprintPayload
+      ? [
+          sha256Canonical(vulnFingerprintPayload),
+          createHash('sha256').update(JSON.stringify(vulnFingerprintPayload)).digest('hex'),
+        ]
+      : [];
+
+    const metaFingerprintPayload = {
       analyzerType: 'METADATA',
       analyzerVersion: '1.0',
       sourceArtifacts: [],
       eligibleSboms: allSboms.map((s) => ({ id: s.id, sha256: s.sha256 })),
       policyRulesSha256: null,
-    });
+    };
+
+    const expectedMetaFps: readonly string[] = [
+      sha256Canonical(metaFingerprintPayload),
+      createHash('sha256').update(JSON.stringify(metaFingerprintPayload)).digest('hex'),
+    ];
 
     const evalPhase8Analyzer = (
       type: Phase8AnalyzerType,
-      expectedFp: string | null,
+      expectedFps: readonly string[],
       requireGenSbom: boolean,
     ): SnapshotPhase8Analyzer => {
       const runs = scan.phase8Runs.filter((r) => r.analyzerType === type);
@@ -1874,8 +1886,9 @@ export function createAssuranceService(
             ? 'CURRENT'
             : 'STALE_COVERAGE';
       } else {
-        coverageStatus =
-          expectedFp && latest.inputFingerprint === expectedFp ? 'CURRENT' : 'STALE_COVERAGE';
+        coverageStatus = expectedFps.includes(latest.inputFingerprint)
+          ? 'CURRENT'
+          : 'STALE_COVERAGE';
       }
 
       const meta =
@@ -1893,9 +1906,9 @@ export function createAssuranceService(
       };
     };
 
-    const vulnState = evalPhase8Analyzer('VULNERABILITY', expectedVulnFp, true);
-    const licState = evalPhase8Analyzer('LICENSE', null, false);
-    const metaState = evalPhase8Analyzer('METADATA', expectedMetaFp, false);
+    const vulnState = evalPhase8Analyzer('VULNERABILITY', expectedVulnFps, true);
+    const licState = evalPhase8Analyzer('LICENSE', [], false);
+    const metaState = evalPhase8Analyzer('METADATA', expectedMetaFps, false);
 
     const vulnBySeverity = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 };
     let unmatchedVulnCount = 0;
@@ -1966,6 +1979,50 @@ export function createAssuranceService(
     return { snapshot, effectivePolicy };
   }
 
+  async function downloadVerifiedRepoEvidence(
+    repoArtPre: { id: string; sha256: string; storageKey: string } | undefined,
+  ): Promise<{ artifactId: string; sha256: string; bytes: Buffer } | null> {
+    if (!repoArtPre || !storage.downloadPrivateArtifact) {
+      return null;
+    }
+    try {
+      const bytes = await storage.downloadPrivateArtifact(repoArtPre.storageKey);
+      if (bytes.length <= MAX_REPO_EVIDENCE_BYTES) {
+        return {
+          artifactId: repoArtPre.id,
+          sha256: repoArtPre.sha256,
+          bytes,
+        };
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  async function loadPreDownloadedRepoEvidenceForScan(
+    ownerId: string,
+    scanId: string,
+  ): Promise<{ artifactId: string; sha256: string; bytes: Buffer } | null> {
+    if (!storage.downloadPrivateArtifact || !prisma.scanArtifact?.findFirst) {
+      return null;
+    }
+    try {
+      const repoArt = await prisma.scanArtifact.findFirst({
+        where: {
+          scanId,
+          artifactType: 'REPO_EVIDENCE',
+          provenanceVerified: true,
+          scan: { project: { ownerId } },
+        },
+        select: { id: true, sha256: true, storageKey: true },
+      });
+      return await downloadVerifiedRepoEvidence(repoArt ?? undefined);
+    } catch {
+      return null;
+    }
+  }
+
   return {
     async evaluateScanAssurance(ownerId, scanId, options = {}) {
       const evalRefAt = options.evaluationReferenceAt ?? new Date();
@@ -1983,26 +2040,7 @@ export function createAssuranceService(
         throw new HttpError(404, 'SCAN_NOT_FOUND', 'Scan not found.');
       }
 
-      let preDownloadedRepoEvidence: {
-        artifactId: string;
-        sha256: string;
-        bytes: Buffer;
-      } | null = null;
-      const repoArtPre = preScan.artifacts[0];
-      if (repoArtPre && storage.downloadPrivateArtifact) {
-        try {
-          const bytes = await storage.downloadPrivateArtifact(repoArtPre.storageKey);
-          if (bytes.length <= MAX_REPO_EVIDENCE_BYTES) {
-            preDownloadedRepoEvidence = {
-              artifactId: repoArtPre.id,
-              sha256: repoArtPre.sha256,
-              bytes,
-            };
-          }
-        } catch {
-          preDownloadedRepoEvidence = null;
-        }
-      }
+      const preDownloadedRepoEvidence = await downloadVerifiedRepoEvidence(preScan.artifacts[0]);
 
       try {
         for (let attempt = 0; attempt < MAX_SNAPSHOT_RETRIES; attempt += 1) {
@@ -2220,9 +2258,19 @@ export function createAssuranceService(
       const staleReasons: string[] = [];
       let isCurrent = true;
       try {
+        const preDownloadedRepoEvidence = await loadPreDownloadedRepoEvidenceForScan(
+          ownerId,
+          scanId,
+        );
         const currentEval = await prisma.$transaction(
           async (tx) => {
-            const { snapshot } = await collectSnapshotInTx(tx, ownerId, scanId, now, null);
+            const { snapshot } = await collectSnapshotInTx(
+              tx,
+              ownerId,
+              scanId,
+              now,
+              preDownloadedRepoEvidence,
+            );
             return evaluateAssuranceFromSnapshot(snapshot);
           },
           { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
@@ -2318,9 +2366,19 @@ export function createAssuranceService(
       const staleReasons: string[] = [];
       let isCurrent = true;
       try {
+        const preDownloadedRepoEvidence = await loadPreDownloadedRepoEvidenceForScan(
+          ownerId,
+          scanId,
+        );
         const currentEval = await prisma.$transaction(
           async (tx) => {
-            const { snapshot } = await collectSnapshotInTx(tx, ownerId, scanId, now, null);
+            const { snapshot } = await collectSnapshotInTx(
+              tx,
+              ownerId,
+              scanId,
+              now,
+              preDownloadedRepoEvidence,
+            );
             return evaluateAssuranceFromSnapshot(snapshot);
           },
           { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },

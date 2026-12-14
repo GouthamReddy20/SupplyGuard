@@ -1176,4 +1176,189 @@ describe('Phase 9 exhaustive invariants, 4x5 decision matrix, D5 reconciliation 
     expect(existingRow.id).toBe('dec-prev');
     expect(scanStub.id).toBe('scan-1');
   });
+
+  it('pre-downloads REPO_EVIDENCE during currentness checks and recognizes Phase 8 VULNERABILITY/METADATA fingerprints as CURRENT', async () => {
+    const v2Hash = computePolicyRulesSha256(POLICY_V2_RULES);
+    const repoBytes = Buffer.from(
+      JSON.stringify({ lockfiles: [{ kind: 'package-lock.json' }], warnings: [] }),
+    );
+    const repoSha = createHash('sha256').update(repoBytes).digest('hex');
+    const grypeSha = 'g'.repeat(64);
+    const cdxSha = 'c'.repeat(64);
+
+    // Phase 8 canonical fingerprint (also supports legacy insertion order)
+    const vulnLegacyFp = createHash('sha256')
+      .update(
+        JSON.stringify({
+          analyzerType: 'VULNERABILITY',
+          analyzerVersion: '1.0',
+          sourceArtifacts: [{ id: 'art-grype', sha256: grypeSha }],
+          eligibleSboms: [{ id: 'sbom-cdx', sha256: cdxSha }],
+          policyRulesSha256: null,
+        }),
+      )
+      .digest('hex');
+    const metaCanonicalFp = createHash('sha256')
+      .update(
+        JSON.stringify({
+          analyzerType: 'METADATA',
+          analyzerVersion: '1.0',
+          eligibleSboms: [{ id: 'sbom-cdx', sha256: cdxSha }],
+          policyRulesSha256: null,
+          sourceArtifacts: [],
+        }),
+      )
+      .digest('hex');
+
+    const scanStub = {
+      id: 'scan-curr',
+      project: {
+        defaultPolicy: {
+          id: 'pol-2',
+          version: 'policy_v2',
+          rulesConfig: POLICY_V2_RULES,
+          rulesSha256: v2Hash,
+        },
+      },
+      artifacts: [
+        {
+          id: 'art-repo',
+          scanId: 'scan-curr',
+          artifactType: 'REPO_EVIDENCE',
+          storageKey: 'k-repo',
+          sha256: repoSha,
+          provenanceVerified: true,
+        },
+        {
+          id: 'art-grype',
+          scanId: 'scan-curr',
+          artifactType: 'GRYPE_JSON',
+          storageKey: 'k-grype',
+          sha256: grypeSha,
+          provenanceVerified: true,
+        },
+        {
+          id: 'art-cdx',
+          scanId: 'scan-curr',
+          artifactType: 'SYFT_CDX',
+          storageKey: 'k-cdx',
+          sha256: cdxSha,
+          provenanceVerified: true,
+        },
+      ],
+      scanJob: { jobStatus: 'SUCCEEDED', completedAt: new Date() },
+      sboms: [
+        {
+          id: 'sbom-cdx',
+          origin: 'GENERATED',
+          format: 'CYCLONEDX',
+          specVersion: '1.5',
+          sha256: cdxSha,
+          scanArtifactId: 'art-cdx',
+          importedProvenanceStatus: null,
+          componentCount: 1,
+          edgeCount: 0,
+          rawMetadata: { dependencyEvidence: { status: 'PRESENT' } },
+          components: [],
+          qualityFindings: [],
+          qualityAnalysisRuns: [],
+        },
+      ],
+      phase8Runs: [
+        {
+          id: 'run-v',
+          analyzerType: 'VULNERABILITY',
+          status: 'SUCCEEDED_ZERO_FINDINGS',
+          inputFingerprint: vulnLegacyFp,
+          eligibleSbomIds: ['sbom-cdx'],
+          policySnapshot: null,
+          reportMetadata: { vulnDbBuiltAt: new Date().toISOString(), vulnDbFreshness: 'KNOWN' },
+          startedAt: new Date(),
+        },
+        {
+          id: 'run-m',
+          analyzerType: 'METADATA',
+          status: 'SUCCEEDED_ZERO_FINDINGS',
+          inputFingerprint: metaCanonicalFp,
+          eligibleSbomIds: ['sbom-cdx'],
+          policySnapshot: null,
+          reportMetadata: null,
+          startedAt: new Date(),
+        },
+      ],
+      createdAt: new Date(),
+      startedAt: new Date(),
+    };
+
+    let storedDecisionRow: Record<string, unknown> | null = null;
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue(scanStub as never);
+    vi.spyOn(prisma.scanArtifact, 'findFirst').mockResolvedValue(scanStub.artifacts[0] as never);
+    vi.spyOn(prisma.assuranceDecision, 'findFirst').mockImplementation(
+      (async () => storedDecisionRow as never) as never,
+    );
+
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        scan: { findFirst: vi.fn(async () => scanStub) },
+        vulnerabilityFinding: { findMany: vi.fn(async () => []) },
+        licenseFinding: { findMany: vi.fn(async () => []) },
+        metadataFinding: { count: vi.fn(async () => 0) },
+        assuranceDecision: {
+          findFirst: vi.fn(async () => null),
+          create: vi.fn(async (args: { data: Record<string, unknown> }) => args.data),
+          update: vi.fn(async (args: { data: Record<string, unknown> }) => {
+            storedDecisionRow = {
+              ...args.data,
+              id: 'dec-curr',
+              scanId: 'scan-curr',
+              policyId: 'pol-2',
+              policyVersion: 'policy_v2',
+              dbPolicyHash: v2Hash,
+              adapterVersion: null,
+              effectivePolicyHash: v2Hash,
+              licensePolicyHash: v2Hash,
+              algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+              evaluationReferenceAt: new Date(),
+              startedAt: new Date(),
+              dimensionResults: [],
+            };
+            return storedDecisionRow;
+          }),
+        },
+        assuranceDimensionResult: {
+          createMany: vi.fn(async () => ({ count: 7 })),
+        },
+      };
+      return fn(tx);
+    }) as never);
+
+    const svc = createAssuranceService({
+      downloadPrivateArtifact: vi.fn(async () => repoBytes),
+    } as unknown as ArtifactStorageService);
+
+    const evalRes = await svc.evaluateScanAssurance('user-1', 'scan-curr');
+    expect((storedDecisionRow as Record<string, unknown> | null)?.inputSnapshot).toBeDefined();
+    const snap = (storedDecisionRow!.inputSnapshot as Record<string, unknown>).phase8 as Record<
+      string,
+      { coverageStatus: string }
+    >;
+    expect(snap.vulnerability?.coverageStatus).toBe('CURRENT');
+    expect(snap.metadata?.coverageStatus).toBe('CURRENT');
+    expect(evalRes.decision.id).toBe('dec-curr');
+
+    const latest = await svc.getLatestAssuranceDecision('user-1', 'scan-curr');
+    expect(latest.isCurrent).toBe(true);
+    expect(latest.staleReasons).toEqual([]);
+
+    const check = await svc.checkDecisionCurrentness!(
+      'user-1',
+      'scan-curr',
+      storedDecisionRow as never,
+    );
+    expect(check.isCurrent).toBe(true);
+    expect(check.staleReasons).toEqual([]);
+  });
 });

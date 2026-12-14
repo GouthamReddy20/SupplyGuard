@@ -838,106 +838,111 @@ export function createQualityAnalysisService(): QualityAnalysisService {
         });
 
         try {
-          const summary = await prisma.$transaction(async (tx) => {
-            // Acquire per-SBOM advisory lock before reading graph data
-            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'sbom-quality:' + sbom.id}))`;
+          const summary = await prisma.$transaction(
+            async (tx) => {
+              // Acquire per-SBOM advisory lock before reading graph data
+              await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'sbom-quality:' + sbom.id}))`;
 
-            const [components, edges] = await Promise.all([
-              tx.component.findMany({ where: { sbomArtifactId: sbom.id } }),
-              tx.dependencyEdge.findMany({ where: { sbomArtifactId: sbom.id } }),
-            ]);
+              const [components, edges] = await Promise.all([
+                tx.component.findMany({ where: { sbomArtifactId: sbom.id } }),
+                tx.dependencyEdge.findMany({ where: { sbomArtifactId: sbom.id } }),
+              ]);
 
-            const meta = (sbom.rawMetadata ?? {}) as Record<string, unknown>;
-            const rootCount = countRootDependencyEdges(meta);
-            if (
-              components.length > MAX_GRAPH_COMPONENTS ||
-              edges.length + rootCount > MAX_GRAPH_EDGES
-            ) {
-              throw new HttpError(
-                422,
-                'GRAPH_LIMIT_EXCEEDED',
-                `SBOM ${sbom.id} exceeds graph analysis limits.`,
-              );
-            }
+              const meta = (sbom.rawMetadata ?? {}) as Record<string, unknown>;
+              const rootCount = countRootDependencyEdges(meta);
+              if (
+                components.length > MAX_GRAPH_COMPONENTS ||
+                edges.length + rootCount > MAX_GRAPH_EDGES
+              ) {
+                throw new HttpError(
+                  422,
+                  'GRAPH_LIMIT_EXCEEDED',
+                  `SBOM ${sbom.id} exceeds graph analysis limits.`,
+                );
+              }
 
-            const txFingerprint = createHash('sha256')
-              .update(
-                canonicalizeJson({
-                  analyzerVersion: QUALITY_ANALYZER_VERSION,
-                  sbomId: sbom.id,
-                  sbomSha256: sbom.sha256 ?? null,
-                  format: sbom.format,
-                  componentCount: components.length,
-                  edgeCount: edges.length,
-                  rootEdgeCount: rootCount,
-                } as unknown as JsonValue),
-                'utf8',
-              )
-              .digest('hex');
+              const txFingerprint = createHash('sha256')
+                .update(
+                  canonicalizeJson({
+                    analyzerVersion: QUALITY_ANALYZER_VERSION,
+                    sbomId: sbom.id,
+                    sbomSha256: sbom.sha256 ?? null,
+                    format: sbom.format,
+                    componentCount: components.length,
+                    edgeCount: edges.length,
+                    rootEdgeCount: rootCount,
+                  } as unknown as JsonValue),
+                  'utf8',
+                )
+                .digest('hex');
 
-            const evaluated = evaluateSbomQualityInMemory({
-              scanId: scan.id,
-              sbomArtifactId: sbom.id,
-              format: sbom.format,
-              toolName: sbom.toolName,
-              rawMetadata: meta,
-              components,
-              edges,
-            });
-
-            // Replace only D1-D4 findings for this SBOM, preserving D5-D7
-            await tx.qualityFinding.deleteMany({
-              where: {
+              const evaluated = evaluateSbomQualityInMemory({
                 scanId: scan.id,
                 sbomArtifactId: sbom.id,
-                dimension: { in: D1_TO_D4 },
-              },
-            });
-
-            if (evaluated.scopeUpdates.DIRECT.length > 0) {
-              await tx.component.updateMany({
-                where: { id: { in: evaluated.scopeUpdates.DIRECT }, sbomArtifactId: sbom.id },
-                data: { dependencyScope: 'DIRECT' },
+                format: sbom.format,
+                toolName: sbom.toolName,
+                rawMetadata: meta,
+                components,
+                edges,
               });
-            }
-            if (evaluated.scopeUpdates.TRANSITIVE.length > 0) {
-              await tx.component.updateMany({
-                where: { id: { in: evaluated.scopeUpdates.TRANSITIVE }, sbomArtifactId: sbom.id },
-                data: { dependencyScope: 'TRANSITIVE' },
+
+              // Replace only D1-D4 findings for this SBOM, preserving D5-D7
+              await tx.qualityFinding.deleteMany({
+                where: {
+                  scanId: scan.id,
+                  sbomArtifactId: sbom.id,
+                  dimension: { in: D1_TO_D4 },
+                },
               });
-            }
-            if (evaluated.scopeUpdates.UNKNOWN.length > 0) {
-              await tx.component.updateMany({
-                where: { id: { in: evaluated.scopeUpdates.UNKNOWN }, sbomArtifactId: sbom.id },
-                data: { dependencyScope: 'UNKNOWN' },
+
+              if (evaluated.scopeUpdates.DIRECT.length > 0) {
+                await tx.component.updateMany({
+                  where: { id: { in: evaluated.scopeUpdates.DIRECT }, sbomArtifactId: sbom.id },
+                  data: { dependencyScope: 'DIRECT' },
+                });
+              }
+              if (evaluated.scopeUpdates.TRANSITIVE.length > 0) {
+                await tx.component.updateMany({
+                  where: { id: { in: evaluated.scopeUpdates.TRANSITIVE }, sbomArtifactId: sbom.id },
+                  data: { dependencyScope: 'TRANSITIVE' },
+                });
+              }
+              if (evaluated.scopeUpdates.UNKNOWN.length > 0) {
+                await tx.component.updateMany({
+                  where: { id: { in: evaluated.scopeUpdates.UNKNOWN }, sbomArtifactId: sbom.id },
+                  data: { dependencyScope: 'UNKNOWN' },
+                });
+              }
+
+              if (evaluated.findings.length > 0) {
+                await tx.qualityFinding.createMany({ data: evaluated.findings });
+              }
+
+              const counts = { info: 0, warn: 0, critical: 0 };
+              for (const f of evaluated.findings) {
+                if (f.severity === 'CRITICAL') counts.critical += 1;
+                else if (f.severity === 'WARN') counts.warn += 1;
+                else counts.info += 1;
+              }
+              const runStatus: QualityRunStatus =
+                evaluated.findings.length > 0
+                  ? 'SUCCEEDED_WITH_FINDINGS'
+                  : 'SUCCEEDED_ZERO_FINDINGS';
+
+              await tx.qualityAnalysisRun.update({
+                where: { id: runId },
+                data: {
+                  status: runStatus,
+                  inputFingerprint: txFingerprint,
+                  findingCounts: counts as unknown as Prisma.InputJsonValue,
+                  finishedAt: new Date(),
+                },
               });
-            }
 
-            if (evaluated.findings.length > 0) {
-              await tx.qualityFinding.createMany({ data: evaluated.findings });
-            }
-
-            const counts = { info: 0, warn: 0, critical: 0 };
-            for (const f of evaluated.findings) {
-              if (f.severity === 'CRITICAL') counts.critical += 1;
-              else if (f.severity === 'WARN') counts.warn += 1;
-              else counts.info += 1;
-            }
-            const runStatus: QualityRunStatus =
-              evaluated.findings.length > 0 ? 'SUCCEEDED_WITH_FINDINGS' : 'SUCCEEDED_ZERO_FINDINGS';
-
-            await tx.qualityAnalysisRun.update({
-              where: { id: runId },
-              data: {
-                status: runStatus,
-                inputFingerprint: txFingerprint,
-                findingCounts: counts as unknown as Prisma.InputJsonValue,
-                finishedAt: new Date(),
-              },
-            });
-
-            return evaluated.summary;
-          });
+              return evaluated.summary;
+            },
+            { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
+          );
 
           results.push({ sbomArtifactId: sbom.id, status: 'SUCCEEDED', summary });
         } catch (err) {
