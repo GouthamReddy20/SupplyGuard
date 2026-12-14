@@ -251,6 +251,90 @@ export interface MetadataListResponse {
   };
 }
 
+export type AssuranceOutcome = 'PASS' | 'WARN' | 'BLOCK';
+export type ReliabilityTier = 'HIGH' | 'MEDIUM' | 'LOW' | 'INVALID';
+export type KnownRiskLevel = 'NONE_OBSERVED' | 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+export type SecurityRiskLevel = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'UNKNOWN';
+export type DimensionApplicability = 'APPLICABLE' | 'NOT_APPLICABLE';
+export type DimensionStatus = 'PASS' | 'WARN' | 'FAIL' | 'UNKNOWN';
+
+export interface AssuranceDimensionDto {
+  readonly dimension: string;
+  readonly applicability: DimensionApplicability;
+  readonly status: DimensionStatus;
+  readonly mandatory: boolean;
+  readonly reasonCodes: readonly string[];
+  readonly explanation: string;
+  readonly metrics: Record<string, unknown>;
+}
+
+export interface TriggeredInvariantDto {
+  readonly name: string;
+  readonly code: string;
+  readonly outcome: AssuranceOutcome;
+  readonly message: string;
+}
+
+export interface AssuranceDecisionDto {
+  readonly id: string;
+  readonly scanId: string;
+  readonly policyId: string;
+  readonly policyVersion: string;
+  readonly dbPolicyHash: string;
+  readonly adapterVersion: string | null;
+  readonly effectivePolicyHash: string;
+  readonly licensePolicyHash: string;
+  readonly algorithmVersion: string;
+  readonly evaluationReferenceAt: string;
+  readonly evidenceFingerprint: string | null;
+  readonly evaluationFingerprint: string | null;
+  readonly status: 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+  readonly reliabilityTier: ReliabilityTier | null;
+  readonly hasMinorOptionalMetadataGaps: boolean;
+  readonly knownRiskLevel: KnownRiskLevel | null;
+  readonly effectiveRiskLevel: SecurityRiskLevel | null;
+  readonly coverageStatus: string | null;
+  readonly decisionOutcome: AssuranceOutcome | null;
+  readonly triggeredInvariants: readonly TriggeredInvariantDto[];
+  readonly rationale: {
+    readonly summary?: string;
+    readonly reasons?: readonly string[];
+  } | null;
+  readonly dimensionResults: readonly AssuranceDimensionDto[];
+  readonly errorCode: string | null;
+  readonly errorMessage: string | null;
+  readonly startedAt: string;
+  readonly finishedAt: string | null;
+}
+
+export interface EvaluateAssuranceResponse {
+  readonly decision: AssuranceDecisionDto;
+  readonly deduplicated: boolean;
+}
+
+export interface LatestAssuranceResponse {
+  readonly decision: AssuranceDecisionDto | null;
+  readonly isCurrent: boolean;
+  readonly staleReasons: readonly string[];
+  readonly latestAttempt: {
+    readonly id: string;
+    readonly status: 'RUNNING' | 'SUCCEEDED' | 'FAILED';
+    readonly errorCode: string | null;
+    readonly errorMessage: string | null;
+    readonly startedAt: string;
+  } | null;
+}
+
+export interface AssuranceHistoryResponse {
+  readonly decisions: readonly AssuranceDecisionDto[];
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;

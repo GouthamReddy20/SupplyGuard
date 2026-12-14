@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, type Prisma } from '@prisma/client';
 import dotenv from 'dotenv';
 import { computePolicyRulesSha256, type JsonValue } from '../src/lib/policyHash.js';
 
@@ -41,6 +41,35 @@ export const DEFAULT_POLICY_RULES: JsonValue = {
   },
 };
 
+export const POLICY_V2_VERSION = 'policy_v2';
+
+export const POLICY_V2_RULES: JsonValue = {
+  ...(DEFAULT_POLICY_RULES as Record<string, JsonValue>),
+  policyVersion: 'policy_v2',
+  assuranceRules: {
+    d3: {
+      warnMissingOrMalformedRatio: 0.2,
+      blockMissingOrMalformedRatio: 0.5,
+    },
+    d5: {
+      warnDivergenceRatio: 0.1,
+      blockDivergenceRatio: 0.5,
+    },
+    freshness: {
+      warnScanAgeHours: 168,
+      blockScanAgeHours: 720,
+      warnVulnDbAgeHours: 168,
+      blockVulnDbAgeHours: 720,
+    },
+    licenseEscalation: {
+      cleanAsRisk: 'LOW',
+      reviewWarnAsRisk: 'MEDIUM',
+      uncertainAsRisk: 'MEDIUM',
+      restrictedAsRisk: 'HIGH',
+    },
+  },
+};
+
 async function main(): Promise<void> {
   if (!process.env.DATABASE_URL?.trim()) {
     throw new Error('DATABASE_URL is required to run seed.');
@@ -48,30 +77,40 @@ async function main(): Promise<void> {
 
   const prisma = new PrismaClient();
   try {
-    const existing = await prisma.policy.findUnique({
-      where: { version: DEFAULT_POLICY_VERSION },
-    });
-
-    if (existing) {
-      console.log(`Policy "${DEFAULT_POLICY_VERSION}" already exists; skipping seed.`);
-      return;
-    }
-
-    const rulesSha256 = computePolicyRulesSha256(DEFAULT_POLICY_RULES);
-    await prisma.policy.create({
-      data: {
+    const seeds: Array<{ version: string; name: string; rules: JsonValue }> = [
+      {
         version: DEFAULT_POLICY_VERSION,
         name: 'SupplyGuard Baseline Policy v1 (OSS Review)',
-        licenseProfile: 'OSS_REVIEW',
-        rulesConfig: DEFAULT_POLICY_RULES,
-        rulesSha256,
-        isImmutable: true,
+        rules: DEFAULT_POLICY_RULES,
       },
-    });
+      {
+        version: POLICY_V2_VERSION,
+        name: 'SupplyGuard Baseline Assurance Policy v2 (OSS Review)',
+        rules: POLICY_V2_RULES,
+      },
+    ];
 
-    console.log(
-      `Seeded immutable default policy "${DEFAULT_POLICY_VERSION}" (sha256=${rulesSha256}).`,
-    );
+    for (const s of seeds) {
+      const existing = await prisma.policy.findUnique({
+        where: { version: s.version },
+      });
+      if (existing) {
+        console.log(`Policy "${s.version}" already exists; skipping seed.`);
+        continue;
+      }
+      const rulesSha256 = computePolicyRulesSha256(s.rules);
+      await prisma.policy.create({
+        data: {
+          version: s.version,
+          name: s.name,
+          licenseProfile: 'OSS_REVIEW',
+          rulesConfig: s.rules as Prisma.InputJsonValue,
+          rulesSha256,
+          isImmutable: true,
+        },
+      });
+      console.log(`Seeded immutable policy "${s.version}" (sha256=${rulesSha256}).`);
+    }
   } finally {
     await prisma.$disconnect();
   }

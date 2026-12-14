@@ -1,8 +1,17 @@
-import { randomUUID } from 'node:crypto';
-import type { FindingSeverity, Prisma, QualityDimension, SbomFormat } from '@prisma/client';
+import { createHash, randomUUID } from 'node:crypto';
+import type {
+  FindingSeverity,
+  Prisma,
+  QualityDimension,
+  QualityRunStatus,
+  SbomFormat,
+} from '@prisma/client';
 import { prisma } from '../lib/prisma.js';
+import { canonicalizeJson, type JsonValue } from '../lib/policyHash.js';
 import { parseAndNormalizeCpe, parseAndNormalizePurl } from '../lib/identifierValidation.js';
 import { HttpError } from '../middleware/errorHandler.js';
+
+export const QUALITY_ANALYZER_VERSION = '1.0';
 
 export const MAX_GRAPH_COMPONENTS = 25_000;
 export const MAX_GRAPH_EDGES = 50_000;
@@ -789,6 +798,35 @@ export function createQualityAnalysisService(): QualityAnalysisService {
 
       const results: AnalyzeSbomOutcome[] = [];
       for (const sbom of scan.sboms) {
+        const runId = randomUUID();
+        const metaPre = (sbom.rawMetadata ?? {}) as Record<string, unknown>;
+        const preFingerprint = createHash('sha256')
+          .update(
+            canonicalizeJson({
+              analyzerVersion: QUALITY_ANALYZER_VERSION,
+              sbomId: sbom.id,
+              sbomSha256: sbom.sha256 ?? null,
+              format: sbom.format,
+              componentCount: sbom.componentCount,
+              edgeCount: sbom.edgeCount,
+              rootEdgeCount: countRootDependencyEdges(metaPre),
+            } as unknown as JsonValue),
+            'utf8',
+          )
+          .digest('hex');
+
+        await prisma.qualityAnalysisRun.create({
+          data: {
+            id: runId,
+            scanId: scan.id,
+            sbomArtifactId: sbom.id,
+            status: 'RUNNING',
+            evaluatedDimensions: D1_TO_D4 as unknown as Prisma.InputJsonValue,
+            analyzerVersion: QUALITY_ANALYZER_VERSION,
+            inputFingerprint: preFingerprint,
+          },
+        });
+
         try {
           const summary = await prisma.$transaction(async (tx) => {
             // Acquire per-SBOM advisory lock before reading graph data
@@ -811,6 +849,21 @@ export function createQualityAnalysisService(): QualityAnalysisService {
                 `SBOM ${sbom.id} exceeds graph analysis limits.`,
               );
             }
+
+            const txFingerprint = createHash('sha256')
+              .update(
+                canonicalizeJson({
+                  analyzerVersion: QUALITY_ANALYZER_VERSION,
+                  sbomId: sbom.id,
+                  sbomSha256: sbom.sha256 ?? null,
+                  format: sbom.format,
+                  componentCount: components.length,
+                  edgeCount: edges.length,
+                  rootEdgeCount: rootCount,
+                } as unknown as JsonValue),
+                'utf8',
+              )
+              .digest('hex');
 
             const evaluated = evaluateSbomQualityInMemory({
               scanId: scan.id,
@@ -854,6 +907,25 @@ export function createQualityAnalysisService(): QualityAnalysisService {
               await tx.qualityFinding.createMany({ data: evaluated.findings });
             }
 
+            const counts = { info: 0, warn: 0, critical: 0 };
+            for (const f of evaluated.findings) {
+              if (f.severity === 'CRITICAL') counts.critical += 1;
+              else if (f.severity === 'WARN') counts.warn += 1;
+              else counts.info += 1;
+            }
+            const runStatus: QualityRunStatus =
+              evaluated.findings.length > 0 ? 'SUCCEEDED_WITH_FINDINGS' : 'SUCCEEDED_ZERO_FINDINGS';
+
+            await tx.qualityAnalysisRun.update({
+              where: { id: runId },
+              data: {
+                status: runStatus,
+                inputFingerprint: txFingerprint,
+                findingCounts: counts as unknown as Prisma.InputJsonValue,
+                finishedAt: new Date(),
+              },
+            });
+
             return evaluated.summary;
           });
 
@@ -861,6 +933,17 @@ export function createQualityAnalysisService(): QualityAnalysisService {
         } catch (err) {
           const code = err instanceof HttpError ? err.code : 'QUALITY_ANALYSIS_FAILED';
           const message = err instanceof HttpError ? err.message : 'Quality analysis failed.';
+          await prisma.qualityAnalysisRun
+            .update({
+              where: { id: runId },
+              data: {
+                status: 'FAILED',
+                errorCode: code,
+                errorMessage: message,
+                finishedAt: new Date(),
+              },
+            })
+            .catch(() => {});
           results.push({
             sbomArtifactId: sbom.id,
             status: 'FAILED',

@@ -36,9 +36,10 @@ model Policy {
   licenseProfile LicenseProfile @default(OSS_REVIEW)
   rulesConfig    Json
   rulesSha256    String
-  isImmutable    Boolean        @default(true)
-  createdAt      DateTime       @default(now())
-  projects       Project[]
+  isImmutable        Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  projects           Project[]
+  assuranceDecisions AssuranceDecision[]
 }
 
 model Project {
@@ -95,6 +96,8 @@ model Scan {
   vulnerabilityFindings VulnerabilityFinding[]
   licenseFindings       LicenseFinding[]
   metadataFindings      MetadataFinding[]
+  qualityAnalysisRuns   QualityAnalysisRun[]
+  assuranceDecisions    AssuranceDecision[]
 
   @@unique([projectId, idempotencyKey])
   @@index([projectId, createdAt(sort: Desc)])
@@ -209,6 +212,7 @@ model SbomArtifact {
   vulnerabilityFindings VulnerabilityFinding[]
   licenseFindings       LicenseFinding[]
   metadataFindings      MetadataFinding[]
+  qualityAnalysisRuns   QualityAnalysisRun[]
 
   @@unique([scanId, origin, format, sha256])
   @@unique([scanId, id])
@@ -458,4 +462,136 @@ model MetadataFinding {
   @@index([scanId, analysisRunId, code])
   @@index([sbomArtifactId])
   @@index([componentId])
+}
+
+enum QualityRunStatus {
+  RUNNING
+  SUCCEEDED_WITH_FINDINGS
+  SUCCEEDED_ZERO_FINDINGS
+  FAILED
+}
+
+enum AssuranceRunStatus {
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
+enum ReliabilityTier {
+  HIGH
+  MEDIUM
+  LOW
+  INVALID
+}
+
+enum SecurityRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+  UNKNOWN
+}
+
+enum KnownRiskLevel {
+  NONE_OBSERVED
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum AssuranceOutcome {
+  PASS
+  WARN
+  BLOCK
+}
+
+enum DimensionApplicability {
+  APPLICABLE
+  NOT_APPLICABLE
+}
+
+enum DimensionStatus {
+  PASS
+  WARN
+  FAIL
+  UNKNOWN
+}
+
+model QualityAnalysisRun {
+  id                  String           @id @default(uuid()) @db.Uuid
+  scanId              String           @db.Uuid
+  sbomArtifactId      String           @db.Uuid
+  status              QualityRunStatus
+  evaluatedDimensions Json             @db.JsonB
+  analyzerVersion     String
+  inputFingerprint    String           @db.Char(64)
+  findingCounts       Json?            @db.JsonB
+  errorCode           String?
+  errorMessage        String?
+  startedAt           DateTime         @default(now())
+  finishedAt          DateTime?
+
+  scan         Scan         @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  sbomArtifact SbomArtifact @relation(fields: [scanId, sbomArtifactId], references: [scanId, id], onDelete: Cascade)
+
+  @@index([scanId, sbomArtifactId, status, finishedAt(sort: Desc), id(sort: Desc)])
+  @@index([sbomArtifactId, startedAt(sort: Desc), id(sort: Desc)])
+}
+
+model AssuranceDecision {
+  id                           String             @id @default(uuid()) @db.Uuid
+  scanId                       String             @db.Uuid
+  policyId                     String             @db.Uuid
+  policyVersion                String
+  dbPolicyHash                 String             @db.Char(64)
+  adapterVersion               String?
+  effectivePolicyHash          String             @db.Char(64)
+  effectivePolicySnapshot      Json               @db.JsonB
+  licensePolicyHash            String             @db.Char(64)
+  algorithmVersion             String
+  evaluationReferenceAt        DateTime
+  evidenceFingerprint          String?            @db.Char(64)
+  evaluationFingerprint        String?            @db.Char(64)
+  inputSnapshot                Json?              @db.JsonB
+  status                       AssuranceRunStatus
+  reliabilityTier              ReliabilityTier?
+  hasMinorOptionalMetadataGaps Boolean            @default(false)
+  knownRiskLevel               KnownRiskLevel?
+  effectiveRiskLevel           SecurityRiskLevel?
+  coverageStatus               String?
+  decisionOutcome              AssuranceOutcome?
+  triggeredInvariants          Json?              @db.JsonB
+  rationale                    Json?              @db.JsonB
+  errorCode                    String?
+  errorMessage                 String?
+  startedAt                    DateTime           @default(now())
+  finishedAt                   DateTime?
+
+  scan             Scan                       @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  policy           Policy                     @relation(fields: [policyId], references: [id], onDelete: Restrict)
+  dimensionResults AssuranceDimensionResult[]
+
+  @@unique([scanId, id])
+  @@index([scanId, status, finishedAt(sort: Desc), id(sort: Desc)])
+  @@index([scanId, evidenceFingerprint])
+}
+
+model AssuranceDimensionResult {
+  id                  String                 @id @default(uuid()) @db.Uuid
+  scanId              String                 @db.Uuid
+  assuranceDecisionId String                 @db.Uuid
+  dimension           QualityDimension
+  applicability       DimensionApplicability
+  status              DimensionStatus
+  mandatory           Boolean
+  reasonCodes         Json                   @db.JsonB
+  explanation         String
+  metrics             Json                   @db.JsonB
+  createdAt           DateTime               @default(now())
+
+  decision AssuranceDecision @relation(fields: [scanId, assuranceDecisionId], references: [scanId, id], onDelete: Cascade)
+
+  @@unique([assuranceDecisionId, dimension])
+  @@index([scanId, assuranceDecisionId])
 }

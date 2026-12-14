@@ -253,6 +253,13 @@ describe('Phase 7 analyzeScanQuality transaction orchestration', () => {
       ],
     } as never);
 
+    vi.spyOn(prisma.qualityAnalysisRun, 'create').mockImplementation(
+      (async (args: { data: unknown }) => args.data) as never,
+    );
+    vi.spyOn(prisma.qualityAnalysisRun, 'update').mockImplementation(
+      (async (args: { data: unknown }) => args.data) as never,
+    );
+
     let txCount = 0;
     vi.spyOn(prisma, '$transaction').mockImplementation(async (cb: unknown) => {
       txCount += 1;
@@ -303,6 +310,9 @@ describe('Phase 7 analyzeScanQuality transaction orchestration', () => {
             return { count: 1 };
           }),
         },
+        qualityAnalysisRun: {
+          update: vi.fn(async (args: { data: unknown }) => args.data),
+        },
       };
       return fn(mockTx);
     });
@@ -344,6 +354,13 @@ describe('Phase 7 analyzeScanQuality transaction orchestration', () => {
       ],
     } as never);
 
+    vi.spyOn(prisma.qualityAnalysisRun, 'create').mockImplementation(
+      (async (args: { data: unknown }) => args.data) as never,
+    );
+    const runFailSpy = vi
+      .spyOn(prisma.qualityAnalysisRun, 'update')
+      .mockImplementation((async (args: { data: unknown }) => args.data) as never);
+
     const deleteSpy = vi.fn();
     vi.spyOn(prisma, '$transaction').mockImplementation(async (cb: unknown) => {
       const fn = cb as (tx: unknown) => Promise<unknown>;
@@ -371,5 +388,6 @@ describe('Phase 7 analyzeScanQuality transaction orchestration', () => {
       errorCode: 'GRAPH_LIMIT_EXCEEDED',
     });
     expect(deleteSpy).not.toHaveBeenCalled();
+    expect(runFailSpy).toHaveBeenCalled();
   });
 });

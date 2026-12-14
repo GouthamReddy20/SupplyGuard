@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 8 Implemented & Validated — **Pending Independent ChatGPT Review**  
+**Current Status:** Phase 9 Implemented & Validated — **Pending Independent Review**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -41,10 +41,12 @@
 
 5. **Phase 7 (SBOM Quality & Dependency Analysis — `7e99eb0`):** Deployed `20261211000004_add_quality_findings_phase7` and `20261214000001_add_rls_policies_phase6_phase7` (`6` migrations up to date), verified PostgreSQL RLS (`true`), `supplyguard_app` grants, composite FKs, and live API smoke test (SBOM import `201`, idempotent repeat analysis, `D5_CONSISTENCY` preserved, `401`/`404` authz, `Scan.lifecycleStatus=COLLECTING_RESULTS`, DB + Storage cleanup verified). Clean-copy validation outside OneDrive (workaround for local OneDrive `jsdom` `EPERM`): `84` backend + `22` frontend tests passed. Four Prisma CLI `npm audit` advisories remain deferred to Phase 13.
 
-6. **Phase 8 (Vulnerability, License & Metadata Analysis — Pending Review):** Deployed `20261214000002_add_vuln_license_metadata_phase8` (`Phase8AnalysisRun`, `VulnerabilityFinding`, `LicenseFinding`, `MetadataFinding` with composite FKs, `CHECK ("sbomArtifactId" IS NOT NULL OR "componentId" IS NULL)`, RLS enabled, `supplyguard_app` grants verified, `0` grants to `anon`/`authenticated`/`PUBLIC`). Implemented `vulnerabilityAnalysis.service.ts`, `licenseAnalysis.service.ts` (`spdx-expression-parse` AST + policy-driven uncertainty semantics), `metadataAnalysis.service.ts`, `findings.route.ts`, and `ScanFindingsPanel.tsx`. Clean-copy validation passed (`format:check`, `typecheck`, `lint`, `98` backend + `24` frontend tests, `build`), and live PostgreSQL/API smoke test verified `401`/`404`, `CHECK` & composite FK rejection, idempotent repeat analysis, `Scan.lifecycleStatus=COLLECTING_RESULTS`, and full DB/Storage cleanup.
+6. **Phase 8 (Vulnerability, License & Metadata Analysis — `393ed11`, `70aa477`):** Completed and closed.
+
+7. **Phase 9 (Evidence Reliability & Assurance Engine — Pending Review):** Deployed `20261215000001_add_assurance_engine_phase9` (`QualityAnalysisRun`, `AssuranceDecision`, `AssuranceDimensionResult` with composite FKs, immutability & 7-dimension finalization triggers, `CHECK`, RLS/`supplyguard_app` grants) and seeded `policy_v2` (`policy_v1` supported via `p1_assurance_adapter_v1`). Implemented `assurance.service.ts` (D1–D7, 10 named invariants, 4×5 matrix, 512 KiB `inputSnapshot`, `evidenceFingerprint` deduplication, `ReadCommitted` + ordered `pg_advisory_xact_lock`, pure `replayAssuranceDecision`), `assurance.route.ts`, and `ScanAssurancePanel.tsx`. Clean-copy validation (`115` backend + `27` frontend = `142` tests, `format:check`, `typecheck`, `lint`, `build`) and live Supabase PostgreSQL concurrency/trigger/cascade/API verification passed. Numerical thresholds remain provisional baselines for Phase 12 calibration, and `repo-evidence.json` package-level comparison remains `NOT_APPLICABLE`.
 
 ---
 
 ## 3. Next Recommended Step
 
-Complete independent ChatGPT technical review of **Phase 8** before formal closure and **Phase 9: Evidence Reliability & Assurance Engine** authorization.
+Complete independent technical review of **Phase 9** before formal closure and **Phase 10: Frontend Dashboard & Reports** authorization.

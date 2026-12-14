@@ -14,6 +14,10 @@ import type {
   VulnerabilityListResponse,
   LicenseListResponse,
   MetadataListResponse,
+  EvaluateAssuranceResponse,
+  LatestAssuranceResponse,
+  AssuranceHistoryResponse,
+  AssuranceDecisionDto,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -95,6 +99,22 @@ export interface ApiClient {
     params?: { readonly page?: number; readonly limit?: number },
     signal?: AbortSignal,
   ): Promise<MetadataListResponse>;
+  evaluateAssurance?(
+    scanId: string,
+    options?: { readonly forceReevaluate?: boolean },
+    signal?: AbortSignal,
+  ): Promise<EvaluateAssuranceResponse>;
+  getLatestAssurance?(scanId: string, signal?: AbortSignal): Promise<LatestAssuranceResponse>;
+  listAssuranceHistory?(
+    scanId: string,
+    params?: { readonly page?: number; readonly limit?: number },
+    signal?: AbortSignal,
+  ): Promise<AssuranceHistoryResponse>;
+  getAssuranceDecision?(
+    scanId: string,
+    decisionId: string,
+    signal?: AbortSignal,
+  ): Promise<{ readonly decision: AssuranceDecisionDto }>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -435,6 +455,41 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return request<MetadataListResponse>(
         `/scans/${encodeURIComponent(scanId)}/metadata${suffix}`,
+        { method: 'GET', signal },
+      );
+    },
+    evaluateAssurance(scanId, options, signal) {
+      return request<EvaluateAssuranceResponse>(
+        `/scans/${encodeURIComponent(scanId)}/assurance/evaluate`,
+        {
+          method: 'POST',
+          body:
+            options?.forceReevaluate !== undefined
+              ? { forceReevaluate: options.forceReevaluate }
+              : undefined,
+          signal,
+        },
+      );
+    },
+    getLatestAssurance(scanId, signal) {
+      return request<LatestAssuranceResponse>(
+        `/scans/${encodeURIComponent(scanId)}/assurance/latest`,
+        { method: 'GET', signal },
+      );
+    },
+    listAssuranceHistory(scanId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<AssuranceHistoryResponse>(
+        `/scans/${encodeURIComponent(scanId)}/assurance/history${suffix}`,
+        { method: 'GET', signal },
+      );
+    },
+    getAssuranceDecision(scanId, decisionId, signal) {
+      return request<{ readonly decision: AssuranceDecisionDto }>(
+        `/scans/${encodeURIComponent(scanId)}/assurance/${encodeURIComponent(decisionId)}`,
         { method: 'GET', signal },
       );
     },

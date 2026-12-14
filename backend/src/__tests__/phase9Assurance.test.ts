@@ -1,0 +1,608 @@
+import { createHash } from 'node:crypto';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { computePolicyRulesSha256, type JsonValue } from '../lib/policyHash.js';
+
+const DEFAULT_POLICY_RULES: JsonValue = {
+  policyVersion: 'policy_v1',
+  invariants: [
+    'CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM',
+    'HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN',
+    'MISSING_REQUIRED_EVIDENCE_NOT_CLEAN',
+    'SCANNER_FAILURE_NOT_ZERO_VULNS',
+    'INVALID_OR_UNSUPPORTED_SBOM_BLOCKED',
+    'GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE',
+    'EXPLAINABLE_FINDINGS_AND_POLICY_VERSION',
+    'COMPLETED_SCAN_MAY_BLOCK',
+    'FAILED_SCAN_NOT_PASS',
+    'NO_FABRICATED_EVIDENCE_OR_EDGES',
+  ],
+  licensePolicy: {
+    permissive: ['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC'],
+    reviewWarn: ['LGPL-2.1', 'LGPL-3.0', 'MPL-2.0'],
+    strongCopyleft: ['GPL-2.0', 'GPL-3.0', 'AGPL-3.0'],
+    treatMissingAsUncertainty: true,
+  },
+};
+
+const POLICY_V2_RULES: JsonValue = {
+  ...(DEFAULT_POLICY_RULES as Record<string, JsonValue>),
+  policyVersion: 'policy_v2',
+  assuranceRules: {
+    d3: { warnMissingOrMalformedRatio: 0.2, blockMissingOrMalformedRatio: 0.5 },
+    d5: { warnDivergenceRatio: 0.1, blockDivergenceRatio: 0.5 },
+    freshness: {
+      warnScanAgeHours: 168,
+      blockScanAgeHours: 720,
+      warnVulnDbAgeHours: 168,
+      blockVulnDbAgeHours: 720,
+    },
+    licenseEscalation: {
+      cleanAsRisk: 'LOW',
+      reviewWarnAsRisk: 'MEDIUM',
+      uncertainAsRisk: 'MEDIUM',
+      restrictedAsRisk: 'HIGH',
+    },
+  },
+};
+import { prisma } from '../lib/prisma.js';
+import {
+  ASSURANCE_ALGORITHM_VERSION,
+  createAssuranceService,
+  evaluateAssuranceFromSnapshot,
+  MAX_SNAPSHOT_BYTES,
+  P1_ASSURANCE_ADAPTER_VERSION,
+  P1_ASSURANCE_BASELINE_RULES,
+  replayAssuranceDecision,
+  resolveEffectivePolicy,
+  SNAPSHOT_SCHEMA_VERSION,
+  type AssuranceInputSnapshot,
+  type EffectivePolicySnapshot,
+} from '../services/assurance.service.js';
+import { QUALITY_ANALYZER_VERSION } from '../services/qualityAnalysis.service.js';
+import type { ArtifactStorageService } from '../services/storage.service.js';
+
+function makeEffectivePolicyV2(): EffectivePolicySnapshot {
+  const hash = computePolicyRulesSha256(POLICY_V2_RULES);
+  return resolveEffectivePolicy({
+    id: 'pol-2',
+    version: 'policy_v2',
+    rulesConfig: POLICY_V2_RULES,
+    rulesSha256: hash,
+  });
+}
+
+function makeCleanSnapshot(
+  overrides: Partial<AssuranceInputSnapshot> = {},
+): AssuranceInputSnapshot {
+  const base: AssuranceInputSnapshot = {
+    snapshotVersion: SNAPSHOT_SCHEMA_VERSION,
+    algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+    evaluationReferenceAt: '2026-12-14T12:00:00.000Z',
+    effectivePolicy: makeEffectivePolicyV2(),
+    scan: {
+      id: 'scan-1',
+      resolvedCommitSha: 'a'.repeat(40),
+      createdAt: '2026-12-14T10:00:00.000Z',
+      startedAt: '2026-12-14T10:00:05.000Z',
+      scanJobStatus: 'SUCCEEDED',
+      scanJobCompletedAt: '2026-12-14T10:05:00.000Z',
+      anyArtifactProvenanceFailed: false,
+    },
+    sboms: [
+      {
+        id: 'sbom-1',
+        origin: 'GENERATED',
+        format: 'CYCLONEDX',
+        specVersion: '1.5',
+        sha256: 'b'.repeat(64),
+        scanArtifactId: 'art-cdx',
+        scanArtifactPresent: true,
+        scanArtifactTypeMatches: true,
+        scanArtifactSha256Matches: true,
+        scanArtifactProvenanceVerified: true,
+        importedProvenanceStatus: null,
+        componentCount: 10,
+        edgeCount: 9,
+        dependencyEvidenceStatus: 'PRESENT',
+        graphComplete: true,
+        qualityRun: {
+          id: 'qrun-1',
+          status: 'SUCCEEDED_ZERO_FINDINGS',
+          analyzerVersion: QUALITY_ANALYZER_VERSION,
+          inputFingerprint: 'c'.repeat(64),
+          expectedInputFingerprint: 'c'.repeat(64),
+          isCurrent: true,
+          finishedAt: '2026-12-14T10:06:00.000Z',
+        },
+        qualityFindings: [],
+      },
+    ],
+    d5Pairs: [],
+    repoEvidence: null,
+    phase8: {
+      vulnerability: {
+        analyzerType: 'VULNERABILITY',
+        latestRunId: 'vrun-1',
+        latestStatus: 'SUCCEEDED_ZERO_FINDINGS',
+        latestSucceededRunId: 'vrun-1',
+        coverageStatus: 'CURRENT',
+        vulnDbBuiltAt: '2026-12-14T00:00:00.000Z',
+        vulnDbFreshness: 'KNOWN',
+      },
+      license: {
+        analyzerType: 'LICENSE',
+        latestRunId: 'lrun-1',
+        latestStatus: 'SUCCEEDED_WITH_FINDINGS',
+        latestSucceededRunId: 'lrun-1',
+        coverageStatus: 'CURRENT',
+        vulnDbBuiltAt: null,
+        vulnDbFreshness: 'UNKNOWN',
+      },
+      metadata: {
+        analyzerType: 'METADATA',
+        latestRunId: 'mrun-1',
+        latestStatus: 'SUCCEEDED_ZERO_FINDINGS',
+        latestSucceededRunId: 'mrun-1',
+        coverageStatus: 'CURRENT',
+        vulnDbBuiltAt: null,
+        vulnDbFreshness: 'UNKNOWN',
+      },
+      vulnBySeverity: { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 },
+      unmatchedVulnCount: 0,
+      directHighCritVulnCount: 0,
+      licenseByStatus: { CLEAN: 10, REVIEW_WARN: 0, RESTRICTED: 0, UNCERTAIN: 0 },
+      metadataWarnCount: 0,
+    },
+  };
+  return { ...base, ...overrides };
+}
+
+describe('Phase 9 effective policy & adapter', () => {
+  it('resolves policy_v1 with p1_assurance_adapter_v1 and rejects hash mismatch', () => {
+    const v1Hash = computePolicyRulesSha256(DEFAULT_POLICY_RULES);
+    const eff = resolveEffectivePolicy({
+      id: 'pol-1',
+      version: 'policy_v1',
+      rulesConfig: DEFAULT_POLICY_RULES,
+      rulesSha256: v1Hash,
+    });
+    expect(eff.dbPolicyHash).toBe(v1Hash);
+    expect(eff.adapterVersion).toBe(P1_ASSURANCE_ADAPTER_VERSION);
+    expect(eff.effectivePolicyHash).not.toBe(v1Hash);
+    expect(eff.rules.assuranceRules).toEqual(P1_ASSURANCE_BASELINE_RULES);
+
+    expect(() =>
+      resolveEffectivePolicy({
+        id: 'pol-1',
+        version: 'policy_v1',
+        rulesConfig: DEFAULT_POLICY_RULES,
+        rulesSha256: '0'.repeat(64),
+      }),
+    ).toThrowError(/integrity/);
+  });
+});
+
+describe('Phase 9 pure evaluator, D1-D7, invariants & matrix', () => {
+  it('produces PASS for clean HIGH reliability and LOW security risk, and WARN for HIGH with minor optional gaps', () => {
+    const cleanOut = evaluateAssuranceFromSnapshot(makeCleanSnapshot());
+    expect(cleanOut.reliabilityTier).toBe('HIGH');
+    expect(cleanOut.hasMinorOptionalMetadataGaps).toBe(false);
+    expect(cleanOut.knownRiskLevel).toBe('LOW');
+    expect(cleanOut.effectiveRiskLevel).toBe('LOW');
+    expect(cleanOut.decisionOutcome).toBe('PASS');
+    expect(cleanOut.dimensionResults).toHaveLength(7);
+
+    const base = makeCleanSnapshot();
+    const withGaps = makeCleanSnapshot({
+      sboms: [
+        {
+          ...base.sboms[0]!,
+          qualityFindings: [
+            {
+              dimension: 'D2_COMPLETENESS',
+              severity: 'INFO',
+              code: 'D2_CISA_MISSING_HASHES',
+              componentId: null,
+            },
+          ],
+        },
+      ],
+    });
+    const gapOut = evaluateAssuranceFromSnapshot(withGaps);
+    expect(gapOut.reliabilityTier).toBe('HIGH');
+    expect(gapOut.hasMinorOptionalMetadataGaps).toBe(true);
+    expect(gapOut.decisionOutcome).toBe('WARN');
+  });
+
+  it('enforces D3 exact 20% WARN and 50% FAIL thresholds, and NOT_APPLICABLE on empty analyzed inventory', () => {
+    const base = makeCleanSnapshot();
+    const makeD3 = (affected: number, total: number) =>
+      evaluateAssuranceFromSnapshot(
+        makeCleanSnapshot({
+          sboms: [
+            {
+              ...base.sboms[0]!,
+              componentCount: total,
+              qualityFindings: Array.from({ length: affected }, (_, idx) => ({
+                dimension: 'D3_IDENTIFIERS' as const,
+                severity: 'INFO' as const,
+                code: 'D3_MISSING_VULN_IDENTIFIERS',
+                componentId: `comp-${idx}`,
+              })),
+            },
+          ],
+        }),
+      );
+
+    // Affected findings with INFO only below 20% -> PASS; wait: D3 counts WARN/CRITICAL findings!
+    const makeD3Warn = (affected: number, total: number) =>
+      evaluateAssuranceFromSnapshot(
+        makeCleanSnapshot({
+          sboms: [
+            {
+              ...base.sboms[0]!,
+              componentCount: total,
+              qualityFindings: Array.from({ length: affected }, (_, idx) => ({
+                dimension: 'D3_IDENTIFIERS' as const,
+                severity: 'WARN' as const,
+                code: 'D3_MISSING_VULN_IDENTIFIERS',
+                componentId: `comp-${idx}`,
+              })),
+            },
+          ],
+        }),
+      );
+
+    expect(
+      makeD3Warn(2, 10).dimensionResults.find((d) => d.dimension === 'D3_IDENTIFIERS')?.status,
+    ).toBe('WARN');
+    expect(
+      makeD3Warn(5, 10).dimensionResults.find((d) => d.dimension === 'D3_IDENTIFIERS')?.status,
+    ).toBe('FAIL');
+    expect(makeD3Warn(5, 10).reliabilityTier).toBe('LOW');
+
+    const emptyInv = makeD3(0, 0);
+    const d3Empty = emptyInv.dimensionResults.find((d) => d.dimension === 'D3_IDENTIFIERS');
+    expect(d3Empty?.applicability).toBe('NOT_APPLICABLE');
+    expect(d3Empty?.status).toBe('PASS');
+  });
+
+  it('handles D5 divergence boundaries (10% WARN, 50% FAIL) and repo-evidence limitations', () => {
+    const base = makeCleanSnapshot();
+    const d5WarnOut = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        d5Pairs: [
+          {
+            leftSbomId: 'sbom-1',
+            rightSbomId: 'sbom-2',
+            comparable: true,
+            reason: 'COMPARABLE',
+            unionCount: 10,
+            symmetricDiffCount: 1,
+            divergenceRatio: 0.1,
+            ambiguousCount: 0,
+            sampleMissingFromRight: ['pkg:npm/a@1.0.0'],
+            sampleExtraInRight: [],
+          },
+        ],
+      }),
+    );
+    expect(d5WarnOut.dimensionResults.find((d) => d.dimension === 'D5_CONSISTENCY')?.status).toBe(
+      'WARN',
+    );
+    expect(d5WarnOut.reliabilityTier).toBe('MEDIUM');
+
+    const d5FailOut = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        d5Pairs: [
+          {
+            leftSbomId: 'sbom-1',
+            rightSbomId: 'sbom-2',
+            comparable: true,
+            reason: 'COMPARABLE',
+            unionCount: 10,
+            symmetricDiffCount: 5,
+            divergenceRatio: 0.5,
+            ambiguousCount: 0,
+            sampleMissingFromRight: [],
+            sampleExtraInRight: [],
+          },
+        ],
+        repoEvidence: {
+          artifactId: 'art-repo',
+          sha256: 'd'.repeat(64),
+          provenanceVerified: true,
+          sha256Verified: true,
+          parsed: true,
+          lockfileKinds: ['package-lock.json'],
+          warningCount: 0,
+          declaredOnlyDetected: false,
+        },
+      }),
+    );
+    const d5Fail = d5FailOut.dimensionResults.find((d) => d.dimension === 'D5_CONSISTENCY');
+    expect(d5Fail?.status).toBe('FAIL');
+    expect(d5Fail?.reasonCodes).toContain('D5_REPO_PACKAGE_COMPARISON_UNSUPPORTED');
+    expect(d5FailOut.reliabilityTier).toBe('LOW');
+    expect(d5FailOut.decisionOutcome).toBe('BLOCK');
+    expect(base.sboms).toHaveLength(1);
+  });
+
+  it('distinguishes D6 imported VERIFIED_MATCH from runner-authenticated evidence', () => {
+    const base = makeCleanSnapshot();
+    const impOnly = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [
+          {
+            ...base.sboms[0]!,
+            origin: 'IMPORTED',
+            scanArtifactId: null,
+            scanArtifactPresent: false,
+            scanArtifactTypeMatches: false,
+            scanArtifactSha256Matches: false,
+            scanArtifactProvenanceVerified: false,
+            importedProvenanceStatus: 'VERIFIED_MATCH',
+          },
+        ],
+        phase8: {
+          ...base.phase8,
+          vulnerability: {
+            ...base.phase8.vulnerability,
+            latestRunId: null,
+            latestStatus: null,
+            latestSucceededRunId: null,
+            coverageStatus: 'NOT_APPLICABLE_NO_GENERATED_SBOM',
+          },
+        },
+      }),
+    );
+    expect(impOnly.dimensionResults.find((d) => d.dimension === 'D6_PROVENANCE')?.status).toBe(
+      'WARN',
+    );
+    expect(impOnly.coverageStatus).toBe('IMPORTED_ONLY_NO_VULN_COVERAGE');
+    expect(impOnly.effectiveRiskLevel).toBe('UNKNOWN');
+    expect(impOnly.decisionOutcome).toBe('BLOCK');
+  });
+
+  it('evaluates D7 exact 168h WARN / 720h FAIL boundaries and never masks FAIL with UNKNOWN', () => {
+    const base = makeCleanSnapshot();
+    const warnTime = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        evaluationReferenceAt: '2026-12-21T10:05:00.000Z', // exactly 168h after 2026-12-14T10:05:00Z
+      }),
+    );
+    expect(warnTime.rationale.scanAgeStatus).toBe('WARN');
+
+    const failPlusUnknownDb = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        evaluationReferenceAt: '2027-01-13T10:05:00.000Z', // exactly 720h (30d) after scan
+        phase8: {
+          ...base.phase8,
+          vulnerability: {
+            ...base.phase8.vulnerability,
+            vulnDbBuiltAt: null,
+            vulnDbFreshness: 'UNKNOWN',
+          },
+        },
+      }),
+    );
+    expect(failPlusUnknownDb.rationale.scanAgeStatus).toBe('FAIL');
+    expect(failPlusUnknownDb.rationale.vulnDbAgeStatus).toBe('UNKNOWN');
+    expect(
+      failPlusUnknownDb.dimensionResults.find((d) => d.dimension === 'D7_FRESHNESS')?.status,
+    ).toBe('FAIL');
+    expect(failPlusUnknownDb.decisionOutcome).toBe('BLOCK');
+  });
+
+  it('preserves known CRITICAL risk when subsequent retry fails and supports historical replay', () => {
+    const base = makeCleanSnapshot();
+    const snap = makeCleanSnapshot({
+      phase8: {
+        ...base.phase8,
+        vulnerability: {
+          ...base.phase8.vulnerability,
+          latestRunId: 'vrun-failed',
+          latestStatus: 'FAILED',
+          latestSucceededRunId: 'vrun-1',
+          coverageStatus: 'FAILED_LATEST',
+        },
+        vulnBySeverity: { CRITICAL: 1, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 },
+      },
+    });
+    const out = evaluateAssuranceFromSnapshot(snap);
+    expect(out.knownRiskLevel).toBe('CRITICAL');
+    expect(out.effectiveRiskLevel).toBe('CRITICAL');
+    expect(out.coverageStatus).toBe('FAILED_RETRY');
+    expect(out.decisionOutcome).toBe('BLOCK');
+    expect(out.triggeredInvariants.map((i) => i.name)).toContain(
+      'HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN',
+    );
+    expect(out.triggeredInvariants.map((i) => i.name)).toContain('SCANNER_FAILURE_NOT_ZERO_VULNS');
+
+    const replayed = replayAssuranceDecision(snap);
+    expect(replayed).toEqual(out);
+  });
+
+  it('never silently passes when no SBOM exists or quality run is legacy/missing', () => {
+    const noSbom = evaluateAssuranceFromSnapshot(makeCleanSnapshot({ sboms: [] }));
+    expect(noSbom.dimensionResults.find((d) => d.dimension === 'D1_VALIDITY')?.status).toBe('FAIL');
+    expect(noSbom.dimensionResults.find((d) => d.dimension === 'D3_IDENTIFIERS')?.status).toBe(
+      'FAIL',
+    );
+    expect(noSbom.reliabilityTier).toBe('INVALID');
+    expect(noSbom.decisionOutcome).toBe('BLOCK');
+
+    const base = makeCleanSnapshot();
+    const legacy = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [{ ...base.sboms[0]!, qualityRun: null }],
+      }),
+    );
+    expect(legacy.dimensionResults.find((d) => d.dimension === 'D1_VALIDITY')?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(legacy.reliabilityTier).toBe('LOW');
+    expect(legacy.decisionOutcome).toBe('BLOCK');
+  });
+});
+
+describe('Phase 9 createAssuranceService persistence, deduplication & fail-closed checks', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('fails closed when snapshot exceeds MAX_SNAPSHOT_BYTES and records FAILED decision', async () => {
+    const bigFindings = Array.from({ length: 6000 }, (_, i) => ({
+      dimension: 'D3_IDENTIFIERS',
+      severity: 'WARN',
+      code: 'D3_MISSING_VULN_IDENTIFIERS',
+      componentId: `00000000-0000-4000-8000-${String(i).padStart(12, '0')}`,
+    }));
+    const v2Hash = computePolicyRulesSha256(POLICY_V2_RULES);
+    const failedCreates: Array<Record<string, unknown>> = [];
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue({
+      id: 'scan-big',
+      project: {
+        defaultPolicy: {
+          id: 'pol-2',
+          version: 'policy_v2',
+          rulesConfig: POLICY_V2_RULES,
+          rulesSha256: v2Hash,
+        },
+      },
+      artifacts: [],
+      scanJob: { jobStatus: 'SUCCEEDED', completedAt: new Date() },
+      sboms: [
+        {
+          id: 'sbom-big',
+          origin: 'GENERATED',
+          format: 'CYCLONEDX',
+          specVersion: '1.5',
+          sha256: 'a'.repeat(64),
+          scanArtifactId: null,
+          importedProvenanceStatus: null,
+          componentCount: 6000,
+          edgeCount: 0,
+          rawMetadata: {},
+          components: [],
+          qualityFindings: bigFindings,
+          qualityAnalysisRuns: [],
+        },
+      ],
+      phase8Runs: [],
+      createdAt: new Date(),
+      startedAt: new Date(),
+    } as never);
+
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        scan: { findFirst: prisma.scan.findFirst },
+        policy: { findUnique: vi.fn() },
+      };
+      return fn(tx);
+    }) as never);
+
+    vi.spyOn(prisma.assuranceDecision, 'create').mockImplementation((async (args: {
+      data: Record<string, unknown>;
+    }) => {
+      failedCreates.push(args.data);
+      return args.data;
+    }) as never);
+
+    const svc = createAssuranceService({} as ArtifactStorageService);
+    await expect(svc.evaluateScanAssurance('user-1', 'scan-big')).rejects.toMatchObject({
+      statusCode: 422,
+      code: 'SNAPSHOT_TOO_LARGE',
+    });
+    expect(failedCreates).toHaveLength(1);
+    expect(failedCreates[0]!.status).toBe('FAILED');
+    expect(failedCreates[0]!.errorCode).toBe('SNAPSHOT_TOO_LARGE');
+    expect(MAX_SNAPSHOT_BYTES).toBe(512 * 1024);
+  });
+
+  it('rejects REPO_EVIDENCE when downloaded SHA-256 mismatches locked ScanArtifact', async () => {
+    const v2Hash = computePolicyRulesSha256(POLICY_V2_RULES);
+    const badRepoBytes = Buffer.from(JSON.stringify({ lockfiles: [], warnings: [] }), 'utf8');
+    const expectedSha = createHash('sha256').update('other').digest('hex');
+
+    const scanStub = {
+      id: 'scan-repo',
+      project: {
+        defaultPolicy: {
+          id: 'pol-2',
+          version: 'policy_v2',
+          rulesConfig: POLICY_V2_RULES,
+          rulesSha256: v2Hash,
+        },
+      },
+      artifacts: [
+        {
+          id: 'art-repo',
+          scanId: 'scan-repo',
+          artifactType: 'REPO_EVIDENCE',
+          storageKey: 'k-repo',
+          sha256: expectedSha,
+          provenanceVerified: true,
+        },
+      ],
+      scanJob: { jobStatus: 'SUCCEEDED', completedAt: new Date() },
+      sboms: [],
+      phase8Runs: [],
+      createdAt: new Date(),
+      startedAt: new Date(),
+    };
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue(scanStub as never);
+
+    let createdDims: Array<Record<string, unknown>> = [];
+    let finalizedDecision: Record<string, unknown> | null = null;
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        scan: { findFirst: vi.fn(async () => scanStub) },
+        assuranceDecision: {
+          findFirst: vi.fn(async () => null),
+          create: vi.fn(async (args: { data: Record<string, unknown> }) => args.data),
+          update: vi.fn(async (args: { data: Record<string, unknown> }) => {
+            finalizedDecision = {
+              ...args.data,
+              id: 'dec-1',
+              scanId: 'scan-repo',
+              policyId: 'pol-2',
+              policyVersion: 'policy_v2',
+              dbPolicyHash: v2Hash,
+              adapterVersion: null,
+              effectivePolicyHash: v2Hash,
+              licensePolicyHash: v2Hash,
+              algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+              evaluationReferenceAt: new Date(),
+              startedAt: new Date(),
+              dimensionResults: createdDims,
+            };
+            return finalizedDecision;
+          }),
+        },
+        assuranceDimensionResult: {
+          createMany: vi.fn(async (args: { data: Array<Record<string, unknown>> }) => {
+            createdDims = args.data;
+            return { count: args.data.length };
+          }),
+        },
+      };
+      return fn(tx);
+    }) as never);
+
+    const svc = createAssuranceService({
+      downloadPrivateArtifact: vi.fn(async () => badRepoBytes),
+    } as unknown as ArtifactStorageService);
+    const res = await svc.evaluateScanAssurance('user-1', 'scan-repo');
+    const d5 = res.decision.dimensionResults.find((d) => d.dimension === 'D5_CONSISTENCY');
+    expect(d5?.status).toBe('UNKNOWN');
+  });
+});

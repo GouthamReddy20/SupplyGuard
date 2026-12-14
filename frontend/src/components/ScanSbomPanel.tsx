@@ -3,6 +3,7 @@ import type { ApiClient } from '../lib/api';
 import type { SbomArtifactDto } from '../types/api';
 import { ScanQualityPanel } from './ScanQualityPanel';
 import { ScanFindingsPanel } from './ScanFindingsPanel';
+import { ScanAssurancePanel } from './ScanAssurancePanel';
 
 const MAX_SBOM_BYTES = 10 * 1024 * 1024;
 
@@ -147,6 +148,7 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
 
       <ScanQualityPanel scanId={scanId} apiClient={apiClient} />
       <ScanFindingsPanel scanId={scanId} apiClient={apiClient} />
+      <ScanAssurancePanel scanId={scanId} apiClient={apiClient} />
     </div>
   );
 }
