@@ -4,12 +4,14 @@ import { computeScanWorkflowEligibility } from '../lib/scanEligibility';
 import type {
   AssuranceDecisionDto,
   AssuranceReportDto,
+  LatestAssuranceResponse,
   LicenseFindingDto,
   MetadataFindingDto,
   QualityFindingDto,
   SbomArtifactDto,
   ScanResponse,
   VulnerabilityFindingDto,
+  VulnerabilityListResponse,
 } from '../types/api';
 import { SbomExplorer } from './SbomExplorer';
 import { StatusBadge } from './StatusBadge';
@@ -34,19 +36,21 @@ export interface ScanWorkspaceProps {
   readonly onNavigate: (path: string) => void;
 }
 
-const PIPELINE_STEPS = [
-  { key: 'QUEUED', label: 'Queued' },
-  { key: 'DISPATCHED', label: 'Dispatched' },
-  { key: 'RUNNING', label: 'Runner Executing' },
-  { key: 'COLLECTING_RESULTS', label: 'Artifacts Collected' },
-  { key: 'PROCESSING', label: 'Analyzing' },
-  { key: 'COMPLETED', label: 'Completed' },
+const RUNNER_STEPS = [
+  { key: 'QUEUED', label: '1. Queued' },
+  { key: 'DISPATCHED', label: '2. Dispatched' },
+  { key: 'RUNNING', label: '3. Runner Executing' },
+  { key: 'COLLECTING_RESULTS', label: '4. Artifacts Collected' },
 ] as const;
 
 export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspaceProps) {
   const [scanDetail, setScanDetail] = useState<ScanResponse | null>(null);
   const [sboms, setSboms] = useState<readonly SbomArtifactDto[]>([]);
   const [latestDecision, setLatestDecision] = useState<AssuranceDecisionDto | null>(null);
+  const [latestIsCurrent, setLatestIsCurrent] = useState<boolean>(true);
+  const [staleReasons, setStaleReasons] = useState<readonly string[]>([]);
+  const [latestAttempt, setLatestAttempt] =
+    useState<LatestAssuranceResponse['latestAttempt']>(null);
   const [history, setHistory] = useState<readonly AssuranceDecisionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +59,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('assurance');
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const [pollCount, setPollCount] = useState(0);
   const activeScanIdRef = useRef(scanId);
@@ -63,24 +68,44 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
   }, [scanId]);
 
   const [qualityFindings, setQualityFindings] = useState<readonly QualityFindingDto[]>([]);
+  const [qualityDimension, setQualityDimension] = useState('');
+  const [qualitySeverity, setQualitySeverity] = useState('');
+  const [qualityPage, setQualityPage] = useState(1);
+  const [qualityTotal, setQualityTotal] = useState(0);
+  const [qualityTotalPages, setQualityTotalPages] = useState(1);
+
   const [vulns, setVulns] = useState<readonly VulnerabilityFindingDto[]>([]);
+  const [vulnSummary, setVulnSummary] = useState<VulnerabilityListResponse['summary']>(null);
   const [vulnSearch, setVulnSearch] = useState('');
   const [vulnMatchedOnly, setVulnMatchedOnly] = useState(false);
   const [vulnSeverity, setVulnSeverity] = useState('');
+  const [vulnSbomId, setVulnSbomId] = useState('');
   const [vulnPage, setVulnPage] = useState(1);
+  const [vulnTotal, setVulnTotal] = useState(0);
   const [vulnTotalPages, setVulnTotalPages] = useState(1);
 
   const [licenses, setLicenses] = useState<readonly LicenseFindingDto[]>([]);
+  const [licenseStatus, setLicenseStatus] = useState('');
+  const [licensePage, setLicensePage] = useState(1);
+  const [licenseTotal, setLicenseTotal] = useState(0);
+  const [licenseTotalPages, setLicenseTotalPages] = useState(1);
+
   const [metadata, setMetadata] = useState<readonly MetadataFindingDto[]>([]);
   const [metaSeverity, setMetaSeverity] = useState('');
   const [metaCode, setMetaCode] = useState('');
+  const [metaPage, setMetaPage] = useState(1);
+  const [metaTotal, setMetaTotal] = useState(0);
+  const [metaTotalPages, setMetaTotalPages] = useState(1);
+
   const [reportPreview, setReportPreview] = useState<AssuranceReportDto | null>(null);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportError, setReportError] = useState<string | null>(null);
 
   const loadWorkspaceCore = useCallback(
     async (signal?: AbortSignal) => {
       const targetScanId = scanId;
       try {
-        const [detailRes, sbomsRes, assuranceRes] = await Promise.all([
+        const [detailRes, sbomsRes, assuranceRes, latestRes] = await Promise.all([
           apiClient.getScan(targetScanId, signal),
           typeof apiClient.listScanSboms === 'function'
             ? apiClient.listScanSboms(targetScanId, signal)
@@ -91,13 +116,30 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                 decisions: [],
                 pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
               }),
+          typeof apiClient.getLatestAssurance === 'function'
+            ? apiClient.getLatestAssurance(targetScanId, signal)
+            : Promise.resolve(null),
         ]);
 
         if (signal?.aborted || activeScanIdRef.current !== targetScanId) return;
         setScanDetail(detailRes);
         setSboms(sbomsRes.sboms);
         setHistory(assuranceRes.decisions);
-        setLatestDecision(assuranceRes.decisions[0] ?? null);
+        if (latestRes) {
+          setLatestDecision(latestRes.decision);
+          setLatestIsCurrent(latestRes.isCurrent);
+          setStaleReasons(latestRes.staleReasons);
+          setLatestAttempt(latestRes.latestAttempt);
+        } else {
+          const fallbackSucceeded =
+            assuranceRes.decisions.find((d) => d.status === 'SUCCEEDED') ??
+            assuranceRes.decisions[0] ??
+            null;
+          setLatestDecision(fallbackSucceeded);
+          setLatestIsCurrent(true);
+          setStaleReasons([]);
+          setLatestAttempt(null);
+        }
         setError(null);
       } catch (err) {
         if (signal?.aborted || activeScanIdRef.current !== targetScanId) return;
@@ -226,9 +268,22 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
     const controller = new AbortController();
     if (activeTab === 'quality' && typeof apiClient.listScanQualityFindings === 'function') {
       void apiClient
-        .listScanQualityFindings(scanId, { page: 1, limit: 50 }, controller.signal)
+        .listScanQualityFindings(
+          scanId,
+          {
+            page: qualityPage,
+            limit: 25,
+            dimension: qualityDimension || undefined,
+            severity: qualitySeverity || undefined,
+          },
+          controller.signal,
+        )
         .then((res) => {
-          if (!controller.signal.aborted) setQualityFindings(res.findings);
+          if (!controller.signal.aborted) {
+            setQualityFindings(res.findings);
+            setQualityTotal(res.pagination.total);
+            setQualityTotalPages(Math.max(1, res.pagination.totalPages));
+          }
         })
         .catch(() => undefined);
     } else if (
@@ -244,12 +299,15 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             search: vulnSearch.trim() || undefined,
             matchedOnly: vulnMatchedOnly || undefined,
             severity: vulnSeverity || undefined,
+            sbomArtifactId: vulnSbomId || undefined,
           },
           controller.signal,
         )
         .then((res) => {
           if (!controller.signal.aborted) {
             setVulns(res.findings);
+            setVulnSummary(res.summary);
+            setVulnTotal(res.pagination.total);
             setVulnTotalPages(Math.max(1, res.pagination.totalPages));
           }
         })
@@ -257,9 +315,21 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
     } else if (activeTab === 'licenses') {
       if (typeof apiClient.listLicenses === 'function') {
         void apiClient
-          .listLicenses(scanId, { page: 1, limit: 50 }, controller.signal)
+          .listLicenses(
+            scanId,
+            {
+              page: licensePage,
+              limit: 25,
+              status: licenseStatus || undefined,
+            },
+            controller.signal,
+          )
           .then((res) => {
-            if (!controller.signal.aborted) setLicenses(res.findings);
+            if (!controller.signal.aborted) {
+              setLicenses(res.findings);
+              setLicenseTotal(res.pagination.total);
+              setLicenseTotalPages(Math.max(1, res.pagination.totalPages));
+            }
           })
           .catch(() => undefined);
       }
@@ -268,29 +338,52 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
           .listMetadata(
             scanId,
             {
-              page: 1,
-              limit: 50,
+              page: metaPage,
+              limit: 25,
               severity: metaSeverity || undefined,
               code: metaCode.trim() || undefined,
             },
             controller.signal,
           )
           .then((res) => {
-            if (!controller.signal.aborted) setMetadata(res.findings);
+            if (!controller.signal.aborted) {
+              setMetadata(res.findings);
+              setMetaTotal(res.pagination.total);
+              setMetaTotalPages(Math.max(1, res.pagination.totalPages));
+            }
           })
           .catch(() => undefined);
       }
     } else if (
       activeTab === 'recommendations' &&
       latestDecision &&
+      latestDecision.status === 'SUCCEEDED' &&
       typeof apiClient.getAssuranceReport === 'function'
     ) {
+      Promise.resolve().then(() => {
+        if (!controller.signal.aborted) {
+          setReportLoading(true);
+          setReportError(null);
+        }
+      });
       void apiClient
         .getAssuranceReport(scanId, latestDecision.id, controller.signal)
         .then((res) => {
-          if (!controller.signal.aborted) setReportPreview(res);
+          if (!controller.signal.aborted) {
+            setReportPreview(res);
+            setReportError(null);
+          }
         })
-        .catch(() => undefined);
+        .catch((err: unknown) => {
+          if (!controller.signal.aborted) {
+            setReportError(
+              err instanceof ApiClientError ? err.message : 'Unable to load recommendations.',
+            );
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setReportLoading(false);
+        });
     }
 
     return () => controller.abort();
@@ -298,10 +391,18 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
     activeTab,
     apiClient,
     scanId,
+    refreshTick,
+    qualityPage,
+    qualityDimension,
+    qualitySeverity,
     vulnPage,
     vulnSearch,
     vulnMatchedOnly,
     vulnSeverity,
+    vulnSbomId,
+    licensePage,
+    licenseStatus,
+    metaPage,
     metaSeverity,
     metaCode,
     latestDecision,
@@ -315,6 +416,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
     try {
       await fn();
       await loadWorkspaceCore();
+      setRefreshTick((t) => t + 1);
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : `${label} failed.`);
     } finally {
@@ -370,12 +472,14 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
   const { scan } = scanDetail;
   const workflow = computeScanWorkflowEligibility(scan, sboms, scanDetail.eligibility);
-  const currentStepIndex = PIPELINE_STEPS.findIndex((s) => s.key === scan.lifecycleStatus);
+  const currentRunnerIndex = RUNNER_STEPS.findIndex((s) => s.key === scan.lifecycleStatus);
+  const reachedRunnerIndex =
+    scan.lifecycleStatus === 'COMPLETED' ? RUNNER_STEPS.length - 1 : currentRunnerIndex;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <button
               type="button"
@@ -387,10 +491,10 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             <span>/</span>
             <span className="font-mono">{scan.id.slice(0, 8)}</span>
           </div>
-          <h2 className="mt-1 text-xl font-bold text-slate-900">
+          <h2 className="mt-1 break-words text-xl font-bold text-slate-900">
             Scan Workspace: {scan.requestedRef}
           </h2>
-          <p className="mt-0.5 font-mono text-xs text-slate-600">
+          <p className="mt-0.5 break-all font-mono text-xs text-slate-600">
             Commit {scan.resolvedCommitSha} • Coverage: {workflow.mixedCoverageLabel}
           </p>
         </div>
@@ -401,7 +505,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             <StatusBadge status={latestDecision.decisionOutcome} />
           )}
           {latestDecision?.reliabilityTier && (
-            <StatusBadge status={latestDecision.reliabilityTier} />
+            <StatusBadge status={latestDecision.reliabilityTier} variant="tier" />
           )}
         </div>
       </div>
@@ -419,9 +523,9 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             </span>
           )}
         </div>
-        <ol className="mt-3 grid gap-2 sm:grid-cols-6">
-          {PIPELINE_STEPS.map((step, idx) => {
-            const reached = scan.lifecycleStatus === 'FAILED' ? false : currentStepIndex >= idx;
+        <ol className="mt-3 grid gap-2 sm:grid-cols-4">
+          {RUNNER_STEPS.map((step, idx) => {
+            const reached = scan.lifecycleStatus === 'FAILED' ? false : reachedRunnerIndex >= idx;
             return (
               <li
                 key={step.key}
@@ -431,11 +535,37 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                     : 'border-slate-200 bg-slate-50 text-slate-500'
                 }`}
               >
-                {idx + 1}. {step.label}
+                {step.label}
               </li>
             );
           })}
         </ol>
+
+        <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
+          <span
+            className={`rounded border px-2 py-0.5 font-medium ${
+              sboms.length > 0
+                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                : 'border-slate-200 bg-slate-50 text-slate-600'
+            }`}
+          >
+            SBOMs: {sboms.length} ingested
+          </span>
+          <span
+            className={`rounded border px-2 py-0.5 font-medium ${
+              latestDecision
+                ? latestIsCurrent
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                  : 'border-amber-200 bg-amber-50 text-amber-900'
+                : 'border-slate-200 bg-slate-50 text-slate-600'
+            }`}
+          >
+            Assurance:{' '}
+            {latestDecision
+              ? `${latestDecision.decisionOutcome ?? latestDecision.status}${latestIsCurrent ? ' (Current)' : ' (Stale)'}`
+              : 'Not evaluated'}
+          </span>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
@@ -614,7 +744,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
               setPollStoppedReason(null);
               setPollError(null);
               setPollCount(0);
-              void loadWorkspaceCore();
+              void loadWorkspaceCore().then(() => setRefreshTick((t) => t + 1));
             }}
             disabled={actionBusy !== null}
             className="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
@@ -681,41 +811,117 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
       {/* Tab Content */}
       {activeTab === 'assurance' && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          {latestAttempt && latestAttempt.status === 'FAILED' && (
+            <div
+              role="alert"
+              className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900"
+            >
+              <strong>Latest evaluation attempt failed:</strong>{' '}
+              {latestAttempt.errorCode ?? 'FAILED'} —{' '}
+              {latestAttempt.errorMessage ?? 'Assurance evaluation failed.'} (
+              {new Date(latestAttempt.startedAt).toLocaleString()})
+            </div>
+          )}
+
           {!latestDecision ? (
             <p className="text-sm text-slate-600">
-              No assurance decision has been evaluated for this scan yet.
+              No successful assurance decision has been evaluated for this scan yet.
             </p>
           ) : (
             <div className="space-y-4">
+              {!latestIsCurrent && (
+                <div
+                  role="note"
+                  className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+                >
+                  <strong>Historical / Stale Decision:</strong> Newer evidence or analyzer runs
+                  exist since this evaluation.
+                  {staleReasons.length > 0 && (
+                    <span className="ml-1 font-mono">({staleReasons.join(', ')})</span>
+                  )}
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusBadge status={latestDecision.decisionOutcome ?? latestDecision.status} />
                   {latestDecision.reliabilityTier && (
-                    <StatusBadge status={latestDecision.reliabilityTier} />
+                    <StatusBadge status={latestDecision.reliabilityTier} variant="tier" />
                   )}
+                  <StatusBadge status={latestIsCurrent ? 'CURRENT' : 'STALE'} />
                   {latestDecision.knownRiskLevel && (
-                    <span className="text-xs text-slate-600">
-                      Known Risk: {latestDecision.knownRiskLevel}
+                    <span className="text-xs text-slate-700">
+                      Known Risk: <strong>{latestDecision.knownRiskLevel}</strong>
+                    </span>
+                  )}
+                  {latestDecision.effectiveRiskLevel && (
+                    <span className="text-xs text-slate-700">
+                      Effective Risk: <strong>{latestDecision.effectiveRiskLevel}</strong>
                     </span>
                   )}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => onNavigate(`/scans/${scanId}/reports/${latestDecision.id}`)}
-                  className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
-                >
-                  Open Printable Report
-                </button>
+                {latestDecision.status === 'SUCCEEDED' && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/scans/${scanId}/reports/${latestDecision.id}`)}
+                    className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                  >
+                    Open Printable Report
+                  </button>
+                )}
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-600">
+                <span>
+                  Policy: <strong className="font-mono">{latestDecision.policyVersion}</strong>
+                </span>
+                <span>
+                  Evaluated:{' '}
+                  <strong>{new Date(latestDecision.evaluationReferenceAt).toLocaleString()}</strong>
+                </span>
+                {latestDecision.coverageStatus && (
+                  <span>
+                    Analyzer Coverage:{' '}
+                    <strong className="font-mono">{latestDecision.coverageStatus}</strong>
+                  </span>
+                )}
+              </div>
+
+              {latestDecision.triggeredInvariants &&
+                latestDecision.triggeredInvariants.length > 0 && (
+                  <div>
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                      Triggered Invariants ({latestDecision.triggeredInvariants.length})
+                    </h4>
+                    <ul className="mt-1.5 space-y-1.5 text-xs">
+                      {latestDecision.triggeredInvariants.map((inv) => (
+                        <li
+                          key={`${inv.name}:${inv.code}`}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-rose-200 bg-rose-50/70 px-3 py-2"
+                        >
+                          <div className="min-w-0">
+                            <span className="break-all font-mono font-semibold text-rose-900">
+                              {inv.code}
+                            </span>
+                            <p className="text-rose-800">{inv.message}</p>
+                          </div>
+                          <StatusBadge status={inv.outcome} />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {latestDecision.dimensionResults.map((dim) => (
                   <div
                     key={dim.dimension}
                     className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-800">{dim.dimension}</span>
+                      <span className="break-words font-semibold text-slate-800">
+                        {dim.dimension}
+                      </span>
                       <StatusBadge status={dim.status} />
                     </div>
                     <p className="mt-1 text-slate-600">{dim.explanation}</p>
@@ -728,11 +934,16 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                   <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
                     Rationale Codes
                   </h4>
+                  {latestDecision.rationale.summary && (
+                    <p className="mt-1 text-xs text-slate-700">
+                      {latestDecision.rationale.summary}
+                    </p>
+                  )}
                   <ul className="mt-1.5 flex flex-wrap gap-1.5">
                     {latestDecision.rationale.reasons.map((code) => (
                       <li
                         key={code}
-                        className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-800"
+                        className="break-all rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-800"
                       >
                         {code}
                       </li>
@@ -748,25 +959,96 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
       {activeTab === 'sboms' && <SbomExplorer sboms={sboms} apiClient={apiClient} />}
 
       {activeTab === 'quality' && (
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-slate-900">
-            Reliability & Quality Findings ({qualityFindings.length})
-          </h3>
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Reliability & Quality Findings ({qualityTotal})
+            </h3>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <select
+                aria-label="Filter quality by dimension"
+                value={qualityDimension}
+                onChange={(e) => {
+                  setQualityDimension(e.target.value);
+                  setQualityPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+              >
+                <option value="">All Dimensions</option>
+                <option value="D1_VALIDITY">D1 Validity</option>
+                <option value="D2_COMPLETENESS">D2 Completeness</option>
+                <option value="D3_IDENTIFIERS">D3 Identifiers</option>
+                <option value="D4_GRAPH">D4 Graph</option>
+              </select>
+              <select
+                aria-label="Filter quality by severity"
+                value={qualitySeverity}
+                onChange={(e) => {
+                  setQualitySeverity(e.target.value);
+                  setQualityPage(1);
+                }}
+                className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+              >
+                <option value="">All Severities</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="WARN">WARN</option>
+                <option value="INFO">INFO</option>
+              </select>
+            </div>
+          </div>
           {qualityFindings.length === 0 ? (
-            <p className="mt-2 text-xs text-slate-600">No quality findings recorded.</p>
+            <p className="text-xs text-slate-600">No quality findings match the current filter.</p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100 text-xs">
+            <ul className="divide-y divide-slate-100 text-xs">
               {qualityFindings.map((f) => (
                 <li key={f.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5">
-                  <div>
-                    <span className="font-mono font-semibold text-slate-900">{f.code}</span>{' '}
-                    <span className="text-slate-600">({f.dimension})</span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="break-all font-mono font-semibold text-slate-900">
+                        {f.code}
+                      </span>
+                      <span className="text-slate-600">({f.dimension})</span>
+                      {f.sbomFormat && (
+                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                          {f.sbomFormat}
+                        </span>
+                      )}
+                      {f.componentName && (
+                        <span className="font-mono text-[11px] text-slate-600">
+                          • {f.componentName}
+                          {f.componentVersion ? `@${f.componentVersion}` : ''}
+                        </span>
+                      )}
+                    </div>
                     <p className="mt-0.5 text-slate-700">{f.message}</p>
                   </div>
-                  <StatusBadge status={f.severity} />
+                  <StatusBadge status={f.severity} variant="severity" />
                 </li>
               ))}
             </ul>
+          )}
+          {qualityTotalPages > 1 && (
+            <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                disabled={qualityPage <= 1}
+                onClick={() => setQualityPage((p) => Math.max(1, p - 1))}
+                className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <span>
+                Page {qualityPage} / {qualityTotalPages} ({qualityTotal} total)
+              </span>
+              <button
+                type="button"
+                disabled={qualityPage >= qualityTotalPages}
+                onClick={() => setQualityPage((p) => p + 1)}
+                className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
           )}
         </section>
       )}
@@ -781,6 +1063,23 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
               <strong>Vulnerability Coverage Unavailable:</strong>{' '}
               {workflow.analyzeVulnerabilities.reason}. Unavailable coverage is not zero
               vulnerabilities.
+            </div>
+          )}
+
+          {vulnSummary && (
+            <div className="flex flex-wrap gap-2 text-xs">
+              <span className="rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-800">
+                Distinct Advisories: {vulnSummary.distinctAdvisoryCount}
+              </span>
+              <span className="rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-800">
+                Distinct Vuln/Pkg/Version: {vulnSummary.distinctVulnPkgVersionCount}
+              </span>
+              <span className="rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-800">
+                SBOM Component Records: {vulnSummary.affectedComponentRecordCount}
+              </span>
+              <span className="rounded bg-slate-100 px-2.5 py-1 font-medium text-slate-700">
+                Matching Rows: {vulnTotal}
+              </span>
             </div>
           )}
 
@@ -822,6 +1121,29 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                 <option value="UNKNOWN">UNKNOWN</option>
               </select>
             </div>
+            {sboms.length > 0 && (
+              <div>
+                <label htmlFor="vuln-sbom" className="block font-medium text-slate-700">
+                  SBOM Artifact
+                </label>
+                <select
+                  id="vuln-sbom"
+                  value={vulnSbomId}
+                  onChange={(e) => {
+                    setVulnSbomId(e.target.value);
+                    setVulnPage(1);
+                  }}
+                  className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+                >
+                  <option value="">All SBOMs</option>
+                  {sboms.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.format} ({s.origin}) — {s.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <label className="flex items-center gap-1.5 pb-1.5 font-medium text-slate-700">
               <input
                 type="checkbox"
@@ -847,6 +1169,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                     <th className="py-1.5 pr-3">Advisory</th>
                     <th className="py-1.5 pr-3">Severity</th>
                     <th className="py-1.5 pr-3">Package</th>
+                    <th className="py-1.5 pr-3">SBOM</th>
                     <th className="py-1.5 pr-3">Context</th>
                     <th className="py-1.5">Fix Versions</th>
                   </tr>
@@ -858,10 +1181,17 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                         {v.primaryVulnId}
                       </td>
                       <td className="py-2 pr-3">
-                        <StatusBadge status={v.severity} />
+                        <StatusBadge status={v.severity} variant="severity" />
                       </td>
                       <td className="py-2 pr-3 font-mono text-[11px] text-slate-700">
                         {v.packageName}@{v.installedVersion ?? '—'}
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-[11px] text-slate-600">
+                        {v.sbomFormat
+                          ? `${v.sbomFormat}${v.sbomArtifactId ? ` (${v.sbomArtifactId.slice(0, 8)})` : ''}`
+                          : v.sbomArtifactId
+                            ? v.sbomArtifactId.slice(0, 8)
+                            : 'Unmatched'}
                       </td>
                       <td className="py-2 pr-3">
                         <StatusBadge status={v.dependencyContext} />
@@ -887,7 +1217,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                 Prev
               </button>
               <span>
-                Page {vulnPage} / {vulnTotalPages}
+                Page {vulnPage} / {vulnTotalPages} ({vulnTotal} total)
               </span>
               <button
                 type="button"
@@ -904,42 +1234,100 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
       {activeTab === 'licenses' && (
         <div className="space-y-4">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-sm font-semibold text-slate-900">
-              License Findings ({licenses.length})
-            </h3>
+          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                License Findings ({licenseTotal})
+              </h3>
+              <select
+                aria-label="Filter licenses by status"
+                value={licenseStatus}
+                onChange={(e) => {
+                  setLicenseStatus(e.target.value);
+                  setLicensePage(1);
+                }}
+                className="rounded border border-slate-300 bg-white px-2 py-1 text-xs"
+              >
+                <option value="">All Statuses</option>
+                <option value="CLEAN">CLEAN</option>
+                <option value="REVIEW_WARN">REVIEW_WARN</option>
+                <option value="RESTRICTED">RESTRICTED</option>
+                <option value="UNCERTAIN">UNCERTAIN</option>
+              </select>
+            </div>
             {licenses.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-600">No license findings recorded.</p>
+              <p className="text-xs text-slate-600">
+                No license findings match the current filter.
+              </p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100 text-xs">
+              <ul className="divide-y divide-slate-100 text-xs">
                 {licenses.map((l) => (
                   <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                    <div>
-                      <span className="font-mono font-semibold text-slate-900">
-                        {l.licenseExpression ??
-                          l.concludedLicense ??
-                          l.declaredLicense ??
-                          'NOASSERTION'}
-                      </span>{' '}
-                      <span className="text-slate-600">({l.reason})</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="break-all font-mono font-semibold text-slate-900">
+                          {l.licenseExpression ??
+                            l.concludedLicense ??
+                            l.declaredLicense ??
+                            'NOASSERTION'}
+                        </span>
+                        {l.sbomFormat && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                            {l.sbomFormat}
+                          </span>
+                        )}
+                        {l.componentName && (
+                          <span className="font-mono text-[11px] text-slate-600">
+                            • {l.componentName}
+                            {l.componentVersion ? `@${l.componentVersion}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-slate-600">{l.reason}</p>
                     </div>
                     <StatusBadge status={l.evaluationStatus} />
                   </li>
                 ))}
               </ul>
             )}
+            {licenseTotalPages > 1 && (
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  disabled={licensePage <= 1}
+                  onClick={() => setLicensePage((p) => Math.max(1, p - 1))}
+                  className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+                >
+                  Prev
+                </button>
+                <span>
+                  Page {licensePage} / {licenseTotalPages} ({licenseTotal} total)
+                </span>
+                <button
+                  type="button"
+                  disabled={licensePage >= licenseTotalPages}
+                  onClick={() => setLicensePage((p) => p + 1)}
+                  className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
+            )}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h3 className="text-sm font-semibold text-slate-900">
-                Metadata & Provenance Findings ({metadata.length})
+                Metadata & Provenance Findings ({metaTotal})
               </h3>
-              <div className="flex gap-2 text-xs">
+              <div className="flex flex-wrap gap-2 text-xs">
                 <select
                   aria-label="Filter metadata by severity"
                   value={metaSeverity}
-                  onChange={(e) => setMetaSeverity(e.target.value)}
+                  onChange={(e) => {
+                    setMetaSeverity(e.target.value);
+                    setMetaPage(1);
+                  }}
                   className="rounded border border-slate-300 bg-white px-2 py-1"
                 >
                   <option value="">All Severities</option>
@@ -950,26 +1338,67 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
                   aria-label="Filter metadata by code"
                   type="text"
                   value={metaCode}
-                  onChange={(e) => setMetaCode(e.target.value)}
+                  onChange={(e) => {
+                    setMetaCode(e.target.value);
+                    setMetaPage(1);
+                  }}
                   placeholder="Code filter"
                   className="rounded border border-slate-300 px-2 py-1"
                 />
               </div>
             </div>
             {metadata.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-600">No metadata findings match the filter.</p>
+              <p className="text-xs text-slate-600">No metadata findings match the filter.</p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100 text-xs">
+              <ul className="divide-y divide-slate-100 text-xs">
                 {metadata.map((m) => (
-                  <li key={m.id} className="flex items-start justify-between gap-2 py-2">
-                    <div>
-                      <span className="font-mono font-semibold text-slate-900">{m.code}</span>
+                  <li key={m.id} className="flex flex-wrap items-start justify-between gap-2 py-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="break-all font-mono font-semibold text-slate-900">
+                          {m.code}
+                        </span>
+                        {m.sbomFormat && (
+                          <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px] text-slate-700">
+                            {m.sbomFormat}
+                          </span>
+                        )}
+                        {m.componentName && (
+                          <span className="font-mono text-[11px] text-slate-600">
+                            • {m.componentName}
+                            {m.componentVersion ? `@${m.componentVersion}` : ''}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-slate-700">{m.message}</p>
                     </div>
-                    <StatusBadge status={m.severity} />
+                    <StatusBadge status={m.severity} variant="severity" />
                   </li>
                 ))}
               </ul>
+            )}
+            {metaTotalPages > 1 && (
+              <div className="flex items-center gap-2 text-xs">
+                <button
+                  type="button"
+                  disabled={metaPage <= 1}
+                  onClick={() => setMetaPage((p) => Math.max(1, p - 1))}
+                  className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+                >
+                  Prev
+                </button>
+                <span>
+                  Page {metaPage} / {metaTotalPages} ({metaTotal} total)
+                </span>
+                <button
+                  type="button"
+                  disabled={metaPage >= metaTotalPages}
+                  onClick={() => setMetaPage((p) => p + 1)}
+                  className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+                >
+                  Next
+                </button>
+              </div>
             )}
           </section>
         </div>
@@ -977,32 +1406,47 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
       {activeTab === 'recommendations' && (
         <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-sm font-semibold text-slate-900">Deterministic Recommendations</h3>
-          {!latestDecision ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">Deterministic Recommendations</h3>
+            {latestDecision && !latestIsCurrent && <StatusBadge status="STALE" />}
+          </div>
+          {!latestDecision || latestDecision.status !== 'SUCCEEDED' ? (
             <p className="mt-2 text-xs text-slate-600">
               Evaluate assurance first to generate deterministic recommendations.
             </p>
-          ) : !reportPreview ? (
+          ) : reportError ? (
+            <p role="alert" className="mt-2 text-xs text-rose-700">
+              {reportError}
+            </p>
+          ) : reportLoading || !reportPreview ? (
             <p className="mt-2 text-xs text-slate-500">Loading recommendations...</p>
           ) : reportPreview.recommendations.length === 0 ? (
             <p className="mt-2 text-xs text-emerald-700">
               No remediation actions required for this decision.
             </p>
           ) : (
-            <ul className="mt-3 space-y-3 text-xs">
-              {reportPreview.recommendations.map((rec) => (
-                <li key={rec.code} className="rounded-lg border border-slate-200 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">{rec.title}</span>
-                    <StatusBadge status={rec.severity} />
-                  </div>
-                  <p className="mt-1 text-slate-700">{rec.guidance}</p>
-                  <p className="mt-1 font-mono text-[11px] text-slate-500">
-                    Code: {rec.code} • Refs: {rec.evidenceRefs.join(', ')}
-                  </p>
-                </li>
-              ))}
-            </ul>
+            <div className="mt-3 space-y-3">
+              {!latestIsCurrent && (
+                <p role="note" className="text-xs text-amber-800">
+                  These recommendations reflect the latest successful decision and may be outdated
+                  until assurance is re-evaluated.
+                </p>
+              )}
+              <ul className="space-y-3 text-xs">
+                {reportPreview.recommendations.map((rec) => (
+                  <li key={rec.code} className="rounded-lg border border-slate-200 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">{rec.title}</span>
+                      <StatusBadge status={rec.severity} variant="severity" />
+                    </div>
+                    <p className="mt-1 text-slate-700">{rec.guidance}</p>
+                    <p className="mt-1 break-all font-mono text-[11px] text-slate-500">
+                      Code: {rec.code} • Refs: {rec.evidenceRefs.join(', ')}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </section>
       )}
@@ -1018,20 +1462,36 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             <ul className="mt-3 divide-y divide-slate-100 text-xs">
               {history.map((d) => (
                 <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusBadge status={d.decisionOutcome ?? d.status} />
-                    {d.reliabilityTier && <StatusBadge status={d.reliabilityTier} />}
-                    <span className="text-slate-500">
-                      {new Date(d.evaluationReferenceAt).toLocaleString()}
-                    </span>
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusBadge status={d.decisionOutcome ?? d.status} />
+                      {d.reliabilityTier && (
+                        <StatusBadge status={d.reliabilityTier} variant="tier" />
+                      )}
+                      <span className="text-slate-500">
+                        {new Date(d.evaluationReferenceAt).toLocaleString()}
+                      </span>
+                    </div>
+                    {d.status === 'FAILED' && (d.errorCode || d.errorMessage) && (
+                      <p className="text-rose-700">
+                        {d.errorCode ?? 'FAILED'}:{' '}
+                        {d.errorMessage ?? 'Assurance evaluation failed.'}
+                      </p>
+                    )}
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(`/scans/${scanId}/reports/${d.id}`)}
-                    className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    Open Report
-                  </button>
+                  {d.status === 'SUCCEEDED' ? (
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(`/scans/${scanId}/reports/${d.id}`)}
+                      className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
+                    >
+                      Open Report
+                    </button>
+                  ) : (
+                    <span className="text-[11px] font-medium text-slate-500">
+                      Report unavailable
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

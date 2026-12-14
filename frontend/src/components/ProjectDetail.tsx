@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, type ApiClient } from '../lib/api';
 import type { Project, Scan } from '../types/api';
-import { ScanSbomPanel } from './ScanSbomPanel';
 import { ScanComparisonPanel } from './ScanComparisonPanel';
 
 export interface ProjectDetailProps {
@@ -131,13 +130,13 @@ export function ProjectDetail({
   return (
     <section
       aria-labelledby="project-detail-heading"
-      className="rounded-xl border border-slate-800 bg-slate-900/70 p-6 shadow-lg"
+      className="min-w-0 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onBack}
-          className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
         >
           Back to Projects
         </button>
@@ -146,7 +145,7 @@ export function ProjectDetail({
           <button
             type="button"
             onClick={() => onRequestDelete(state.project!)}
-            className="rounded-lg border border-rose-500/40 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-950/60"
+            className="rounded-lg border border-rose-300 bg-white px-3 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50"
           >
             Delete Project
           </button>
@@ -154,19 +153,19 @@ export function ProjectDetail({
       </div>
 
       {isLoading ? (
-        <div role="status" className="mt-6 text-sm text-slate-300">
+        <div role="status" className="mt-6 text-sm text-slate-600">
           Loading project details...
         </div>
       ) : state.errorMessage ? (
         <div
           role="alert"
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-500/40 bg-rose-950/40 p-4 text-sm text-rose-200"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"
         >
           <span>{state.errorMessage}</span>
           <button
             type="button"
             onClick={() => setRetryCounter((n) => n + 1)}
-            className="rounded-md border border-rose-400/50 px-3 py-1 text-xs font-medium text-rose-100 hover:bg-rose-900/60"
+            className="rounded-md border border-rose-300 bg-white px-3 py-1 text-xs font-medium text-rose-800 hover:bg-rose-100"
           >
             Retry
           </button>
@@ -174,74 +173,79 @@ export function ProjectDetail({
       ) : state.project ? (
         <div className="mt-5 space-y-6">
           <div>
-            <h2 id="project-detail-heading" className="text-xl font-semibold text-white">
+            <h2
+              id="project-detail-heading"
+              className="break-words text-xl font-semibold text-slate-900"
+            >
               {state.project.name}
             </h2>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-slate-600">
               {state.project.repoOwner}/{state.project.repoName}
             </p>
           </div>
 
-          <dl className="grid gap-4 rounded-lg border border-slate-800 bg-slate-950/60 p-4 text-sm sm:grid-cols-2">
+          <dl className="grid gap-4 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm sm:grid-cols-2">
             <div>
-              <dt className="text-xs font-medium text-slate-400">Project ID</dt>
-              <dd className="mt-1 font-mono text-xs text-slate-200">{state.project.id}</dd>
+              <dt className="text-xs font-medium text-slate-500">Project ID</dt>
+              <dd className="mt-1 break-all font-mono text-xs text-slate-900">
+                {state.project.id}
+              </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Repository URL</dt>
-              <dd className="mt-1 truncate">
+              <dt className="text-xs font-medium text-slate-500">Repository URL</dt>
+              <dd className="mt-1 break-all">
                 <a
                   href={state.project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-emerald-400 hover:underline"
+                  className="text-emerald-700 hover:underline"
                 >
                   {state.project.repoUrl}
                 </a>
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Repository Owner</dt>
-              <dd className="mt-1 text-slate-200">{state.project.repoOwner}</dd>
+              <dt className="text-xs font-medium text-slate-500">Repository Owner</dt>
+              <dd className="mt-1 text-slate-900">{state.project.repoOwner}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Repository Name</dt>
-              <dd className="mt-1 text-slate-200">{state.project.repoName}</dd>
+              <dt className="text-xs font-medium text-slate-500">Repository Name</dt>
+              <dd className="mt-1 text-slate-900">{state.project.repoName}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Default Branch</dt>
-              <dd className="mt-1 text-slate-200">{state.project.defaultBranch}</dd>
+              <dt className="text-xs font-medium text-slate-500">Default Branch</dt>
+              <dd className="mt-1 text-slate-900">{state.project.defaultBranch}</dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Default Policy ID</dt>
-              <dd className="mt-1 font-mono text-xs text-slate-200">
+              <dt className="text-xs font-medium text-slate-500">Default Policy ID</dt>
+              <dd className="mt-1 break-all font-mono text-xs text-slate-900">
                 {state.project.defaultPolicyId ?? 'None'}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Created At</dt>
-              <dd className="mt-1 text-slate-200">
+              <dt className="text-xs font-medium text-slate-500">Created At</dt>
+              <dd className="mt-1 text-slate-900">
                 {new Date(state.project.createdAt).toLocaleString()}
               </dd>
             </div>
             <div>
-              <dt className="text-xs font-medium text-slate-400">Updated At</dt>
-              <dd className="mt-1 text-slate-200">
+              <dt className="text-xs font-medium text-slate-500">Updated At</dt>
+              <dd className="mt-1 text-slate-900">
                 {new Date(state.project.updatedAt).toLocaleString()}
               </dd>
             </div>
           </dl>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-            <h3 className="text-sm font-semibold text-white">Queue Repository Scan</h3>
-            <p className="mt-1 text-xs text-slate-400">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+            <h3 className="text-sm font-semibold text-slate-900">Queue Repository Scan</h3>
+            <p className="mt-1 text-xs text-slate-600">
               Resolve a branch or tag to an immutable commit SHA and queue a scan.
             </p>
 
             {scanNotice && (
               <div
                 role="status"
-                className="mt-3 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-xs text-emerald-200"
+                className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-900"
               >
                 {scanNotice}
               </div>
@@ -250,7 +254,7 @@ export function ProjectDetail({
             {scanError && (
               <div
                 role="alert"
-                className="mt-3 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+                className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900"
               >
                 {scanError}
               </div>
@@ -260,10 +264,10 @@ export function ProjectDetail({
               onSubmit={(e) => void handleQueueScan(e)}
               className="mt-3 flex flex-wrap items-end gap-3"
             >
-              <div className="min-w-[220px] flex-1">
+              <div className="min-w-[200px] flex-1">
                 <label
                   htmlFor="scan-ref-input"
-                  className="block text-xs font-medium text-slate-300"
+                  className="block text-xs font-medium text-slate-700"
                 >
                   Branch or Tag Ref <span className="text-slate-500">(optional)</span>
                 </label>
@@ -275,7 +279,7 @@ export function ProjectDetail({
                   disabled={isQueueing}
                   maxLength={255}
                   placeholder={state.project.defaultBranch}
-                  className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none disabled:opacity-60"
                 />
               </div>
               <button
@@ -288,16 +292,16 @@ export function ProjectDetail({
             </form>
           </div>
 
-          <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+          <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-white">Recent Scans</h3>
-              <label className="flex items-center gap-2 text-xs text-slate-300">
+              <h3 className="text-sm font-semibold text-slate-900">Recent Scans</h3>
+              <label className="flex items-center gap-2 text-xs text-slate-700">
                 <span>Status:</span>
                 <select
                   aria-label="Filter scans by status"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value)}
-                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-100"
+                  className="rounded border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900"
                 >
                   <option value="">All</option>
                   <option value="QUEUED">Queued</option>
@@ -311,22 +315,24 @@ export function ProjectDetail({
               </label>
             </div>
             {state.scans.length === 0 ? (
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-slate-600">
                 No scans queued yet for this repository.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-800">
+              <ul className="mt-3 divide-y divide-slate-200">
                 {state.scans.map((scan) => (
                   <li
                     key={scan.id}
                     className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
                   >
-                    <div className="space-y-0.5">
-                      <span className="font-medium text-slate-200">{scan.requestedRef}</span>{' '}
-                      <span className="font-mono text-slate-400">{scan.resolvedCommitSha}</span>
+                    <div className="min-w-0 space-y-0.5">
+                      <span className="font-medium text-slate-900">{scan.requestedRef}</span>{' '}
+                      <span className="break-all font-mono text-slate-600">
+                        {scan.resolvedCommitSha}
+                      </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="rounded bg-slate-800 px-2 py-0.5 font-medium text-emerald-300">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded border border-emerald-200 bg-emerald-50 px-2 py-0.5 font-medium text-emerald-800">
                         {scan.lifecycleStatus}
                       </span>
                       <span className="text-slate-500">
@@ -336,14 +342,11 @@ export function ProjectDetail({
                         <button
                           type="button"
                           onClick={() => onOpenScan(scan.id)}
-                          className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1 font-medium text-emerald-200 hover:bg-emerald-900/50"
+                          className="rounded border border-emerald-600 bg-emerald-600 px-2.5 py-1 font-medium text-white hover:bg-emerald-500"
                         >
                           Open Workspace
                         </button>
                       )}
-                    </div>
-                    <div className="w-full">
-                      <ScanSbomPanel scanId={scan.id} scan={scan} apiClient={apiClient} />
                     </div>
                   </li>
                 ))}

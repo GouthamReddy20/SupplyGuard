@@ -140,7 +140,11 @@ export interface QualityFindingDto {
   readonly id: string;
   readonly scanId: string;
   readonly sbomArtifactId: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
   readonly componentId: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly dimension: QualityDimension;
   readonly severity: FindingSeverity;
   readonly code: string;
@@ -181,13 +185,20 @@ export type Phase8RunStatus =
 
 export interface VulnerabilityFindingDto {
   readonly id: string;
+  readonly sbomArtifactId?: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
+  readonly componentId?: string | null;
   readonly primaryVulnId: string;
   readonly vulnNamespace: string | null;
   readonly cveId: string | null;
+  readonly aliases?: readonly string[];
   readonly packageName: string;
   readonly installedVersion: string | null;
   readonly unmatchedIdentifier: string | null;
+  readonly matchGroupKey?: string;
   readonly severity: VulnerabilitySeverity;
+  readonly maxCvssScore?: number | null;
   readonly dependencyContext: DependencyContext;
   readonly fixState: string | null;
   readonly fixedVersions: readonly string[];
@@ -195,6 +206,12 @@ export interface VulnerabilityFindingDto {
 
 export interface LicenseFindingDto {
   readonly id: string;
+  readonly sbomArtifactId?: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
+  readonly componentId?: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly licenseExpression: string | null;
   readonly declaredLicense: string | null;
   readonly concludedLicense: string | null;
@@ -205,6 +222,12 @@ export interface LicenseFindingDto {
 
 export interface MetadataFindingDto {
   readonly id: string;
+  readonly sbomArtifactId?: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
+  readonly componentId?: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly code: string;
   readonly severity: 'INFO' | 'WARN';
   readonly message: string;

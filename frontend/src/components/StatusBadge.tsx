@@ -45,15 +45,47 @@ const PREFIX: Record<string, string> = {
   NOT_APPLICABLE: '—',
 };
 
+const SEVERITY_STYLES: Record<string, string> = {
+  CRITICAL: 'border-rose-300 bg-rose-50 text-rose-800',
+  HIGH: 'border-orange-300 bg-orange-50 text-orange-900',
+  MEDIUM: 'border-amber-300 bg-amber-50 text-amber-900',
+  LOW: 'border-sky-300 bg-sky-50 text-sky-900',
+  UNKNOWN: 'border-slate-300 bg-slate-100 text-slate-700',
+  INFO: 'border-slate-300 bg-slate-100 text-slate-700',
+  WARN: 'border-amber-300 bg-amber-50 text-amber-900',
+  BLOCK: 'border-rose-300 bg-rose-50 text-rose-800',
+  FAIL: 'border-rose-300 bg-rose-50 text-rose-800',
+};
+
+const SEVERITY_PREFIX: Record<string, string> = {
+  CRITICAL: '✕',
+  HIGH: '!',
+  MEDIUM: '~',
+  LOW: '-',
+  UNKNOWN: '?',
+  INFO: 'i',
+  WARN: '!',
+  BLOCK: '✕',
+  FAIL: '✕',
+};
+
 export function StatusBadge({
   status,
   label,
+  variant = 'default',
 }: {
   readonly status: string;
   readonly label?: string;
+  readonly variant?: 'default' | 'severity' | 'tier';
 }) {
-  const cls = STYLES[status] ?? 'border-slate-300 bg-slate-50 text-slate-700';
-  const icon = PREFIX[status] ?? '•';
+  const cls =
+    variant === 'severity'
+      ? (SEVERITY_STYLES[status] ?? STYLES[status] ?? 'border-slate-300 bg-slate-50 text-slate-700')
+      : (STYLES[status] ?? 'border-slate-300 bg-slate-50 text-slate-700');
+  const icon =
+    variant === 'severity'
+      ? (SEVERITY_PREFIX[status] ?? PREFIX[status] ?? '•')
+      : (PREFIX[status] ?? '•');
   return (
     <span
       className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold tracking-tight ${cls}`}

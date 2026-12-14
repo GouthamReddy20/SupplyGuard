@@ -76,19 +76,19 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
   return (
     <section
       aria-labelledby="register-project-heading"
-      className="rounded-xl border border-slate-800 bg-slate-900/70 p-6 shadow-lg"
+      className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
     >
-      <h2 id="register-project-heading" className="text-lg font-semibold text-white">
+      <h2 id="register-project-heading" className="text-lg font-semibold text-slate-900">
         Register Public GitHub Project
       </h2>
-      <p className="mt-1 text-sm text-slate-400">
+      <p className="mt-1 text-sm text-slate-600">
         Register a public GitHub repository for supply-chain assurance tracking.
       </p>
 
       {successMessage && (
         <div
           role="status"
-          className="mt-4 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-2 text-sm text-emerald-200"
+          className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900"
         >
           {successMessage}
         </div>
@@ -97,11 +97,11 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
       {errorMessage && (
         <div
           role="alert"
-          className="mt-4 rounded-lg border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-sm text-rose-200"
+          className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900"
         >
           <p>{errorMessage}</p>
           {fieldErrors.length > 0 && (
-            <ul className="mt-1.5 list-inside list-disc text-xs text-rose-300">
+            <ul className="mt-1.5 list-inside list-disc text-xs text-rose-800">
               {fieldErrors.map((detail, idx) => (
                 <li key={`${detail.field}-${idx}`}>
                   <span className="font-medium">{detail.field}:</span> {detail.issue}
@@ -114,8 +114,8 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
 
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="mt-4 space-y-4">
         <div>
-          <label htmlFor="project-repo-url" className="block text-sm font-medium text-slate-300">
-            Public GitHub Repository URL <span className="text-rose-400">*</span>
+          <label htmlFor="project-repo-url" className="block text-sm font-medium text-slate-700">
+            Public GitHub Repository URL <span className="text-rose-600">*</span>
           </label>
           <input
             id="project-repo-url"
@@ -125,13 +125,13 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
             disabled={isSubmitting}
             maxLength={2048}
             placeholder="https://github.com/owner/repository"
-            className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+            className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none disabled:opacity-60"
           />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="project-name" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="project-name" className="block text-sm font-medium text-slate-700">
               Display Name <span className="text-xs text-slate-500">(optional)</span>
             </label>
             <input
@@ -142,12 +142,12 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
               disabled={isSubmitting}
               maxLength={120}
               placeholder="Defaults to owner/repository"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none disabled:opacity-60"
             />
           </div>
 
           <div>
-            <label htmlFor="project-branch" className="block text-sm font-medium text-slate-300">
+            <label htmlFor="project-branch" className="block text-sm font-medium text-slate-700">
               Default Branch <span className="text-xs text-slate-500">(optional)</span>
             </label>
             <input
@@ -158,7 +158,7 @@ export function ProjectForm({ apiClient, onProjectCreated }: ProjectFormProps) {
               disabled={isSubmitting}
               maxLength={255}
               placeholder="main"
-              className="mt-1.5 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none disabled:opacity-60"
+              className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-emerald-600 focus:outline-none disabled:opacity-60"
             />
           </div>
         </div>

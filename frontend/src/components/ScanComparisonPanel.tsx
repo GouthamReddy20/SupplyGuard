@@ -62,24 +62,24 @@ export function ScanComparisonPanel({ scans, apiClient }: ScanComparisonPanelPro
   }
 
   return (
-    <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
+    <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
       <div>
-        <h3 className="text-sm font-semibold text-white">Compare Scans (Assurance Delta)</h3>
-        <p className="mt-0.5 text-xs text-slate-400">
+        <h3 className="text-sm font-semibold text-slate-900">Compare Scans (Assurance Delta)</h3>
+        <p className="mt-0.5 text-xs text-slate-600">
           Compare the latest assurance decisions between two scans in this project.
         </p>
       </div>
 
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div className="min-w-[180px] flex-1">
-          <label htmlFor="compare-left-scan" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="compare-left-scan" className="block text-xs font-medium text-slate-700">
             Baseline Scan
           </label>
           <select
             id="compare-left-scan"
             value={leftScanId}
             onChange={(e) => setLeftScanId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
           >
             <option value="">Select baseline scan</option>
             {scans.map((scan) => (
@@ -91,14 +91,14 @@ export function ScanComparisonPanel({ scans, apiClient }: ScanComparisonPanelPro
         </div>
 
         <div className="min-w-[180px] flex-1">
-          <label htmlFor="compare-right-scan" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="compare-right-scan" className="block text-xs font-medium text-slate-700">
             Target Scan
           </label>
           <select
             id="compare-right-scan"
             value={rightScanId}
             onChange={(e) => setRightScanId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-slate-100"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900"
           >
             <option value="">Select target scan</option>
             {scans.map((scan) => (
@@ -122,14 +122,14 @@ export function ScanComparisonPanel({ scans, apiClient }: ScanComparisonPanelPro
       {error && (
         <div
           role="alert"
-          className="mt-3 rounded border border-rose-500/40 bg-rose-950/40 px-3 py-2 text-xs text-rose-200"
+          className="mt-3 rounded border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900"
         >
           {error}
         </div>
       )}
 
       {comparison && (
-        <div className="mt-4 space-y-3 rounded-lg border border-slate-800 bg-slate-900/70 p-3 text-xs text-slate-200">
+        <div className="mt-4 space-y-3 rounded-lg border border-slate-200 bg-white p-3 text-xs text-slate-800">
           <div className="flex flex-wrap items-center gap-3">
             <span>
               Decision: <StatusBadge status={comparison.left.decisionOutcome ?? 'UNKNOWN'} /> →{' '}
@@ -137,13 +137,13 @@ export function ScanComparisonPanel({ scans, apiClient }: ScanComparisonPanelPro
             </span>
             <span>
               Reliability Tier:{' '}
-              <StatusBadge status={comparison.left.reliabilityTier ?? 'UNKNOWN'} /> →{' '}
-              <StatusBadge status={comparison.right.reliabilityTier ?? 'UNKNOWN'} />
+              <StatusBadge status={comparison.left.reliabilityTier ?? 'UNKNOWN'} variant="tier" /> →{' '}
+              <StatusBadge status={comparison.right.reliabilityTier ?? 'UNKNOWN'} variant="tier" />
             </span>
           </div>
 
           {comparison.comparabilityNotes.length > 0 && (
-            <ul className="list-inside list-disc text-[11px] text-amber-300">
+            <ul className="list-inside list-disc text-[11px] text-amber-800">
               {comparison.comparabilityNotes.map((note) => (
                 <li key={note}>{note}</li>
               ))}
@@ -152,12 +152,9 @@ export function ScanComparisonPanel({ scans, apiClient }: ScanComparisonPanelPro
 
           <div className="grid gap-2 sm:grid-cols-3">
             {comparison.dimensionDeltas.map((d) => (
-              <div
-                key={d.dimension}
-                className="rounded border border-slate-800 bg-slate-950/50 p-2"
-              >
-                <div className="text-[11px] text-slate-400">{d.dimension}</div>
-                <div className="mt-0.5 font-mono text-xs">
+              <div key={d.dimension} className="rounded border border-slate-200 bg-slate-50 p-2">
+                <div className="text-[11px] text-slate-600">{d.dimension}</div>
+                <div className="mt-0.5 font-mono text-xs text-slate-900">
                   {d.leftStatus ?? '—'} → {d.rightStatus ?? '—'}
                   {d.changed ? ' *' : ''}
                 </div>

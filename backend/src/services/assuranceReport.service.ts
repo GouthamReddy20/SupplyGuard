@@ -152,7 +152,7 @@ export function buildDeterministicRecommendations(params: {
         severity: dim.status === 'FAIL' ? 'BLOCK' : 'WARN',
         title: 'Resolve incomplete or ambiguous dependency relationships',
         guidance:
-          'Include a resolved lockfile in the target repository so Syft can construct complete direct and transitive dependency edges.',
+          'Inspect SBOM dependency relationships, unresolved references, and build or lockfile evidence so direct and transitive dependency edges are complete and verifiable.',
         evidenceRefs: ['D4_GRAPH', ...dim.reasonCodes],
         isAdvisoryGuidanceOnly: true,
       });

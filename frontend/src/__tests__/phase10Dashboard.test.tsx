@@ -4,6 +4,7 @@ import { parseRoute, sanitizeReturnToPath } from '../lib/routing';
 import { AssuranceReportView } from '../components/AssuranceReportView';
 import { OverviewDashboard } from '../components/OverviewDashboard';
 import { SbomExplorer } from '../components/SbomExplorer';
+import { StatusBadge } from '../components/StatusBadge';
 import {
   SCAN_MAX_POLL_CYCLES,
   SCAN_POLL_INTERVAL_MS,
@@ -767,6 +768,258 @@ describe('Phase 10 Routing, Exports, Dashboard, Workspace & Reporting', () => {
     render(<ScanWorkspace scanId={SCAN_ID} apiClient={withGeneratedClient} onNavigate={vi.fn()} />);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Analyze Vulnerabilities' })).toBeEnabled();
+    });
+  });
+
+  it('StatusBadge renders HIGH severity in orange and HIGH reliability tier in emerald', () => {
+    const { container } = render(
+      <div>
+        <StatusBadge status="HIGH" variant="severity" label="HIGH_SEV" />
+        <StatusBadge status="HIGH" variant="tier" label="HIGH_TIER" />
+      </div>,
+    );
+    const sevBadge = screen.getByText('HIGH_SEV').parentElement;
+    const tierBadge = screen.getByText('HIGH_TIER').parentElement;
+    expect(sevBadge?.className).toContain('bg-orange-50');
+    expect(tierBadge?.className).toContain('bg-emerald-50');
+    expect(container).toBeTruthy();
+  });
+
+  it('ScanWorkspace auto-refreshes findings after analysis, paginates using total, and hides Open Report on FAILED history', async () => {
+    const listQualityMock = vi.fn(async () => ({
+      findings: [
+        {
+          id: 'qf-1',
+          scanId: SCAN_ID,
+          sbomArtifactId: SBOM_1,
+          sbomFormat: 'CYCLONEDX',
+          componentId: null,
+          componentName: 'lodash',
+          componentVersion: '4.17.21',
+          dimension: 'D2_COMPLETENESS' as const,
+          severity: 'WARN' as const,
+          code: 'D2_MISSING_AUTHOR',
+          message: 'Missing author metadata',
+          details: {},
+          createdAt: '2026-12-14T16:00:00.000Z',
+        },
+      ],
+      pagination: { page: 1, limit: 25, total: 52, totalPages: 3 },
+    }));
+
+    const listVulnsMock = vi.fn(async () => ({
+      analysisRunId: 'run-v1',
+      summary: {
+        distinctAdvisoryCount: 2,
+        distinctVulnPkgVersionCount: 2,
+        affectedComponentRecordCount: 4,
+        vulnDbFreshness: 'KNOWN' as const,
+      },
+      findings: [
+        {
+          id: 'vf-1',
+          sbomArtifactId: SBOM_1,
+          sbomFormat: 'CYCLONEDX',
+          primaryVulnId: 'GHSA-1111',
+          vulnNamespace: 'github',
+          cveId: 'CVE-2026-0001',
+          packageName: 'lodash',
+          installedVersion: '4.17.20',
+          unmatchedIdentifier: null,
+          severity: 'HIGH' as const,
+          dependencyContext: 'TRANSITIVE' as const,
+          fixState: 'fixed',
+          fixedVersions: ['4.17.21'],
+        },
+      ],
+      pagination: { page: 1, limit: 20, total: 4, totalPages: 1 },
+    }));
+
+    const apiClient = {
+      getScan: vi.fn(async () => ({
+        scan: {
+          id: SCAN_ID,
+          projectId: PROJ_ID,
+          requestedRef: 'main',
+          resolvedCommitSha: '10ff200affa4e49f1825373e7cd28bce721812bf',
+          lifecycleStatus: 'COLLECTING_RESULTS' as const,
+          idempotencyKey: null,
+          errorCode: null,
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          createdAt: '2026-12-14T15:00:00.000Z',
+        },
+        eligibility: {
+          latestJobStatus: 'SUCCEEDED',
+          canDispatch: false,
+          canReconcile: false,
+          hasVerifiedGeneratedSbomArtifacts: true,
+          hasVerifiedGrypeArtifact: true,
+          generatedSbomCount: 1,
+          importedSbomCount: 0,
+        },
+      })),
+      listScanSboms: vi.fn(async () => ({
+        sboms: [
+          {
+            id: SBOM_1,
+            scanId: SCAN_ID,
+            scanArtifactId: 'art-1',
+            origin: 'GENERATED' as const,
+            format: 'CYCLONEDX' as const,
+            specVersion: '1.5',
+            sha256: 'a'.repeat(64),
+            toolName: 'syft',
+            toolVersion: '1.0.0',
+            importedProvenanceStatus: null,
+            componentCount: 5,
+            edgeCount: 4,
+            sizeBytes: 500,
+            createdAt: '2026-12-14T15:05:00.000Z',
+          },
+        ],
+      })),
+      getLatestAssurance: vi.fn(async () => ({
+        decision: {
+          id: DEC_ID,
+          scanId: SCAN_ID,
+          policyId: 'pol-1',
+          policyVersion: 'policy_v1',
+          dbPolicyHash: 'h',
+          adapterVersion: '1.0.0',
+          effectivePolicyHash: 'h',
+          licensePolicyHash: 'h',
+          algorithmVersion: '1.0.0',
+          evaluationReferenceAt: '2026-12-14T16:25:00.000Z',
+          evidenceFingerprint: null,
+          evaluationFingerprint: null,
+          status: 'SUCCEEDED' as const,
+          reliabilityTier: 'LOW' as const,
+          hasMinorOptionalMetadataGaps: false,
+          knownRiskLevel: 'HIGH' as const,
+          effectiveRiskLevel: 'HIGH' as const,
+          coverageStatus: 'VULN_PARTIAL',
+          decisionOutcome: 'BLOCK' as const,
+          triggeredInvariants: [],
+          rationale: {
+            summary: 'Blocked due to critical risk',
+            reasons: ['D1_QUALITY_NOT_COMPLETED'],
+          },
+          dimensionResults: [],
+          errorCode: null,
+          errorMessage: null,
+          startedAt: '2026-12-14T16:25:00.000Z',
+          finishedAt: '2026-12-14T16:25:01.000Z',
+        },
+        isCurrent: false,
+        staleReasons: ['NEWER_VULNERABILITY_RUN'],
+        latestAttempt: {
+          id: 'failed-dec-1',
+          status: 'FAILED' as const,
+          errorCode: 'ASSURANCE_EVALUATION_FAILED',
+          errorMessage: 'Assurance evaluation failed.',
+          startedAt: '2026-12-14T16:26:00.000Z',
+        },
+      })),
+      listAssuranceHistory: vi.fn(async () => ({
+        decisions: [
+          {
+            id: 'failed-dec-1',
+            scanId: SCAN_ID,
+            policyId: 'pol-1',
+            policyVersion: 'policy_v1',
+            dbPolicyHash: 'h',
+            adapterVersion: null,
+            effectivePolicyHash: 'h',
+            licensePolicyHash: 'h',
+            algorithmVersion: '1.0.0',
+            evaluationReferenceAt: '2026-12-14T16:26:00.000Z',
+            evidenceFingerprint: null,
+            evaluationFingerprint: null,
+            status: 'FAILED' as const,
+            reliabilityTier: null,
+            hasMinorOptionalMetadataGaps: false,
+            knownRiskLevel: null,
+            effectiveRiskLevel: null,
+            coverageStatus: null,
+            decisionOutcome: null,
+            triggeredInvariants: [],
+            rationale: null,
+            dimensionResults: [],
+            errorCode: 'ASSURANCE_EVALUATION_FAILED',
+            errorMessage: 'Assurance evaluation failed.',
+            startedAt: '2026-12-14T16:26:00.000Z',
+            finishedAt: '2026-12-14T16:26:01.000Z',
+          },
+          {
+            id: DEC_ID,
+            scanId: SCAN_ID,
+            policyId: 'pol-1',
+            policyVersion: 'policy_v1',
+            dbPolicyHash: 'h',
+            adapterVersion: '1.0.0',
+            effectivePolicyHash: 'h',
+            licensePolicyHash: 'h',
+            algorithmVersion: '1.0.0',
+            evaluationReferenceAt: '2026-12-14T16:25:00.000Z',
+            evidenceFingerprint: null,
+            evaluationFingerprint: null,
+            status: 'SUCCEEDED' as const,
+            reliabilityTier: 'LOW' as const,
+            hasMinorOptionalMetadataGaps: false,
+            knownRiskLevel: 'HIGH' as const,
+            effectiveRiskLevel: 'HIGH' as const,
+            coverageStatus: 'VULN_PARTIAL',
+            decisionOutcome: 'BLOCK' as const,
+            triggeredInvariants: [],
+            rationale: null,
+            dimensionResults: [],
+            errorCode: null,
+            errorMessage: null,
+            startedAt: '2026-12-14T16:25:00.000Z',
+            finishedAt: '2026-12-14T16:25:01.000Z',
+          },
+        ],
+        pagination: { page: 1, limit: 20, total: 2, totalPages: 1 },
+      })),
+      listScanQualityFindings: listQualityMock,
+      listVulnerabilities: listVulnsMock,
+      analyzeVulnerabilities: vi.fn(async () => ({ status: 'SUCCEEDED_WITH_FINDINGS' })),
+    } as unknown as ApiClient;
+
+    render(<ScanWorkspace scanId={SCAN_ID} apiClient={apiClient} onNavigate={vi.fn()} />);
+
+    // Assurance tab shows stale banner + latest failed attempt alert
+    await waitFor(() => {
+      expect(screen.getByText(/Latest evaluation attempt failed:/i)).toBeInTheDocument();
+      expect(screen.getByText(/Historical \/ Stale Decision:/i)).toBeInTheDocument();
+    });
+
+    // Quality tab uses pagination.total (52) instead of page length (1)
+    fireEvent.click(screen.getByRole('button', { name: 'Reliability (D1–D7)' }));
+    await waitFor(() => {
+      expect(screen.getByText(/Reliability & Quality Findings \(52\)/i)).toBeInTheDocument();
+      expect(screen.getByText(/Page 1 \/ 3 \(52 total\)/i)).toBeInTheDocument();
+    });
+
+    // Vulnerabilities tab auto-refreshes after Analyze Vulnerabilities
+    fireEvent.click(screen.getByRole('button', { name: 'Vulnerabilities' }));
+    await waitFor(() => {
+      expect(screen.getByText(/Distinct Advisories: 2/i)).toBeInTheDocument();
+      expect(listVulnsMock).toHaveBeenCalledTimes(1);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze Vulnerabilities' }));
+    await waitFor(() => {
+      expect(listVulnsMock).toHaveBeenCalledTimes(2);
+    });
+
+    // History tab renders Open Report ONLY for SUCCEEDED, not FAILED
+    fireEvent.click(screen.getByRole('button', { name: /History \(2\)/i }));
+    await waitFor(() => {
+      expect(screen.getByText(/ASSURANCE_EVALUATION_FAILED/i)).toBeInTheDocument();
+      expect(screen.getByText('Report unavailable')).toBeInTheDocument();
+      expect(screen.getAllByRole('button', { name: 'Open Report' })).toHaveLength(1);
     });
   });
 });

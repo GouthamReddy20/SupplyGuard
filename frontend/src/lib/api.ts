@@ -116,7 +116,12 @@ export interface ApiClient {
   analyzeScanQuality?(scanId: string, signal?: AbortSignal): Promise<AnalyzeScanQualityResponse>;
   listScanQualityFindings?(
     scanId: string,
-    params?: { readonly page?: number; readonly limit?: number },
+    params?: {
+      readonly page?: number;
+      readonly limit?: number;
+      readonly dimension?: string;
+      readonly severity?: string;
+    },
     signal?: AbortSignal,
   ): Promise<ScanQualityFindingsResponse>;
   analyzeVulnerabilities?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
@@ -127,6 +132,7 @@ export interface ApiClient {
       readonly limit?: number;
       readonly severity?: string;
       readonly dependencyContext?: string;
+      readonly sbomArtifactId?: string;
       readonly search?: string;
       readonly matchedOnly?: boolean;
     },
@@ -135,7 +141,12 @@ export interface ApiClient {
   analyzeLicenses?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
   listLicenses?(
     scanId: string,
-    params?: { readonly page?: number; readonly limit?: number; readonly status?: string },
+    params?: {
+      readonly page?: number;
+      readonly limit?: number;
+      readonly status?: string;
+      readonly sbomArtifactId?: string;
+    },
     signal?: AbortSignal,
   ): Promise<LicenseListResponse>;
   analyzeMetadata?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
@@ -511,6 +522,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const qs = new URLSearchParams();
       if (params?.page) qs.set('page', String(params.page));
       if (params?.limit) qs.set('limit', String(params.limit));
+      if (params?.dimension) qs.set('dimension', params.dimension);
+      if (params?.severity) qs.set('severity', params.severity);
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return request<ScanQualityFindingsResponse>(
         `/scans/${encodeURIComponent(scanId)}/quality/findings${suffix}`,
@@ -532,6 +545,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       if (params?.limit) qs.set('limit', String(params.limit));
       if (params?.severity) qs.set('severity', params.severity);
       if (params?.dependencyContext) qs.set('dependencyContext', params.dependencyContext);
+      if (params?.sbomArtifactId) qs.set('sbomArtifactId', params.sbomArtifactId);
       if (params?.search) qs.set('search', params.search);
       if (params?.matchedOnly !== undefined) qs.set('matchedOnly', String(params.matchedOnly));
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
@@ -551,6 +565,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       if (params?.page) qs.set('page', String(params.page));
       if (params?.limit) qs.set('limit', String(params.limit));
       if (params?.status) qs.set('status', params.status);
+      if (params?.sbomArtifactId) qs.set('sbomArtifactId', params.sbomArtifactId);
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return request<LicenseListResponse>(
         `/scans/${encodeURIComponent(scanId)}/licenses${suffix}`,

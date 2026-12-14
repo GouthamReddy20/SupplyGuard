@@ -89,7 +89,7 @@ function AuthenticatedProjectsWorkspace({
   );
 
   return (
-    <div className="space-y-6 rounded-xl bg-slate-950 p-5 text-slate-100">
+    <div className="min-w-0 space-y-6">
       {selectedProjectId === null ? (
         <>
           <ProjectForm apiClient={apiClient} onProjectCreated={handleProjectCreated} />
@@ -386,7 +386,7 @@ function AppShell({ apiBaseUrl, autoCheckHealth, healthFetcher }: AppShellProps)
           </nav>
         )}
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
+        <main className="mx-auto min-w-0 w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
           {user && apiClient && route.name === 'overview' && (
             <OverviewDashboard apiClient={apiClient} onNavigate={navigate} />
           )}

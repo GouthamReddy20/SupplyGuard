@@ -26,7 +26,11 @@ export interface LicenseFindingDto {
   readonly scanId: string;
   readonly analysisRunId: string;
   readonly sbomArtifactId: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
   readonly componentId: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly licenseExpression: string | null;
   readonly declaredLicense: string | null;
   readonly concludedLicense: string | null;
@@ -369,6 +373,10 @@ export function createLicenseAnalysisService(): LicenseAnalysisService {
       const [rows, total] = await Promise.all([
         prisma.licenseFinding.findMany({
           where,
+          include: {
+            sbomArtifact: { select: { format: true, origin: true } },
+            component: { select: { name: true, version: true } },
+          },
           orderBy: [{ evaluationStatus: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
@@ -384,7 +392,11 @@ export function createLicenseAnalysisService(): LicenseAnalysisService {
           scanId: r.scanId,
           analysisRunId: r.analysisRunId,
           sbomArtifactId: r.sbomArtifactId,
+          sbomFormat: r.sbomArtifact?.format ?? null,
+          sbomOrigin: r.sbomArtifact?.origin ?? null,
           componentId: r.componentId,
+          componentName: r.component?.name ?? null,
+          componentVersion: r.component?.version ?? null,
           licenseExpression: r.licenseExpression,
           declaredLicense: r.declaredLicense,
           concludedLicense: r.concludedLicense,

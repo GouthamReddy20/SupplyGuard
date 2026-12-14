@@ -16,7 +16,11 @@ export interface MetadataFindingDto {
   readonly scanId: string;
   readonly analysisRunId: string;
   readonly sbomArtifactId: string | null;
+  readonly sbomFormat?: string | null;
+  readonly sbomOrigin?: string | null;
   readonly componentId: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly code: string;
   readonly severity: MetadataFindingSeverity;
   readonly message: string;
@@ -278,6 +282,10 @@ export function createMetadataAnalysisService(): MetadataAnalysisService {
       const [rows, total] = await Promise.all([
         prisma.metadataFinding.findMany({
           where,
+          include: {
+            sbomArtifact: { select: { format: true, origin: true } },
+            component: { select: { name: true, version: true } },
+          },
           orderBy: [{ severity: 'desc' }, { code: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
@@ -293,7 +301,11 @@ export function createMetadataAnalysisService(): MetadataAnalysisService {
           scanId: r.scanId,
           analysisRunId: r.analysisRunId,
           sbomArtifactId: r.sbomArtifactId,
+          sbomFormat: r.sbomArtifact?.format ?? null,
+          sbomOrigin: r.sbomArtifact?.origin ?? null,
           componentId: r.componentId,
+          componentName: r.component?.name ?? null,
+          componentVersion: r.component?.version ?? null,
           code: r.code,
           severity: r.severity,
           message: r.message,

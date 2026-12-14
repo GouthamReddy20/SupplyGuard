@@ -313,42 +313,96 @@ export function SbomExplorer({ sboms, apiClient }: SbomExplorerProps) {
                 ) : neighborhoodError ? (
                   <p className="mt-2 text-rose-700">{neighborhoodError}</p>
                 ) : neighborhood ? (
-                  <div className="mt-2 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <p className="font-semibold text-slate-800">
-                        Upstream Parents ({neighborhood.parents.length} of{' '}
-                        {neighborhood.totalParents}
-                        {neighborhood.parentsTruncated ? ', truncated at 25' : ''})
-                      </p>
-                      {neighborhood.parents.length === 0 ? (
-                        <p className="mt-1 text-slate-500">No upstream parent components.</p>
-                      ) : (
-                        <ul className="mt-1 space-y-1">
-                          {neighborhood.parents.map((p) => (
-                            <li key={p.id} className="font-mono text-[11px] text-slate-700">
-                              {p.name}@{p.version ?? '—'}
-                            </li>
-                          ))}
-                        </ul>
+                  <div className="mt-2 space-y-3">
+                    <div className="flex flex-wrap gap-2 text-[11px]">
+                      <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-700">
+                        Graph complete:{' '}
+                        <strong>
+                          {neighborhood.graphComplete === null
+                            ? 'Unknown'
+                            : neighborhood.graphComplete
+                              ? 'Yes'
+                              : 'No (incomplete)'}
+                        </strong>
+                      </span>
+                      <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-700">
+                        Cycles in SBOM:{' '}
+                        <strong>
+                          {neighborhood.cyclesDetectedInSbom === null
+                            ? 'Unknown'
+                            : neighborhood.cyclesDetectedInSbom
+                              ? 'Detected'
+                              : 'None'}
+                        </strong>
+                      </span>
+                      <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-700">
+                        Unresolved refs: <strong>{neighborhood.unresolvedRefCount}</strong>
+                      </span>
+                      <span className="rounded border border-slate-200 bg-white px-2 py-0.5 text-slate-700">
+                        Root-referenced:{' '}
+                        <strong>{neighborhood.isRootReferenced ? 'Yes' : 'No'}</strong>
+                      </span>
+                      {neighborhood.hasSelfLoop && (
+                        <span className="rounded border border-amber-200 bg-amber-50 px-2 py-0.5 font-medium text-amber-900">
+                          Self-loop detected
+                        </span>
                       )}
                     </div>
-                    <div>
-                      <p className="font-semibold text-slate-800">
-                        Downstream Children ({neighborhood.children.length} of{' '}
-                        {neighborhood.totalChildren}
-                        {neighborhood.childrenTruncated ? ', truncated at 25' : ''})
-                      </p>
-                      {neighborhood.children.length === 0 ? (
-                        <p className="mt-1 text-slate-500">No downstream child components.</p>
-                      ) : (
-                        <ul className="mt-1 space-y-1">
-                          {neighborhood.children.map((c) => (
-                            <li key={c.id} className="font-mono text-[11px] text-slate-700">
-                              {c.name}@{c.version ?? '—'}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <p className="font-semibold text-slate-800">
+                          Upstream Parents ({neighborhood.parents.length} of{' '}
+                          {neighborhood.totalParents}
+                          {neighborhood.parentsTruncated ? ', truncated at 25' : ''})
+                        </p>
+                        {neighborhood.parents.length === 0 ? (
+                          <p className="mt-1 text-slate-600">
+                            {neighborhood.graphComplete === false ||
+                            neighborhood.graphComplete === null ||
+                            neighborhood.unresolvedRefCount > 0
+                              ? 'No recorded upstream parents (dependency graph evidence is incomplete or unverified).'
+                              : 'No upstream parent components.'}
+                          </p>
+                        ) : (
+                          <ul className="mt-1 space-y-1">
+                            {neighborhood.parents.map((p) => (
+                              <li
+                                key={p.id}
+                                className="break-all font-mono text-[11px] text-slate-700"
+                              >
+                                {p.name}@{p.version ?? '—'}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-semibold text-slate-800">
+                          Downstream Children ({neighborhood.children.length} of{' '}
+                          {neighborhood.totalChildren}
+                          {neighborhood.childrenTruncated ? ', truncated at 25' : ''})
+                        </p>
+                        {neighborhood.children.length === 0 ? (
+                          <p className="mt-1 text-slate-600">
+                            {neighborhood.graphComplete === false ||
+                            neighborhood.graphComplete === null ||
+                            neighborhood.unresolvedRefCount > 0
+                              ? 'No recorded downstream children (dependency graph evidence is incomplete or unverified).'
+                              : 'No downstream child components.'}
+                          </p>
+                        ) : (
+                          <ul className="mt-1 space-y-1">
+                            {neighborhood.children.map((c) => (
+                              <li
+                                key={c.id}
+                                className="break-all font-mono text-[11px] text-slate-700"
+                              >
+                                {c.name}@{c.version ?? '—'}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ) : null}
@@ -452,24 +506,51 @@ export function SbomExplorer({ sboms, apiClient }: SbomExplorerProps) {
 
           {comparison && (
             <div className="mt-4 space-y-3 text-xs">
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded border border-slate-200 bg-slate-50 px-2 py-0.5 font-medium text-slate-700">
+                  {comparison.comparisonKind.replace(/_/g, ' ')}
+                </span>
+                <span
+                  className={`rounded border px-2 py-0.5 font-medium ${
+                    comparison.d5Compatible
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      : 'border-amber-200 bg-amber-50 text-amber-900'
+                  }`}
+                >
+                  {comparison.d5Compatible ? 'D5-compatible' : 'Not D5-compatible'}
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-800">
+                  Shared: {comparison.summary.sharedCount}
+                </span>
                 <span className="rounded bg-emerald-100 px-2 py-1 font-medium text-emerald-900">
                   Added in Right: {comparison.summary.addedCount}
                 </span>
                 <span className="rounded bg-rose-100 px-2 py-1 font-medium text-rose-900">
                   Removed from Left: {comparison.summary.removedCount}
                 </span>
-                <span className="rounded bg-slate-100 px-2 py-1 font-medium text-slate-800">
-                  Shared: {comparison.summary.sharedCount}
+                <span className="rounded bg-amber-100 px-2 py-1 font-medium text-amber-900">
+                  Version Changed: {comparison.summary.versionChangedCount}
+                </span>
+                <span className="rounded bg-purple-100 px-2 py-1 font-medium text-purple-900">
+                  Ambiguous: {comparison.summary.ambiguousCount}
                 </span>
               </div>
+              {comparison.limitations.length > 0 && (
+                <ul className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-[11px] text-amber-900 list-disc pl-6 space-y-0.5">
+                  {comparison.limitations.map((lim) => (
+                    <li key={lim}>{lim}</li>
+                  ))}
+                </ul>
+              )}
               <ul className="divide-y divide-slate-100">
                 {comparison.items.map((item) => (
                   <li
                     key={`${item.status}:${item.identity}`}
-                    className="flex items-center justify-between py-1.5"
+                    className="flex flex-wrap items-center justify-between gap-2 py-1.5"
                   >
-                    <span className="font-mono text-[11px] text-slate-800">
+                    <span className="min-w-0 break-all font-mono text-[11px] text-slate-800">
                       {item.identity} ({item.leftVersion ?? '—'} → {item.rightVersion ?? '—'})
                     </span>
                     <StatusBadge status={item.status} />

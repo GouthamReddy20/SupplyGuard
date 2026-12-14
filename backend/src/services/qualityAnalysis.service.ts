@@ -27,7 +27,11 @@ export interface QualityFindingDto {
   readonly id: string;
   readonly scanId: string;
   readonly sbomArtifactId: string | null;
+  readonly sbomFormat?: SbomFormat | null;
+  readonly sbomOrigin?: string | null;
   readonly componentId: string | null;
+  readonly componentName?: string | null;
+  readonly componentVersion?: string | null;
   readonly dimension: QualityDimension;
   readonly severity: FindingSeverity;
   readonly code: string;
@@ -743,12 +747,18 @@ function toFindingDto(f: {
   message: string;
   details: unknown;
   createdAt: Date;
+  sbomArtifact?: { format: SbomFormat; origin: string } | null;
+  component?: { name: string; version: string | null } | null;
 }): QualityFindingDto {
   return {
     id: f.id,
     scanId: f.scanId,
     sbomArtifactId: f.sbomArtifactId,
+    sbomFormat: f.sbomArtifact?.format ?? null,
+    sbomOrigin: f.sbomArtifact?.origin ?? null,
     componentId: f.componentId,
+    componentName: f.component?.name ?? null,
+    componentVersion: f.component?.version ?? null,
     dimension: f.dimension,
     severity: f.severity,
     code: f.code,
@@ -976,6 +986,10 @@ export function createQualityAnalysisService(): QualityAnalysisService {
       const [rows, total] = await Promise.all([
         prisma.qualityFinding.findMany({
           where,
+          include: {
+            sbomArtifact: { select: { format: true, origin: true } },
+            component: { select: { name: true, version: true } },
+          },
           orderBy: [{ severity: 'desc' }, { dimension: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
@@ -1005,6 +1019,10 @@ export function createQualityAnalysisService(): QualityAnalysisService {
       const [rows, total] = await Promise.all([
         prisma.qualityFinding.findMany({
           where,
+          include: {
+            sbomArtifact: { select: { format: true, origin: true } },
+            component: { select: { name: true, version: true } },
+          },
           orderBy: [{ severity: 'desc' }, { dimension: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
