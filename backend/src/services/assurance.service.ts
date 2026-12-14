@@ -25,8 +25,141 @@ export const SNAPSHOT_SCHEMA_VERSION = '1.0';
 export const MAX_SNAPSHOT_BYTES = 512 * 1024; // 512 KiB
 export const MAX_REPO_EVIDENCE_BYTES = 5 * 1024 * 1024;
 export const P1_ASSURANCE_ADAPTER_VERSION = 'p1_assurance_adapter_v1';
+export const MAX_GLOBAL_CURRENTNESS_CONCURRENCY = 10;
+export const MAX_GLOBAL_CURRENTNESS_QUEUE = 25;
+export const CURRENTNESS_QUEUE_WAIT_MS = 10_000;
+export const REPO_EVIDENCE_DOWNLOAD_TIMEOUT_MS = 5_000;
 
 export const MAX_SNAPSHOT_RETRIES = 3;
+
+interface QueuedPermitWaiter {
+  readonly expiresAt: number;
+  readonly signal?: AbortSignal;
+  readonly resolve: () => void;
+  readonly reject: (err: Error) => void;
+  cleanup?: () => void;
+}
+
+export class CurrentnessSemaphore {
+  private active = 0;
+  private peakActive = 0;
+  private peakQueue = 0;
+  private readonly queue: QueuedPermitWaiter[] = [];
+
+  constructor(
+    private readonly maxConcurrency = MAX_GLOBAL_CURRENTNESS_CONCURRENCY,
+    private readonly maxQueue = MAX_GLOBAL_CURRENTNESS_QUEUE,
+    private readonly queueWaitMs = CURRENTNESS_QUEUE_WAIT_MS,
+  ) {}
+
+  getStats(): {
+    readonly activeCount: number;
+    readonly queuedCount: number;
+    readonly peakActive: number;
+    readonly peakQueue: number;
+  } {
+    return {
+      activeCount: this.active,
+      queuedCount: this.queue.length,
+      peakActive: this.peakActive,
+      peakQueue: this.peakQueue,
+    };
+  }
+
+  async acquire(signal?: AbortSignal): Promise<void> {
+    if (signal?.aborted) {
+      throw new Error('CURRENTNESS_ABORTED');
+    }
+    this.pruneExpiredOrAborted();
+
+    if (this.active < this.maxConcurrency) {
+      this.active += 1;
+      if (this.active > this.peakActive) this.peakActive = this.active;
+      return;
+    }
+
+    if (this.queue.length >= this.maxQueue) {
+      throw new Error('CURRENTNESS_QUEUE_FULL');
+    }
+
+    return new Promise<void>((resolve, reject) => {
+      const waiter: QueuedPermitWaiter = {
+        expiresAt: Date.now() + this.queueWaitMs,
+        signal,
+        resolve,
+        reject,
+      };
+      const timer = setTimeout(() => {
+        const idx = this.queue.indexOf(waiter);
+        if (idx !== -1) {
+          this.queue.splice(idx, 1);
+          waiter.cleanup?.();
+          reject(new Error('CURRENTNESS_QUEUE_TIMEOUT'));
+        }
+      }, this.queueWaitMs);
+      timer.unref?.();
+
+      const onAbort = () => {
+        const idx = this.queue.indexOf(waiter);
+        if (idx !== -1) {
+          this.queue.splice(idx, 1);
+          waiter.cleanup?.();
+          reject(new Error('CURRENTNESS_ABORTED'));
+        }
+      };
+      if (signal) {
+        signal.addEventListener('abort', onAbort, { once: true });
+      }
+      waiter.cleanup = () => {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener('abort', onAbort);
+      };
+
+      this.queue.push(waiter);
+      if (this.queue.length > this.peakQueue) this.peakQueue = this.queue.length;
+    });
+  }
+
+  release(): void {
+    if (this.active > 0) {
+      this.active -= 1;
+    }
+    const now = Date.now();
+    while (this.queue.length > 0 && this.active < this.maxConcurrency) {
+      const next = this.queue.shift()!;
+      next.cleanup?.();
+      if (next.signal?.aborted || now > next.expiresAt) {
+        next.reject(
+          new Error(next.signal?.aborted ? 'CURRENTNESS_ABORTED' : 'CURRENTNESS_QUEUE_TIMEOUT'),
+        );
+        continue;
+      }
+      this.active += 1;
+      if (this.active > this.peakActive) this.peakActive = this.active;
+      next.resolve();
+    }
+  }
+
+  private pruneExpiredOrAborted(): void {
+    const now = Date.now();
+    for (let i = this.queue.length - 1; i >= 0; i -= 1) {
+      const w = this.queue[i]!;
+      if (w.signal?.aborted || now > w.expiresAt) {
+        this.queue.splice(i, 1);
+        w.cleanup?.();
+        w.reject(
+          new Error(w.signal?.aborted ? 'CURRENTNESS_ABORTED' : 'CURRENTNESS_QUEUE_TIMEOUT'),
+        );
+      }
+    }
+  }
+}
+
+const sharedCurrentnessSemaphore = new CurrentnessSemaphore();
+
+export function getSharedCurrentnessSemaphore(): CurrentnessSemaphore {
+  return sharedCurrentnessSemaphore;
+}
 
 class SnapshotSbomSetChangedError extends Error {
   constructor() {
@@ -1404,6 +1537,7 @@ export interface AssuranceService {
     ownerId: string,
     scanId: string,
     decision: { evidenceFingerprint: string | null; rationale: unknown },
+    signal?: AbortSignal,
   ): Promise<{ isCurrent: boolean; staleReasons: string[] }>;
 }
 
@@ -1486,6 +1620,7 @@ function toDto(row: {
 export function createAssuranceService(
   storage: ArtifactStorageService = defaultArtifactStorage,
   hooks: AssuranceServiceHooks = {},
+  currentnessSemaphore: CurrentnessSemaphore = sharedCurrentnessSemaphore,
 ): AssuranceService {
   async function collectSnapshotInTx(
     tx: Prisma.TransactionClient,
@@ -2000,27 +2135,131 @@ export function createAssuranceService(
     return null;
   }
 
-  async function loadPreDownloadedRepoEvidenceForScan(
+  async function downloadVerifiedRepoEvidenceStrict(
+    repoArtPre: { id: string; sha256: string; storageKey: string } | undefined,
+    signal?: AbortSignal,
+  ): Promise<{ artifactId: string; sha256: string; bytes: Buffer } | null> {
+    if (!repoArtPre || !storage.downloadPrivateArtifact) {
+      return null;
+    }
+    if (signal?.aborted) {
+      throw new Error('CURRENTNESS_ABORTED');
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let onAbort: (() => void) | undefined;
+    try {
+      const bytes = await Promise.race([
+        storage.downloadPrivateArtifact(repoArtPre.storageKey),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(
+            () => reject(new Error('REPO_EVIDENCE_DOWNLOAD_TIMEOUT')),
+            REPO_EVIDENCE_DOWNLOAD_TIMEOUT_MS,
+          );
+          timer.unref?.();
+          if (signal) {
+            onAbort = () => reject(new Error('CURRENTNESS_ABORTED'));
+            signal.addEventListener('abort', onAbort, { once: true });
+          }
+        }),
+      ]);
+      if (bytes.length <= MAX_REPO_EVIDENCE_BYTES) {
+        return {
+          artifactId: repoArtPre.id,
+          sha256: repoArtPre.sha256,
+          bytes,
+        };
+      }
+      return null;
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+      if (signal && onAbort) signal.removeEventListener('abort', onAbort);
+    }
+  }
+
+  async function loadPreDownloadedRepoEvidenceForCurrentness(
     ownerId: string,
     scanId: string,
+    signal?: AbortSignal,
   ): Promise<{ artifactId: string; sha256: string; bytes: Buffer } | null> {
     if (!storage.downloadPrivateArtifact || !prisma.scanArtifact?.findFirst) {
       return null;
     }
-    try {
-      const repoArt = await prisma.scanArtifact.findFirst({
-        where: {
-          scanId,
-          artifactType: 'REPO_EVIDENCE',
-          provenanceVerified: true,
-          scan: { project: { ownerId } },
-        },
-        select: { id: true, sha256: true, storageKey: true },
-      });
-      return await downloadVerifiedRepoEvidence(repoArt ?? undefined);
-    } catch {
-      return null;
+    if (signal?.aborted) {
+      throw new Error('CURRENTNESS_ABORTED');
     }
+    const repoArt = await prisma.scanArtifact.findFirst({
+      where: {
+        scanId,
+        artifactType: 'REPO_EVIDENCE',
+        provenanceVerified: true,
+        scan: { project: { ownerId } },
+      },
+      select: { id: true, sha256: true, storageKey: true },
+    });
+    return await downloadVerifiedRepoEvidenceStrict(repoArt ?? undefined, signal);
+  }
+
+  async function evaluateCurrentnessWithSemaphore(
+    ownerId: string,
+    scanId: string,
+    decision: { evidenceFingerprint: string | null; rationale: unknown },
+    signal?: AbortSignal,
+  ): Promise<{ isCurrent: boolean; staleReasons: string[] }> {
+    const now = new Date();
+    const staleReasons: string[] = [];
+    let isCurrent = true;
+    try {
+      await currentnessSemaphore.acquire(signal);
+      try {
+        if (signal?.aborted) {
+          throw new Error('CURRENTNESS_ABORTED');
+        }
+        const preDownloadedRepoEvidence = await loadPreDownloadedRepoEvidenceForCurrentness(
+          ownerId,
+          scanId,
+          signal,
+        );
+        if (signal?.aborted) {
+          throw new Error('CURRENTNESS_ABORTED');
+        }
+        const currentEval = await prisma.$transaction(
+          async (tx) => {
+            const { snapshot } = await collectSnapshotInTx(
+              tx,
+              ownerId,
+              scanId,
+              now,
+              preDownloadedRepoEvidence,
+            );
+            return evaluateAssuranceFromSnapshot(snapshot);
+          },
+          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
+        );
+        if (currentEval.evidenceFingerprint !== decision.evidenceFingerprint) {
+          isCurrent = false;
+          staleReasons.push('EVIDENCE_OR_POLICY_CHANGED');
+        }
+        const prevRat =
+          decision.rationale && typeof decision.rationale === 'object'
+            ? (decision.rationale as Record<string, unknown>)
+            : {};
+        if (
+          prevRat.scanAgeStatus !== currentEval.rationale.scanAgeStatus ||
+          prevRat.vulnDbAgeStatus !== currentEval.rationale.vulnDbAgeStatus
+        ) {
+          isCurrent = false;
+          staleReasons.push('FRESHNESS_BOUNDARY_CROSSED');
+        }
+      } finally {
+        // Release only after storage/DB work settles (never prematurely on caller timeout)
+        currentnessSemaphore.release();
+      }
+    } catch {
+      isCurrent = false;
+      staleReasons.push('CURRENTNESS_CHECK_UNAVAILABLE');
+    }
+    return { isCurrent, staleReasons };
   }
 
   return {
@@ -2253,47 +2492,12 @@ export function createAssuranceService(
         };
       }
 
-      // Compute currentness without mutating state
-      const now = new Date();
-      const staleReasons: string[] = [];
-      let isCurrent = true;
-      try {
-        const preDownloadedRepoEvidence = await loadPreDownloadedRepoEvidenceForScan(
-          ownerId,
-          scanId,
-        );
-        const currentEval = await prisma.$transaction(
-          async (tx) => {
-            const { snapshot } = await collectSnapshotInTx(
-              tx,
-              ownerId,
-              scanId,
-              now,
-              preDownloadedRepoEvidence,
-            );
-            return evaluateAssuranceFromSnapshot(snapshot);
-          },
-          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
-        );
-        if (currentEval.evidenceFingerprint !== latestSucc.evidenceFingerprint) {
-          isCurrent = false;
-          staleReasons.push('EVIDENCE_OR_POLICY_CHANGED');
-        }
-        const prevRat =
-          latestSucc.rationale && typeof latestSucc.rationale === 'object'
-            ? (latestSucc.rationale as Record<string, unknown>)
-            : {};
-        if (
-          prevRat.scanAgeStatus !== currentEval.rationale.scanAgeStatus ||
-          prevRat.vulnDbAgeStatus !== currentEval.rationale.vulnDbAgeStatus
-        ) {
-          isCurrent = false;
-          staleReasons.push('FRESHNESS_BOUNDARY_CROSSED');
-        }
-      } catch {
-        isCurrent = false;
-        staleReasons.push('CURRENTNESS_CHECK_UNAVAILABLE');
-      }
+      // Compute currentness without mutating state using process-wide semaphore
+      const { isCurrent, staleReasons } = await evaluateCurrentnessWithSemaphore(
+        ownerId,
+        scanId,
+        latestSucc,
+      );
 
       if (
         latestOverall &&
@@ -2361,48 +2565,8 @@ export function createAssuranceService(
       return { decision: toDto(row) };
     },
 
-    async checkDecisionCurrentness(ownerId, scanId, decision) {
-      const now = new Date();
-      const staleReasons: string[] = [];
-      let isCurrent = true;
-      try {
-        const preDownloadedRepoEvidence = await loadPreDownloadedRepoEvidenceForScan(
-          ownerId,
-          scanId,
-        );
-        const currentEval = await prisma.$transaction(
-          async (tx) => {
-            const { snapshot } = await collectSnapshotInTx(
-              tx,
-              ownerId,
-              scanId,
-              now,
-              preDownloadedRepoEvidence,
-            );
-            return evaluateAssuranceFromSnapshot(snapshot);
-          },
-          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
-        );
-        if (currentEval.evidenceFingerprint !== decision.evidenceFingerprint) {
-          isCurrent = false;
-          staleReasons.push('EVIDENCE_OR_POLICY_CHANGED');
-        }
-        const prevRat =
-          decision.rationale && typeof decision.rationale === 'object'
-            ? (decision.rationale as Record<string, unknown>)
-            : {};
-        if (
-          prevRat.scanAgeStatus !== currentEval.rationale.scanAgeStatus ||
-          prevRat.vulnDbAgeStatus !== currentEval.rationale.vulnDbAgeStatus
-        ) {
-          isCurrent = false;
-          staleReasons.push('FRESHNESS_BOUNDARY_CROSSED');
-        }
-      } catch {
-        isCurrent = false;
-        staleReasons.push('CURRENTNESS_CHECK_UNAVAILABLE');
-      }
-      return { isCurrent, staleReasons };
+    async checkDecisionCurrentness(ownerId, scanId, decision, signal) {
+      return evaluateCurrentnessWithSemaphore(ownerId, scanId, decision, signal);
     },
   };
 }

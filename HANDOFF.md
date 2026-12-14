@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 10 Implemented & Validated — **Pending Independent Review**  
+**Current Status:** Phase 11 Completed & Validated — **Ready for Phase 12 Authorization**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -50,8 +50,13 @@
    - **Manual Testing Corrections (Latest):** Fixed `ScanWorkspace.tsx` auto-refresh after actions, findings pagination (`pagination.total`) & filters (`dimension`, `severity`, `status`, `sbomArtifactId`), `getLatestAssurance` currentness/stale/failed-attempt display, `History` `Open Report` gating (`status === 'SUCCEEDED'`), and `Pipeline Progress` clarity; fixed `StatusBadge.tsx` `HIGH` severity badge (`orange` vs emerald reliability tier); enriched backend finding DTOs (`qualityAnalysis.service.ts`, `vulnerabilityAnalysis.service.ts`, `licenseAnalysis.service.ts`, `metadataAnalysis.service.ts`) with SBOM format/origin & component names; removed unsupported lockfile assumption in `assuranceReport.service.ts` `REC_D4_RESOLVE_DEPENDENCY_GRAPH`; enhanced `SbomExplorer.tsx` neighborhood & comparison metadata; unified light theme across `Projects`, `ProjectDetail`, `DeleteProjectDialog`, `ScanComparisonPanel`, and removed duplicate `ScanSbomPanel` from `ProjectDetail.tsx`; fixed `@media print` in `index.css` and mobile responsiveness (`390px`/`320px` zero horizontal overflow verified in browser).
    - **Validation:** Clean-copy validation outside OneDrive passed (`npm ci`, `prisma generate`, `format:check`, `typecheck`, `lint`, `168/168` tests [`129` backend + `39` frontend], `build`, `prisma migrate status` `8` migrations up to date). Fixed `runnerDispatch.service.ts` to persist `provenanceVerified: true` on all 5 verified runner artifacts, and independently revalidated & recovered manual test scan `c8f8a946-5038-4e1c-b370-b07f73d078b6` (`49316042450`, `updatedCount: 5`, `hasVerifiedGeneratedSbomArtifacts: true`, `hasVerifiedGrypeArtifact: true`).
 
+9. **Phase 11 (Integration & Security Testing — Completed & Validated):**
+   - **Dependency Reproducibility:** Pinned `jsdom@29.1.1` in root and `frontend/package.json` (`package-lock.json` regenerated), resolving the Node `v22.19.0` optional-peer `EPERM`/`jsdom@31` failure so standard `npm ci` works cleanly outside OneDrive without junctions or ignored lifecycle scripts.
+   - **Security Hardening:** Implemented `backend/src/middleware/rateLimit.ts` (`BoundedRateLimitStore` max `10,000` buckets, `60/min` unauth IP, `120/min` auth general, `20/min` auth expensive, `trust proxy = false`, `429` + `Retry-After`, single-process in-memory limit documented for Phase 13); implemented `CurrentnessSemaphore` (`10` active, `25` queued, `5s` `REPO_EVIDENCE` download timeout, `AbortSignal` cleanup, `CURRENTNESS_CHECK_UNAVAILABLE`) in `assurance.service.ts` and `dashboard.service.ts`; fixed `errorHandler.ts` to return `413 PAYLOAD_TOO_LARGE` instead of `500` on `entity.too.large`.
+   - **Automated & Live Verification:** Added `phase11AuthzMatrix.test.ts`, `phase11Security.test.ts`, `phase11InputSecurity.test.ts`, `phase11Concurrency.test.ts`, and `phase11FrontendSecurity.test.tsx`; verified fresh live GH Actions E2E (`expressjs/express` @ `master`), live Account A/B `404` isolation across all 29 resource-scoped endpoints, PostgreSQL RLS (`17` tables) & `PUBLIC`/`anon` zero-grant checks, atomic DB rollback, 50-project `dashboard/overview` latency (`5.3s`), and manifest cleanup (`0` leftover test rows/accounts, `c8f8a946-5038-4e1c-b370-b07f73d078b6` intact). Documented 4 Prisma `6.19.3` CLI `npm audit` advisories as an approved Phase 13 deferral (`prisma@7` major upgrade out of scope).
+
 ---
 
 ## 3. Next Recommended Step
 
-Complete independent technical review of **Phase 10** before formal closure and **Phase 11: Integration and security testing** authorization.
+Begin **Phase 12: Controlled Experiments and Evaluation** upon project-owner authorization.

@@ -470,3 +470,42 @@ Evidence Reliability and Security Risk are evaluated **completely independently*
 
 - **Methodology:** Baselines A (Vuln-only) and B (Vuln + basic schema/non-empty check) vs. Proposed (SupplyGuard) across the 10 controlled scenarios (`RESEARCH_NOTES.md`), with Phase 12 calibration and sensitivity testing of rubric thresholds.
 - **Deferred Extensions (Post-v1 / Phase 14):** Python & Go manifest parsers, GitHub App installation token auth, private repository support, ZIP repository uploads, PR/commit check status gating, signed SLSA provenance attestations, and function-call reachability analysis.
+
+---
+
+## 8. Phase 11 Security Hardening, Verification Matrix & Findings Register
+
+### 8.1 Security Hardening Controls Added in Phase 11
+
+- **Deterministic Dependency Resolution (`jsdom@29.1.1`):** Pinned `jsdom` to `29.1.1` in root and `frontend/package.json` (`Node >= 22.13.0` compatible) so standard `npm ci` with normal lifecycle scripts completes without OneDrive/junction workarounds.
+- **Bounded HTTP Rate Limiting (`backend/src/middleware/rateLimit.ts`):**
+  - `BoundedRateLimitStore` (`MAX_RATE_LIMIT_BUCKETS = 10_000`, expired-bucket sweep + oldest-entry eviction).
+  - Unauthenticated / invalid-token requests: `60/min` per socket IP (`trust proxy = false`, spoofed `X-Forwarded-For` ignored).
+  - Authenticated general endpoints: `120/min` per verified `user:<id>`.
+  - Authenticated expensive endpoints (`POST /analyze/*`, `POST /assurance/evaluate`, `GET /assurance/latest`, `GET /assurance/*/report`, `GET /dashboard/overview`): `20/min` per verified `user:<id>`.
+  - Returns HTTP `429` (`RATE_LIMITED`) with `Retry-After`.
+  - **Architectural Limitation (Phase 13 Note):** The store is single-process in-memory; multi-instance horizontal scaling in Phase 13 requires a shared external store (e.g., Redis) or reverse-proxy rate-limiting with explicit `trust proxy` hop configuration.
+- **Global Currentness Evaluation Bounding (`assurance.service.ts`, `dashboard.service.ts`):**
+  - `CurrentnessSemaphore` bounds process-wide `REPO_EVIDENCE` storage downloads to `10` active, `25` queued (`CURRENTNESS_QUEUE_WAIT_MS = 10_000`), and `5,000 ms` per download (`REPO_EVIDENCE_DOWNLOAD_TIMEOUT_MS`), holding permits until settlement and propagating `AbortSignal` cleanup from `dashboard.service.ts` (`12s` response deadline). Queue overflow, timeout, or abort maps deterministically to `CURRENTNESS_CHECK_UNAVAILABLE`.
+- **Payload Size Error Handling (`backend/src/middleware/errorHandler.ts`):** Maps `entity.too.large` / status `413` from `express.json({ limit: '1mb' })` to HTTP `413` (`PAYLOAD_TOO_LARGE`) instead of `500`.
+
+### 8.2 Security Verification Matrix (Phase 11)
+
+| Control Area | Verification Evidence | Outcome |
+|---|---|---|
+| Authentication & JWKS | `phase11AuthzMatrix.test.ts` (33 protected endpoints -> `401`), `requireAuth.ts` fail-closed `ES256`/`RS256` | **PASS** |
+| Cross-Tenant Ownership (`404` Non-Disclosure) | Automated (`29` resource-scoped + `3` tenant-scoped) & Live Account A/B (`29/29` `404` + empty `projects`/`dashboard/overview`) | **PASS** |
+| Database RLS & Least-Privilege Grants | Live PostgreSQL check (`17/17` tables `relrowsecurity = true`, `0` unauthorized `anon`/`PUBLIC` grants) | **PASS** |
+| Rate Limiting & DoS Bounds | `phase11Security.test.ts` (`BoundedRateLimitStore` cap, `429` + `Retry-After`, spoofed `X-Forwarded-For`, `CurrentnessSemaphore`) | **PASS** |
+| Input, Upload & Archive Security | `phase11InputSecurity.test.ts` (ZIP traversal, symlink, duplicate entry, zip-bomb ratio, unsafe redirect, manifest mismatch, `10 MiB` / depth `64`), `413 PAYLOAD_TOO_LARGE` | **PASS** |
+| Concurrency & Transaction Integrity | `phase11Concurrency.test.ts` (atomic `claimDispatchAttempt`, tx rollback), live DB Quality/License rollback, concurrent `evaluateScanAssurance` dedup | **PASS** |
+| Runner E2E & Provenance | Fresh live GH Actions E2E (`expressjs/express`), `provenanceVerified: true` on all 5 artifacts, `COMPLETE_CURRENT` + `BLOCK` | **PASS** |
+| Frontend XSS, URL & CSV Safety | `phase11FrontendSecurity.test.tsx` (React escaping, `javascript:` rejection, `sanitizeReturnToPath`, CSV formula neutralization, double-submit guard) | **PASS** |
+
+### 8.3 Findings Register
+
+| ID | Finding | Severity | Resolution / Status |
+|---|---|---|---|
+| `P11-F1` | `express.json({ limit: '1mb' })` `PayloadTooLargeError` (`entity.too.large`) returned HTTP `500` instead of `413` | Medium | **Fixed** in `backend/src/middleware/errorHandler.ts` (`413 PAYLOAD_TOO_LARGE`), verified by `phase11Security.test.ts` |
+| `P11-F2` | `jsdom@31.0.1` transitive peer/engine incompatibility caused `npm ci` failures on `Node v22.19.0` | Medium | **Fixed** by pinning `jsdom@29.1.1` in `package.json` + `frontend/package.json` + `package-lock.json` |
+| `P11-F3` | `npm audit` / `npm audit --omit=dev` reports 4 high-severity advisories (`prisma@6.19.3`, `@prisma/config`, `deepmerge-ts`, `effect`) via `prisma` CLI / `@prisma/client` `peerOptional` | Low (CLI-only, never invoked at Express runtime; fix requires breaking `prisma@7`) | **Approved Deferral** to Phase 13 deployment/packaging |

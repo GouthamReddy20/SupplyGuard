@@ -32,12 +32,35 @@ function isMalformedJsonError(err: unknown): boolean {
   return bodyParserErr.type === 'entity.parse.failed';
 }
 
+function isPayloadTooLargeError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') {
+    return false;
+  }
+  const bodyParserErr = err as { type?: unknown; status?: unknown; statusCode?: unknown };
+  return (
+    bodyParserErr.type === 'entity.too.large' ||
+    bodyParserErr.status === 413 ||
+    bodyParserErr.statusCode === 413
+  );
+}
+
 export function errorHandler(err: unknown, req: Request, res: Response, _next: NextFunction): void {
   if (isMalformedJsonError(err)) {
     res.status(400).json({
       error: {
         code: 'INVALID_JSON',
         message: 'Malformed JSON request body.',
+        requestId: req.requestId ?? null,
+      },
+    });
+    return;
+  }
+
+  if (isPayloadTooLargeError(err)) {
+    res.status(413).json({
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload exceeds maximum allowed size.',
         requestId: req.requestId ?? null,
       },
     });

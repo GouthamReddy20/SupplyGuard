@@ -14,8 +14,8 @@
 - [x] **Phase 7:** SBOM quality and dependency analysis *(Completed & Closed — `7e99eb0`, `d44967f`)*
 - [x] **Phase 8:** Vulnerability, license and metadata analysis *(Completed & Closed — `393ed11`, `70aa477`)*
 - [x] **Phase 9:** Evidence reliability and assurance engine *(Completed & Closed — `472e5fb`)*
-- [ ] **Phase 10:** Frontend dashboard and reports *(Implemented & Corrected — Pending Formal Closure)*
-- [ ] **Phase 11:** Integration and security testing
+- [x] **Phase 10:** Frontend dashboard and reports *(Completed & Closed — `f9d0fbb`)*
+- [x] **Phase 11:** Integration and security testing *(Completed & Validated)*
 - [ ] **Phase 12:** Controlled experiments and evaluation
 - [ ] **Phase 13:** Deployment and final documentation
 - [ ] **Phase 14:** Optional extensions
@@ -73,7 +73,7 @@
 - **Phase 8:** Implement Grype vulnerability normalization, direct/transitive context mapping, license policy checks, and failure-safe error handling.
 - **Phase 9:** Implement independent Evidence Reliability assessor, Security Risk assessor, and explainable Assurance Engine (`PASS` / `WARN` / `BLOCK` + policy versioning + all 10 invariants).
 - **Phase 10:** Build dashboard UI for project intake, scan lifecycle monitoring, findings, evidence reliability vs. security risk breakdown, SBOM comparison, and reports.
-- **Phase 11:** Execute integration tests and negative security tests (malformed SBOMs, SSRF, injection, scanner failure, forged artifacts, authz bypass).
+- **Phase 11 (Completed & Validated):** Pinned `jsdom@29.1.1` for deterministic `npm ci` without workarounds (`Node >= 22.13.0`); added bounded in-memory HTTP rate limiting (`rateLimit.ts`), global `CurrentnessSemaphore` (`assurance.service.ts` + `dashboard.service.ts`), and `413 PAYLOAD_TOO_LARGE` error handling (`errorHandler.ts`); added automated Phase 11 security/authz/input/concurrency/frontend suites; executed live GH Actions E2E, Account A/B 29-endpoint `404` isolation, PostgreSQL RLS (`17` tables) & rollback, 50-project dashboard latency (`5.3s`), and manifest cleanup; documented Security Verification Matrix & Findings Register in `TECHNICAL_DESIGN.md` (with 4 Prisma CLI `npm audit` advisories deferred to Phase 13).
 - **Phase 12:** Run controlled experiments across all 10 required scenarios, compare Baselines A & B vs. Proposed approach, and record verified metrics.
 - **Phase 13:** Deploy Frontend (Vercel), Backend (Render), Database (Supabase), and finalize capstone documentation/reproducibility package.
 - **Phase 14:** Optional extensions (e.g., GitHub App private repos, commit checks/PR blocking, ZIP uploads) only if approved.

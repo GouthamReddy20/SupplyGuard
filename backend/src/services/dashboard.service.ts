@@ -205,6 +205,7 @@ export function createDashboardService(
       let cursor = 0;
       let deadlineReached = false;
       const completedIndices = new Set<number>();
+      const requestAbort = new AbortController();
 
       const runWorker = async () => {
         while (cursor < pendingChecks.length) {
@@ -223,6 +224,7 @@ export function createDashboardService(
                   ownerId,
                   item.scanId,
                   item.latestSucc,
+                  requestAbort.signal,
                 )
               : { isCurrent: false, staleReasons: ['CURRENTNESS_CHECK_UNAVAILABLE'] };
 
@@ -269,6 +271,7 @@ export function createDashboardService(
           new Promise<void>((resolve) => {
             deadlineTimer = setTimeout(() => {
               deadlineReached = true;
+              requestAbort.abort();
               resolve();
             }, DASHBOARD_RESPONSE_DEADLINE_MS);
           }),

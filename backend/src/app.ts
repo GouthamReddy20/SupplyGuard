@@ -5,6 +5,8 @@ import { env } from './config/env.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { notFoundHandler } from './middleware/notFound.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
+import { createAppRateLimiters, type AppRateLimiters } from './middleware/rateLimit.js';
+import { requireAuth } from './middleware/requireAuth.js';
 import { createAuthRouter } from './routes/auth.route.js';
 import { healthRouter } from './routes/health.route.js';
 import { createProjectsRouter } from './routes/projects.route.js';
@@ -24,6 +26,7 @@ import type { ScanService } from './services/scan.service.js';
 
 export interface CreateAppOptions {
   authMiddleware?: RequestHandler;
+  rateLimiters?: AppRateLimiters;
   projectService?: ProjectService;
   scanService?: ScanService;
   runnerService?: RunnerDispatchService;
@@ -36,6 +39,11 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}): Express {
   const app = express();
+  app.set('trust proxy', false);
+
+  const limiters = options.rateLimiters ?? createAppRateLimiters();
+  const baseAuth = options.authMiddleware ?? requireAuth;
+  const authWithRateLimit = limiters.wrapAuthMiddleware(baseAuth);
 
   app.use(helmet());
   app.use(
@@ -51,19 +59,20 @@ export function createApp(options: CreateAppOptions = {}): Express {
   );
   app.use(requestIdMiddleware);
   app.use(express.json({ limit: '1mb' }));
+  app.use('/api/v1', limiters.preAuthGuard);
 
   app.use('/api/v1', healthRouter);
-  app.use('/api/v1/auth', createAuthRouter(options.authMiddleware));
-  app.use('/api/v1/projects', createProjectsRouter(options.authMiddleware, options.projectService));
+  app.use('/api/v1/auth', createAuthRouter(authWithRateLimit));
+  app.use('/api/v1/projects', createProjectsRouter(authWithRateLimit, options.projectService));
   app.use(
     '/api/v1',
-    createScansRouter(options.authMiddleware, options.scanService, options.runnerService),
+    createScansRouter(authWithRateLimit, options.scanService, options.runnerService),
   );
-  app.use('/api/v1', createSbomRouter(options.sbomService, options.authMiddleware));
-  app.use('/api/v1', createQualityRouter(options.qualityService, options.authMiddleware));
-  app.use('/api/v1', createFindingsRouter(options.findingsOptions, options.authMiddleware));
-  app.use('/api/v1', createAssuranceRouter(options.assuranceService, options.authMiddleware));
-  app.use('/api/v1', createDashboardRouter(options.dashboardService, options.authMiddleware));
+  app.use('/api/v1', createSbomRouter(options.sbomService, authWithRateLimit));
+  app.use('/api/v1', createQualityRouter(options.qualityService, authWithRateLimit));
+  app.use('/api/v1', createFindingsRouter(options.findingsOptions, authWithRateLimit));
+  app.use('/api/v1', createAssuranceRouter(options.assuranceService, authWithRateLimit));
+  app.use('/api/v1', createDashboardRouter(options.dashboardService, authWithRateLimit));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
