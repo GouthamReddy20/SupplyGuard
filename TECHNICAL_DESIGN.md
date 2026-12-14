@@ -326,45 +326,58 @@ erDiagram
         jsonb details
     }
 
-    EvidenceReliabilityAssessment {
+    QualityAnalysisRun {
         uuid id PK
         uuid scanId FK
-        string reliabilityTier "HIGH | MEDIUM | LOW | INVALID"
-        boolean hasMinorOptionalMetadataGaps
-        jsonb optionalMetadataWarnings
-        jsonb dimensionStatuses
-        jsonb consistencyMetrics
-        float scanAgeHours
-        float vulnDbAgeHours
-        jsonb deduplicatedDefects
-        datetime assessedAt
-    }
-
-    SecurityRiskAssessment {
-        uuid id PK
-        uuid scanId FK
-        string riskTier "LOW | MEDIUM | HIGH | CRITICAL | UNKNOWN"
-        jsonb vulnSummary
-        jsonb licenseSummary
-        boolean scannerHealthy
-        datetime assessedAt
+        uuid sbomArtifactId FK
+        string status "RUNNING | SUCCEEDED_WITH_FINDINGS | SUCCEEDED_ZERO_FINDINGS | FAILED"
+        jsonb evaluatedDimensions
+        string analyzerVersion
+        string inputFingerprint
+        jsonb findingCounts
+        datetime startedAt
+        datetime finishedAt
     }
 
     AssuranceDecision {
         uuid id PK
         uuid scanId FK
         uuid policyId FK
-        uuid reliabilityAssessmentId FK
-        uuid riskAssessmentId FK
         string policyVersion
-        string policySnapshotHash "SHA-256 of immutable policy rules"
-        jsonb policySnapshot "frozen policy rules evaluated"
-        string outcome "PASS | WARN | BLOCK"
+        string dbPolicyHash "SHA-256 of Policy.rulesConfig"
+        string adapterVersion "nullable; p1_assurance_adapter_v1 for policy_v1"
+        string effectivePolicyHash "SHA-256 of effectivePolicySnapshot"
+        jsonb effectivePolicySnapshot "frozen effective policy rules"
+        string licensePolicyHash "SHA-256 of licensePolicy subset"
+        string algorithmVersion
+        datetime evaluationReferenceAt
+        string evidenceFingerprint "excludes evaluationReferenceAt"
+        string evaluationFingerprint "includes evaluationReferenceAt + D7 sub-signals"
+        jsonb inputSnapshot "bounded <= 512 KiB canonical normalized snapshot"
+        string status "RUNNING | SUCCEEDED | FAILED"
+        string reliabilityTier "HIGH | MEDIUM | LOW | INVALID"
+        boolean hasMinorOptionalMetadataGaps
+        string knownRiskLevel "NONE_OBSERVED | LOW | MEDIUM | HIGH | CRITICAL"
+        string effectiveRiskLevel "LOW | MEDIUM | HIGH | CRITICAL | UNKNOWN"
+        string coverageStatus
+        string decisionOutcome "PASS | WARN | BLOCK"
         jsonb triggeredInvariants
-        jsonb optionalMetadataWarnings
-        jsonb explanations
-        jsonb recommendations
-        datetime decidedAt
+        jsonb rationale
+        datetime startedAt
+        datetime finishedAt
+    }
+
+    AssuranceDimensionResult {
+        uuid id PK
+        uuid scanId FK
+        uuid assuranceDecisionId FK
+        string dimension "D1_VALIDITY .. D7_FRESHNESS"
+        string applicability "APPLICABLE | NOT_APPLICABLE"
+        string status "PASS | WARN | FAIL | UNKNOWN"
+        boolean mandatory
+        jsonb reasonCodes
+        string explanation
+        jsonb metrics
     }
 ```
 

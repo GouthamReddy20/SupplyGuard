@@ -26,6 +26,19 @@ export const MAX_SNAPSHOT_BYTES = 512 * 1024; // 512 KiB
 export const MAX_REPO_EVIDENCE_BYTES = 5 * 1024 * 1024;
 export const P1_ASSURANCE_ADAPTER_VERSION = 'p1_assurance_adapter_v1';
 
+export const MAX_SNAPSHOT_RETRIES = 3;
+
+class SnapshotSbomSetChangedError extends Error {
+  constructor() {
+    super('SBOM set changed before assurance lock acquisition.');
+    this.name = 'SnapshotSbomSetChangedError';
+  }
+}
+
+export interface AssuranceServiceHooks {
+  readonly onBeforeAssuranceLock?: () => Promise<void>;
+}
+
 const CASE_INSENSITIVE_ECOSYSTEMS = new Set(['npm', 'nuget', 'composer', 'pypi']);
 
 export const P1_ASSURANCE_BASELINE_RULES = {
@@ -1441,6 +1454,7 @@ function toDto(row: {
 
 export function createAssuranceService(
   storage: ArtifactStorageService = defaultArtifactStorage,
+  hooks: AssuranceServiceHooks = {},
 ): AssuranceService {
   async function collectSnapshotInTx(
     tx: Prisma.TransactionClient,
@@ -1493,6 +1507,9 @@ export function createAssuranceService(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:LICENSE:' + scanId}))`;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:METADATA:' + scanId}))`;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase8:VULNERABILITY:' + scanId}))`;
+    if (hooks.onBeforeAssuranceLock) {
+      await hooks.onBeforeAssuranceLock();
+    }
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase9:ASSURANCE:' + scanId}))`;
 
     // Re-read authoritative scan state under locks
@@ -1526,6 +1543,14 @@ export function createAssuranceService(
     });
     if (!scan) {
       throw new HttpError(404, 'SCAN_NOT_FOUND', 'Scan not found.');
+    }
+
+    const lockedSbomIds = scan.sboms.map((s) => s.id).sort();
+    if (
+      lockedSbomIds.length !== sortedSbomIds.length ||
+      lockedSbomIds.some((id, idx) => id !== sortedSbomIds[idx])
+    ) {
+      throw new SnapshotSbomSetChangedError();
     }
 
     const dbPolicy =
@@ -1949,113 +1974,134 @@ export function createAssuranceService(
       }
 
       try {
-        return await prisma.$transaction(
-          async (tx) => {
-            const { snapshot, effectivePolicy } = await collectSnapshotInTx(
-              tx,
-              ownerId,
-              scanId,
-              evalRefAt,
-              preDownloadedRepoEvidence,
-            );
+        for (let attempt = 0; attempt < MAX_SNAPSHOT_RETRIES; attempt += 1) {
+          try {
+            return await prisma.$transaction(
+              async (tx) => {
+                const { snapshot, effectivePolicy } = await collectSnapshotInTx(
+                  tx,
+                  ownerId,
+                  scanId,
+                  evalRefAt,
+                  preDownloadedRepoEvidence,
+                );
 
-            const canonicalBytes = Buffer.byteLength(
-              canonicalizeJson(snapshot as unknown as JsonValue),
-              'utf8',
+                const canonicalBytes = Buffer.byteLength(
+                  canonicalizeJson(snapshot as unknown as JsonValue),
+                  'utf8',
+                );
+                if (canonicalBytes > MAX_SNAPSHOT_BYTES) {
+                  throw new HttpError(
+                    422,
+                    'SNAPSHOT_TOO_LARGE',
+                    `Assurance input snapshot (${canonicalBytes} bytes) exceeds maximum limit of ${MAX_SNAPSHOT_BYTES} bytes.`,
+                  );
+                }
+
+                const evaluated = evaluateAssuranceFromSnapshot(snapshot);
+
+                if (!forceReevaluate) {
+                  const latestSucc = await tx.assuranceDecision.findFirst({
+                    where: { scanId, status: 'SUCCEEDED' },
+                    orderBy: [{ finishedAt: 'desc' }, { id: 'desc' }],
+                    include: { dimensionResults: true },
+                  });
+                  if (
+                    latestSucc &&
+                    latestSucc.evidenceFingerprint === evaluated.evidenceFingerprint &&
+                    latestSucc.effectivePolicyHash === effectivePolicy.effectivePolicyHash &&
+                    latestSucc.algorithmVersion === ASSURANCE_ALGORITHM_VERSION
+                  ) {
+                    const prevRationale =
+                      latestSucc.rationale && typeof latestSucc.rationale === 'object'
+                        ? (latestSucc.rationale as Record<string, unknown>)
+                        : {};
+                    if (
+                      prevRationale.scanAgeStatus === evaluated.rationale.scanAgeStatus &&
+                      prevRationale.vulnDbAgeStatus === evaluated.rationale.vulnDbAgeStatus
+                    ) {
+                      return { decision: toDto(latestSucc), deduplicated: true };
+                    }
+                  }
+                }
+
+                const decisionId = randomUUID();
+                await tx.assuranceDecision.create({
+                  data: {
+                    id: decisionId,
+                    scanId,
+                    policyId: effectivePolicy.policyId,
+                    policyVersion: effectivePolicy.policyVersion,
+                    dbPolicyHash: effectivePolicy.dbPolicyHash,
+                    adapterVersion: effectivePolicy.adapterVersion,
+                    effectivePolicyHash: effectivePolicy.effectivePolicyHash,
+                    effectivePolicySnapshot:
+                      effectivePolicy.rules as unknown as Prisma.InputJsonValue,
+                    licensePolicyHash: effectivePolicy.licensePolicyHash,
+                    algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+                    evaluationReferenceAt: evalRefAt,
+                    status: 'RUNNING',
+                  },
+                });
+
+                await tx.assuranceDimensionResult.createMany({
+                  data: evaluated.dimensionResults.map((d) => ({
+                    id: randomUUID(),
+                    scanId,
+                    assuranceDecisionId: decisionId,
+                    dimension: d.dimension,
+                    applicability: d.applicability,
+                    status: d.status,
+                    mandatory: d.mandatory,
+                    reasonCodes: d.reasonCodes as unknown as Prisma.InputJsonValue,
+                    explanation: d.explanation,
+                    metrics: d.metrics as unknown as Prisma.InputJsonValue,
+                  })),
+                });
+
+                const finalized = await tx.assuranceDecision.update({
+                  where: { id: decisionId },
+                  data: {
+                    status: 'SUCCEEDED',
+                    evidenceFingerprint: evaluated.evidenceFingerprint,
+                    evaluationFingerprint: evaluated.evaluationFingerprint,
+                    inputSnapshot: snapshot as unknown as Prisma.InputJsonValue,
+                    reliabilityTier: evaluated.reliabilityTier,
+                    hasMinorOptionalMetadataGaps: evaluated.hasMinorOptionalMetadataGaps,
+                    knownRiskLevel: evaluated.knownRiskLevel,
+                    effectiveRiskLevel: evaluated.effectiveRiskLevel,
+                    coverageStatus: evaluated.coverageStatus,
+                    decisionOutcome: evaluated.decisionOutcome,
+                    triggeredInvariants:
+                      evaluated.triggeredInvariants as unknown as Prisma.InputJsonValue,
+                    rationale: evaluated.rationale as unknown as Prisma.InputJsonValue,
+                    finishedAt: new Date(),
+                  },
+                  include: { dimensionResults: true },
+                });
+
+                return { decision: toDto(finalized), deduplicated: false };
+              },
+              { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
             );
-            if (canonicalBytes > MAX_SNAPSHOT_BYTES) {
+          } catch (innerErr) {
+            if (
+              innerErr instanceof SnapshotSbomSetChangedError &&
+              attempt + 1 < MAX_SNAPSHOT_RETRIES
+            ) {
+              continue;
+            }
+            if (innerErr instanceof SnapshotSbomSetChangedError) {
               throw new HttpError(
-                422,
-                'SNAPSHOT_TOO_LARGE',
-                `Assurance input snapshot (${canonicalBytes} bytes) exceeds maximum limit of ${MAX_SNAPSHOT_BYTES} bytes.`,
+                409,
+                'SNAPSHOT_CONFLICT',
+                'Scan evidence changed concurrently during assurance evaluation; please retry.',
               );
             }
-
-            const evaluated = evaluateAssuranceFromSnapshot(snapshot);
-
-            if (!forceReevaluate) {
-              const latestSucc = await tx.assuranceDecision.findFirst({
-                where: { scanId, status: 'SUCCEEDED' },
-                orderBy: [{ finishedAt: 'desc' }, { id: 'desc' }],
-                include: { dimensionResults: true },
-              });
-              if (
-                latestSucc &&
-                latestSucc.evidenceFingerprint === evaluated.evidenceFingerprint &&
-                latestSucc.effectivePolicyHash === effectivePolicy.effectivePolicyHash &&
-                latestSucc.algorithmVersion === ASSURANCE_ALGORITHM_VERSION
-              ) {
-                const prevRationale =
-                  latestSucc.rationale && typeof latestSucc.rationale === 'object'
-                    ? (latestSucc.rationale as Record<string, unknown>)
-                    : {};
-                if (
-                  prevRationale.scanAgeStatus === evaluated.rationale.scanAgeStatus &&
-                  prevRationale.vulnDbAgeStatus === evaluated.rationale.vulnDbAgeStatus
-                ) {
-                  return { decision: toDto(latestSucc), deduplicated: true };
-                }
-              }
-            }
-
-            const decisionId = randomUUID();
-            await tx.assuranceDecision.create({
-              data: {
-                id: decisionId,
-                scanId,
-                policyId: effectivePolicy.policyId,
-                policyVersion: effectivePolicy.policyVersion,
-                dbPolicyHash: effectivePolicy.dbPolicyHash,
-                adapterVersion: effectivePolicy.adapterVersion,
-                effectivePolicyHash: effectivePolicy.effectivePolicyHash,
-                effectivePolicySnapshot: effectivePolicy.rules as unknown as Prisma.InputJsonValue,
-                licensePolicyHash: effectivePolicy.licensePolicyHash,
-                algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
-                evaluationReferenceAt: evalRefAt,
-                status: 'RUNNING',
-              },
-            });
-
-            await tx.assuranceDimensionResult.createMany({
-              data: evaluated.dimensionResults.map((d) => ({
-                id: randomUUID(),
-                scanId,
-                assuranceDecisionId: decisionId,
-                dimension: d.dimension,
-                applicability: d.applicability,
-                status: d.status,
-                mandatory: d.mandatory,
-                reasonCodes: d.reasonCodes as unknown as Prisma.InputJsonValue,
-                explanation: d.explanation,
-                metrics: d.metrics as unknown as Prisma.InputJsonValue,
-              })),
-            });
-
-            const finalized = await tx.assuranceDecision.update({
-              where: { id: decisionId },
-              data: {
-                status: 'SUCCEEDED',
-                evidenceFingerprint: evaluated.evidenceFingerprint,
-                evaluationFingerprint: evaluated.evaluationFingerprint,
-                inputSnapshot: snapshot as unknown as Prisma.InputJsonValue,
-                reliabilityTier: evaluated.reliabilityTier,
-                hasMinorOptionalMetadataGaps: evaluated.hasMinorOptionalMetadataGaps,
-                knownRiskLevel: evaluated.knownRiskLevel,
-                effectiveRiskLevel: evaluated.effectiveRiskLevel,
-                coverageStatus: evaluated.coverageStatus,
-                decisionOutcome: evaluated.decisionOutcome,
-                triggeredInvariants:
-                  evaluated.triggeredInvariants as unknown as Prisma.InputJsonValue,
-                rationale: evaluated.rationale as unknown as Prisma.InputJsonValue,
-                finishedAt: new Date(),
-              },
-              include: { dimensionResults: true },
-            });
-
-            return { decision: toDto(finalized), deduplicated: false };
-          },
-          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
-        );
+            throw innerErr;
+          }
+        }
+        throw new HttpError(409, 'SNAPSHOT_CONFLICT', 'Assurance evaluation retry limit exceeded.');
       } catch (err) {
         const errorCode = err instanceof HttpError ? err.code : 'ASSURANCE_EVALUATION_FAILED';
         const errorMessage =

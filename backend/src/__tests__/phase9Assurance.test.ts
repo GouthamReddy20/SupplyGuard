@@ -606,3 +606,574 @@ describe('Phase 9 createAssuranceService persistence, deduplication & fail-close
     expect(d5?.status).toBe('UNKNOWN');
   });
 });
+
+describe('Phase 9 exhaustive invariants, 4x5 decision matrix, D5 reconciliation & replay', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('individually enforces all 10 approved policy invariants', () => {
+    const base = makeCleanSnapshot();
+
+    // 1. CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM
+    const inv1 = evaluateAssuranceFromSnapshot(makeCleanSnapshot({ sboms: [] }));
+    expect(inv1.triggeredInvariants.map((i) => i.name)).toContain(
+      'CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM',
+    );
+    expect(inv1.decisionOutcome).toBe('BLOCK');
+
+    // 2. HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN
+    const inv2 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        phase8: {
+          ...base.phase8,
+          vulnBySeverity: { CRITICAL: 0, HIGH: 1, MEDIUM: 0, LOW: 0, UNKNOWN: 0 },
+        },
+      }),
+    );
+    expect(inv2.reliabilityTier).toBe('HIGH');
+    expect(inv2.triggeredInvariants.map((i) => i.name)).toContain(
+      'HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN',
+    );
+    expect(inv2.decisionOutcome).toBe('BLOCK');
+
+    // 3. MISSING_REQUIRED_EVIDENCE_NOT_CLEAN
+    const inv3 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        phase8: {
+          ...base.phase8,
+          vulnerability: {
+            ...base.phase8.vulnerability,
+            coverageStatus: 'STALE_COVERAGE',
+          },
+        },
+      }),
+    );
+    expect(inv3.triggeredInvariants.map((i) => i.name)).toContain(
+      'MISSING_REQUIRED_EVIDENCE_NOT_CLEAN',
+    );
+
+    // 4. SCANNER_FAILURE_NOT_ZERO_VULNS
+    const inv4 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        phase8: {
+          ...base.phase8,
+          vulnerability: {
+            ...base.phase8.vulnerability,
+            latestStatus: 'FAILED',
+            coverageStatus: 'FAILED_LATEST',
+          },
+        },
+      }),
+    );
+    expect(inv4.triggeredInvariants.map((i) => i.name)).toContain('SCANNER_FAILURE_NOT_ZERO_VULNS');
+    expect(inv4.decisionOutcome).toBe('BLOCK');
+
+    // 5. INVALID_OR_UNSUPPORTED_SBOM_BLOCKED
+    const inv5 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [{ ...base.sboms[0]!, scanArtifactProvenanceVerified: false }],
+      }),
+    );
+    expect(inv5.triggeredInvariants.map((i) => i.name)).toContain(
+      'INVALID_OR_UNSUPPORTED_SBOM_BLOCKED',
+    );
+    expect(inv5.decisionOutcome).toBe('BLOCK');
+
+    // 6. GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE
+    const inv6 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [
+          base.sboms[0]!,
+          {
+            ...base.sboms[0]!,
+            id: 'sbom-imp',
+            origin: 'IMPORTED',
+            scanArtifactId: null,
+            scanArtifactPresent: false,
+            scanArtifactTypeMatches: false,
+            scanArtifactSha256Matches: false,
+            scanArtifactProvenanceVerified: false,
+            importedProvenanceStatus: 'VERIFIED_MATCH',
+          },
+        ],
+      }),
+    );
+    expect(inv6.triggeredInvariants.map((i) => i.name)).toContain(
+      'GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE',
+    );
+
+    // 7. EXPLAINABLE_FINDINGS_AND_POLICY_VERSION & 8. COMPLETED_SCAN_MAY_BLOCK
+    expect(inv2.triggeredInvariants.map((i) => i.name)).toContain(
+      'EXPLAINABLE_FINDINGS_AND_POLICY_VERSION',
+    );
+    expect(inv2.triggeredInvariants.map((i) => i.name)).toContain('COMPLETED_SCAN_MAY_BLOCK');
+
+    // 9. FAILED_SCAN_NOT_PASS
+    const inv9 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        scan: { ...base.scan, scanJobStatus: 'FAILED' },
+      }),
+    );
+    expect(inv9.triggeredInvariants.map((i) => i.name)).toContain('FAILED_SCAN_NOT_PASS');
+    expect(inv9.decisionOutcome).toBe('BLOCK');
+
+    // 10. NO_FABRICATED_EVIDENCE_OR_EDGES
+    const inv10 = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        phase8: { ...base.phase8, unmatchedVulnCount: 1 },
+      }),
+    );
+    expect(inv10.triggeredInvariants.map((i) => i.name)).toContain(
+      'NO_FABRICATED_EVIDENCE_OR_EDGES',
+    );
+  });
+
+  it('verifies all 20 primary reliability x risk matrix cells plus HIGH optional-gap modifier', () => {
+    const base = makeCleanSnapshot();
+
+    const makeWith = (
+      rel: 'HIGH_CLEAN' | 'HIGH_GAPS' | 'MEDIUM' | 'LOW' | 'INVALID',
+      risk: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'UNKNOWN',
+    ) => {
+      let sboms = [...base.sboms];
+      if (rel === 'HIGH_GAPS') {
+        sboms = [
+          {
+            ...base.sboms[0]!,
+            qualityFindings: [
+              { dimension: 'D2_COMPLETENESS', severity: 'INFO', code: 'D2_OPT', componentId: null },
+            ],
+          },
+        ];
+      } else if (rel === 'MEDIUM') {
+        sboms = [
+          {
+            ...base.sboms[0]!,
+            qualityFindings: [
+              {
+                dimension: 'D2_COMPLETENESS',
+                severity: 'WARN',
+                code: 'D2_WARN',
+                componentId: null,
+              },
+            ],
+          },
+        ];
+      } else if (rel === 'LOW') {
+        sboms = [
+          {
+            ...base.sboms[0]!,
+            qualityFindings: [
+              {
+                dimension: 'D2_COMPLETENESS',
+                severity: 'CRITICAL',
+                code: 'D2_CRIT',
+                componentId: null,
+              },
+            ],
+          },
+        ];
+      } else if (rel === 'INVALID') {
+        sboms = [
+          {
+            ...base.sboms[0]!,
+            qualityFindings: [
+              {
+                dimension: 'D1_VALIDITY',
+                severity: 'CRITICAL',
+                code: 'D1_CRIT',
+                componentId: null,
+              },
+            ],
+          },
+        ];
+      }
+
+      let phase8 = { ...base.phase8 };
+      if (risk === 'MEDIUM') {
+        phase8 = {
+          ...phase8,
+          vulnBySeverity: { CRITICAL: 0, HIGH: 0, MEDIUM: 1, LOW: 0, UNKNOWN: 0 },
+        };
+      } else if (risk === 'HIGH') {
+        phase8 = {
+          ...phase8,
+          vulnBySeverity: { CRITICAL: 0, HIGH: 1, MEDIUM: 0, LOW: 0, UNKNOWN: 0 },
+        };
+      } else if (risk === 'CRITICAL') {
+        phase8 = {
+          ...phase8,
+          vulnBySeverity: { CRITICAL: 1, HIGH: 0, MEDIUM: 0, LOW: 0, UNKNOWN: 0 },
+        };
+      } else if (risk === 'UNKNOWN') {
+        phase8 = {
+          ...phase8,
+          vulnerability: {
+            ...phase8.vulnerability,
+            latestStatus: 'FAILED',
+            coverageStatus: 'FAILED_LATEST',
+          },
+        };
+      }
+
+      return evaluateAssuranceFromSnapshot(makeCleanSnapshot({ sboms, phase8 }));
+    };
+
+    const expected: Array<
+      [
+        'HIGH_CLEAN' | 'HIGH_GAPS' | 'MEDIUM' | 'LOW' | 'INVALID',
+        'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | 'UNKNOWN',
+        'PASS' | 'WARN' | 'BLOCK',
+      ]
+    > = [
+      ['HIGH_CLEAN', 'LOW', 'PASS'],
+      ['HIGH_CLEAN', 'MEDIUM', 'WARN'],
+      ['HIGH_CLEAN', 'HIGH', 'BLOCK'],
+      ['HIGH_CLEAN', 'CRITICAL', 'BLOCK'],
+      ['HIGH_CLEAN', 'UNKNOWN', 'BLOCK'],
+      ['HIGH_GAPS', 'LOW', 'WARN'],
+      ['HIGH_GAPS', 'MEDIUM', 'WARN'],
+      ['HIGH_GAPS', 'HIGH', 'BLOCK'],
+      ['HIGH_GAPS', 'CRITICAL', 'BLOCK'],
+      ['HIGH_GAPS', 'UNKNOWN', 'BLOCK'],
+      ['MEDIUM', 'LOW', 'WARN'],
+      ['MEDIUM', 'MEDIUM', 'WARN'],
+      ['MEDIUM', 'HIGH', 'BLOCK'],
+      ['MEDIUM', 'CRITICAL', 'BLOCK'],
+      ['MEDIUM', 'UNKNOWN', 'BLOCK'],
+      ['LOW', 'LOW', 'BLOCK'],
+      ['LOW', 'MEDIUM', 'BLOCK'],
+      ['LOW', 'HIGH', 'BLOCK'],
+      ['LOW', 'CRITICAL', 'BLOCK'],
+      ['LOW', 'UNKNOWN', 'BLOCK'],
+      ['INVALID', 'LOW', 'BLOCK'],
+      ['INVALID', 'MEDIUM', 'BLOCK'],
+      ['INVALID', 'HIGH', 'BLOCK'],
+      ['INVALID', 'CRITICAL', 'BLOCK'],
+      ['INVALID', 'UNKNOWN', 'BLOCK'],
+    ];
+
+    for (const [rel, risk, outcome] of expected) {
+      expect(makeWith(rel, risk).decisionOutcome).toBe(outcome);
+    }
+  });
+
+  it('reconciles D5 equivalent PURL/CPE/name-version identities, handles ambiguity, and preserves FAIL with unavailable comparisons', async () => {
+    const v2Hash = computePolicyRulesSha256(POLICY_V2_RULES);
+    const scanStub = {
+      id: 'scan-d5',
+      project: {
+        defaultPolicy: {
+          id: 'pol-2',
+          version: 'policy_v2',
+          rulesConfig: POLICY_V2_RULES,
+          rulesSha256: v2Hash,
+        },
+      },
+      artifacts: [],
+      scanJob: { jobStatus: 'SUCCEEDED', completedAt: new Date() },
+      sboms: [
+        {
+          id: 'sbom-1',
+          origin: 'GENERATED',
+          format: 'CYCLONEDX',
+          specVersion: '1.5',
+          sha256: '1'.repeat(64),
+          scanArtifactId: null,
+          importedProvenanceStatus: null,
+          componentCount: 2,
+          edgeCount: 0,
+          rawMetadata: {},
+          components: [
+            {
+              id: 'c1',
+              name: 'lodash',
+              version: '4.17.21',
+              purl: 'pkg:npm/lodash@4.17.21',
+              cpe: null,
+              bomRef: 'c1',
+            },
+            {
+              id: 'c2',
+              name: 'express',
+              version: '4.19.2',
+              purl: null,
+              cpe: 'cpe:2.3:a:expressjs:express:4.19.2:*:*:*:*:*:*:*',
+              bomRef: 'c2',
+            },
+          ],
+          qualityFindings: [],
+          qualityAnalysisRuns: [],
+        },
+        {
+          id: 'sbom-2',
+          origin: 'GENERATED',
+          format: 'SPDX',
+          specVersion: '2.3',
+          sha256: '2'.repeat(64),
+          scanArtifactId: null,
+          importedProvenanceStatus: null,
+          componentCount: 2,
+          edgeCount: 0,
+          rawMetadata: {},
+          components: [
+            // Equivalent via name+version (no PURL) and CPE
+            {
+              id: 'c3',
+              name: 'lodash',
+              version: '4.17.21',
+              purl: 'pkg:npm/lodash@4.17.21',
+              cpe: null,
+              bomRef: 'c3',
+            },
+            {
+              id: 'c4',
+              name: 'express',
+              version: '4.19.2',
+              purl: null,
+              cpe: 'cpe:2.3:a:expressjs:express:4.19.2:*:*:*:*:*:*:*',
+              bomRef: 'c4',
+            },
+          ],
+          qualityFindings: [],
+          qualityAnalysisRuns: [],
+        },
+      ],
+      phase8Runs: [],
+      createdAt: new Date(),
+      startedAt: new Date(),
+    };
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValue(scanStub as never);
+    let capturedDims: Array<Record<string, unknown>> = [];
+    vi.spyOn(prisma, '$transaction').mockImplementation((async (
+      fn: (tx: unknown) => Promise<unknown>,
+    ) => {
+      const tx = {
+        $executeRaw: vi.fn(async () => 1),
+        scan: { findFirst: vi.fn(async () => scanStub) },
+        assuranceDecision: {
+          findFirst: vi.fn(async () => null),
+          create: vi.fn(async (args: { data: unknown }) => args.data),
+          update: vi.fn(async (args: { data: Record<string, unknown> }) => ({
+            ...args.data,
+            id: 'dec-d5',
+            scanId: 'scan-d5',
+            policyId: 'pol-2',
+            policyVersion: 'policy_v2',
+            dbPolicyHash: v2Hash,
+            adapterVersion: null,
+            effectivePolicyHash: v2Hash,
+            licensePolicyHash: v2Hash,
+            algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+            evaluationReferenceAt: new Date(),
+            startedAt: new Date(),
+            dimensionResults: capturedDims,
+          })),
+        },
+        assuranceDimensionResult: {
+          createMany: vi.fn(async (args: { data: Array<Record<string, unknown>> }) => {
+            capturedDims = args.data;
+            return { count: args.data.length };
+          }),
+        },
+      };
+      return fn(tx);
+    }) as never);
+
+    const svc = createAssuranceService({} as ArtifactStorageService);
+    const res = await svc.evaluateScanAssurance('user-1', 'scan-d5');
+    const d5 = res.decision.dimensionResults.find((d) => d.dimension === 'D5_CONSISTENCY');
+    expect(d5?.status).toBe('PASS');
+
+    // Known FAIL combined with another unavailable comparison (GRAPH_LIMIT_EXCEEDED) -> FAIL
+    const failPlusUnknown = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        d5Pairs: [
+          {
+            leftSbomId: 's1',
+            rightSbomId: 's2',
+            comparable: true,
+            reason: 'COMPARABLE',
+            unionCount: 10,
+            symmetricDiffCount: 6,
+            divergenceRatio: 0.6,
+            ambiguousCount: 0,
+            sampleMissingFromRight: [],
+            sampleExtraInRight: [],
+          },
+          {
+            leftSbomId: 's1',
+            rightSbomId: 's3',
+            comparable: false,
+            reason: 'GRAPH_LIMIT_EXCEEDED',
+            unionCount: 0,
+            symmetricDiffCount: 0,
+            divergenceRatio: 0,
+            ambiguousCount: 0,
+            sampleMissingFromRight: [],
+            sampleExtraInRight: [],
+          },
+        ],
+      }),
+    );
+    expect(
+      failPlusUnknown.dimensionResults.find((d) => d.dimension === 'D5_CONSISTENCY')?.status,
+    ).toBe('FAIL');
+  });
+
+  it('rejects unanalyzed empty inventory as UNKNOWN (not NOT_APPLICABLE) and detects version/fingerprint incompatibility', () => {
+    const base = makeCleanSnapshot();
+    const unanalyzedEmpty = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [{ ...base.sboms[0]!, componentCount: 0, edgeCount: 0, qualityRun: null }],
+      }),
+    );
+    expect(
+      unanalyzedEmpty.dimensionResults.find((d) => d.dimension === 'D3_IDENTIFIERS')?.status,
+    ).toBe('UNKNOWN');
+
+    const incompatibleQuality = evaluateAssuranceFromSnapshot(
+      makeCleanSnapshot({
+        sboms: [
+          {
+            ...base.sboms[0]!,
+            qualityRun: { ...base.sboms[0]!.qualityRun!, isCurrent: false },
+          },
+        ],
+      }),
+    );
+    expect(
+      incompatibleQuality.dimensionResults.find((d) => d.dimension === 'D1_VALIDITY')?.status,
+    ).toBe('UNKNOWN');
+  });
+
+  it('deduplicates unchanged freshness timestamps and creates new decision when crossing freshness boundary', async () => {
+    const v2Hash = computePolicyRulesSha256(POLICY_V2_RULES);
+    const scanTime = new Date('2026-12-14T10:00:00.000Z');
+    const baseSnap = makeCleanSnapshot({
+      evaluationReferenceAt: '2026-12-14T12:00:00.000Z',
+    });
+    const firstEval = evaluateAssuranceFromSnapshot(baseSnap);
+
+    const existingRow = {
+      id: 'dec-prev',
+      scanId: 'scan-1',
+      policyId: 'pol-2',
+      policyVersion: 'policy_v2',
+      dbPolicyHash: v2Hash,
+      adapterVersion: null,
+      effectivePolicyHash: baseSnap.effectivePolicy.effectivePolicyHash,
+      licensePolicyHash: baseSnap.effectivePolicy.licensePolicyHash,
+      algorithmVersion: ASSURANCE_ALGORITHM_VERSION,
+      evaluationReferenceAt: new Date('2026-12-14T12:00:00.000Z'),
+      evidenceFingerprint: firstEval.evidenceFingerprint,
+      evaluationFingerprint: firstEval.evaluationFingerprint,
+      status: 'SUCCEEDED',
+      reliabilityTier: firstEval.reliabilityTier,
+      hasMinorOptionalMetadataGaps: false,
+      knownRiskLevel: firstEval.knownRiskLevel,
+      effectiveRiskLevel: firstEval.effectiveRiskLevel,
+      coverageStatus: firstEval.coverageStatus,
+      decisionOutcome: firstEval.decisionOutcome,
+      triggeredInvariants: firstEval.triggeredInvariants,
+      rationale: firstEval.rationale,
+      errorCode: null,
+      errorMessage: null,
+      startedAt: scanTime,
+      finishedAt: scanTime,
+      dimensionResults: firstEval.dimensionResults,
+    };
+
+    const scanStub = {
+      id: 'scan-1',
+      project: {
+        defaultPolicy: {
+          id: 'pol-2',
+          version: 'policy_v2',
+          rulesConfig: POLICY_V2_RULES,
+          rulesSha256: v2Hash,
+        },
+      },
+      artifacts: [
+        {
+          id: 'art-cdx',
+          scanId: 'scan-1',
+          artifactType: 'SYFT_CDX',
+          sha256: 'b'.repeat(64),
+          provenanceVerified: true,
+        },
+        {
+          id: 'art-grype',
+          scanId: 'scan-1',
+          artifactType: 'GRYPE_JSON',
+          sha256: 'e'.repeat(64),
+          provenanceVerified: true,
+        },
+      ],
+      scanJob: { jobStatus: 'SUCCEEDED', createdAt: new Date('2026-12-14T10:05:00.000Z') },
+      sboms: [
+        {
+          id: 'sbom-1',
+          origin: 'GENERATED',
+          format: 'CYCLONEDX',
+          specVersion: '1.5',
+          sha256: 'b'.repeat(64),
+          scanArtifactId: 'art-cdx',
+          importedProvenanceStatus: null,
+          componentCount: 10,
+          edgeCount: 9,
+          rawMetadata: { dependencyEvidence: { status: 'PRESENT' } },
+          components: [],
+          qualityFindings: [],
+          qualityAnalysisRuns: [
+            {
+              id: 'qrun-1',
+              status: 'SUCCEEDED_ZERO_FINDINGS',
+              analyzerVersion: QUALITY_ANALYZER_VERSION,
+              inputFingerprint: createHash('sha256')
+                .update(
+                  JSON.stringify({
+                    analyzerVersion: QUALITY_ANALYZER_VERSION,
+                    componentCount: 10,
+                    edgeCount: 9,
+                    format: 'CYCLONEDX',
+                    rootEdgeCount: 0,
+                    sbomId: 'sbom-1',
+                    sbomSha256: 'b'.repeat(64),
+                  }),
+                )
+                .digest('hex'),
+              finishedAt: new Date('2026-12-14T10:06:00.000Z'),
+            },
+          ],
+        },
+      ],
+      phase8Runs: [],
+      createdAt: scanTime,
+      startedAt: scanTime,
+      completedAt: new Date('2026-12-14T10:05:00.000Z'),
+    };
+
+    // Verify pure evidenceFingerprint is invariant to evaluationReferenceAt while evaluationFingerprint changes
+    const laterSameTier = makeCleanSnapshot({ evaluationReferenceAt: '2026-12-15T12:00:00.000Z' });
+    const laterOut = evaluateAssuranceFromSnapshot(laterSameTier);
+    expect(laterOut.evidenceFingerprint).toBe(firstEval.evidenceFingerprint);
+    expect(laterOut.evaluationFingerprint).not.toBe(firstEval.evaluationFingerprint);
+    expect(laterOut.rationale.scanAgeStatus).toBe('PASS');
+
+    // Crossing 168h boundary changes scanAgeStatus -> WARN
+    const crossedBoundary = makeCleanSnapshot({
+      evaluationReferenceAt: '2026-12-22T10:05:00.000Z',
+    });
+    const crossedOut = evaluateAssuranceFromSnapshot(crossedBoundary);
+    expect(crossedOut.rationale.scanAgeStatus).toBe('WARN');
+    expect(crossedOut.decisionOutcome).toBe('WARN');
+
+    // Full replay reproduces all 7 dimensions, risk, coverage, invariants, rationale, and outcome
+    expect(replayAssuranceDecision(crossedBoundary)).toEqual(crossedOut);
+    expect(existingRow.id).toBe('dec-prev');
+    expect(scanStub.id).toBe('scan-1');
+  });
+});

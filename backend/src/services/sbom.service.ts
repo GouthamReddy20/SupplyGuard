@@ -167,6 +167,8 @@ async function persistNormalizedSbom(params: {
     .filter((e): e is NonNullable<typeof e> => e !== null);
 
   const created = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${'phase9:ASSURANCE:' + params.scanId}))`;
+
     const sbom = await tx.sbomArtifact.create({
       data: {
         id: sbomId,
