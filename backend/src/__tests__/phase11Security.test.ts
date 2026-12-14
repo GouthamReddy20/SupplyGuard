@@ -130,13 +130,42 @@ describe('Phase 11 HTTP Rate Limiting & Resource Protection', () => {
     expect(afterExpiry.status).toBe(200);
   });
 
-  it('strictly enforces MAX_BUCKETS = 10,000 capacity even when all existing entries remain active', () => {
-    const store = new BoundedRateLimitStore({ maxRequests: 10, maxBuckets: 10_000 });
-    for (let i = 0; i < 10_500; i++) {
+  it('strictly enforces MAX_BUCKETS = 10,000 capacity without evicting active quotas or resetting rate limits', () => {
+    let now = 1_000_000;
+    const store = new BoundedRateLimitStore({
+      maxRequests: 10,
+      maxBuckets: 10_000,
+      nowFn: () => now,
+    });
+
+    // Exhaust quota for user:attacker
+    for (let i = 0; i < 10; i++) {
+      expect(store.consume('user:attacker').allowed).toBe(true);
+    }
+    expect(store.consume('user:attacker').allowed).toBe(false);
+
+    // Fill remaining 9,999 active buckets
+    for (let i = 0; i < 9_999; i++) {
       const d = store.consume(`user:u-${i}`);
       expect(d.allowed).toBe(true);
     }
     expect(store.size).toBe(10_000);
+
+    // Additional keys fail closed without evicting active buckets
+    for (let i = 9_999; i < 10_500; i++) {
+      const d = store.consume(`user:u-${i}`);
+      expect(d.allowed).toBe(false);
+      expect(d.retryAfterSeconds).toBeGreaterThanOrEqual(1);
+    }
+    expect(store.size).toBe(10_000);
+
+    // Active exhausted quota for user:attacker was NOT reset
+    expect(store.consume('user:attacker').allowed).toBe(false);
+
+    // Once active window expires, expired entries are swept and new keys succeed
+    now += 61_000;
+    expect(store.consume('user:new-after-expiry').allowed).toBe(true);
+    expect(store.consume('user:attacker').allowed).toBe(true);
   });
 });
 

@@ -479,7 +479,7 @@ Evidence Reliability and Security Risk are evaluated **completely independently*
 
 - **Deterministic Dependency Resolution (`jsdom@29.1.1`):** Pinned `jsdom` to `29.1.1` in root and `frontend/package.json` (`Node >= 22.13.0` compatible) so standard `npm ci` with normal lifecycle scripts completes without OneDrive/junction workarounds.
 - **Bounded HTTP Rate Limiting (`backend/src/middleware/rateLimit.ts`):**
-  - `BoundedRateLimitStore` (`MAX_RATE_LIMIT_BUCKETS = 10_000`, expired-bucket sweep + oldest-entry eviction).
+  - `BoundedRateLimitStore` (`MAX_RATE_LIMIT_BUCKETS = 10_000`, expired-bucket sweep + fail-closed saturation protection so active quotas are never evicted or reset when all `10,000` slots are occupied).
   - Unauthenticated / invalid-token requests: `60/min` per socket IP (`trust proxy = false`, spoofed `X-Forwarded-For` ignored).
   - Authenticated general endpoints: `120/min` per verified `user:<id>`.
   - Authenticated expensive endpoints (`POST /analyze/*`, `POST /assurance/evaluate`, `GET /assurance/latest`, `GET /assurance/*/report`, `GET /dashboard/overview`): `20/min` per verified `user:<id>`.
@@ -508,4 +508,5 @@ Evidence Reliability and Security Risk are evaluated **completely independently*
 |---|---|---|---|
 | `P11-F1` | `express.json({ limit: '1mb' })` `PayloadTooLargeError` (`entity.too.large`) returned HTTP `500` instead of `413` | Medium | **Fixed** in `backend/src/middleware/errorHandler.ts` (`413 PAYLOAD_TOO_LARGE`), verified by `phase11Security.test.ts` |
 | `P11-F2` | `jsdom@31.0.1` transitive peer/engine incompatibility caused `npm ci` failures on `Node v22.19.0` | Medium | **Fixed** by pinning `jsdom@29.1.1` in `package.json` + `frontend/package.json` + `package-lock.json` |
-| `P11-F3` | `npm audit` / `npm audit --omit=dev` reports 4 high-severity advisories (`prisma@6.19.3`, `@prisma/config`, `deepmerge-ts`, `effect`) via `prisma` CLI / `@prisma/client` `peerOptional` | Low (CLI-only, never invoked at Express runtime; fix requires breaking `prisma@7`) | **Approved Deferral** to Phase 13 deployment/packaging |
+| `P11-F3` | `npm audit` / `npm audit --omit=dev` reports 4 high-severity advisories (`prisma@6.19.3`, `@prisma/config`, `deepmerge-ts`, `effect`) via `@prisma/client` `peerOptional prisma@"*"` | Low (CLI-only, never invoked at Express runtime; fix requires breaking `prisma@7`) | **Approved Deferral** to Phase 13 deployment/packaging (compensating control: only committed SQL migrations run under operator/CI control) |
+| `P11-F4` | `BoundedRateLimitStore.evictForCapacity` evicted oldest active bucket when `size >= 10,000`, which could reset active exhausted quotas under key-flooding | Medium | **Fixed** in `backend/src/middleware/rateLimit.ts` (sweeps expired entries, then fails closed for new keys when all `10,000` buckets are active), verified by `phase11Security.test.ts` |

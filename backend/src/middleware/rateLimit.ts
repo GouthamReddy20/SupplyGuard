@@ -93,7 +93,17 @@ export class BoundedRateLimitStore {
     }
 
     if (this.buckets.size >= this.maxBuckets) {
-      this.evictForCapacity(now);
+      this.sweepExpired(now);
+    }
+
+    if (this.buckets.size >= this.maxBuckets) {
+      // Fail closed for new keys when all maxBuckets slots are occupied by active
+      // windows so flooding cannot evict/reset active quotas or bypass rate limits.
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: this.computeSaturationRetryAfterSeconds(now),
+      };
     }
 
     const entry: BucketEntry = { count: 1, resetAt: now + this.windowMs };
@@ -106,7 +116,7 @@ export class BoundedRateLimitStore {
     };
   }
 
-  private evictForCapacity(now: number): void {
+  private sweepExpired(now: number): void {
     let checked = 0;
     for (const [k, v] of this.buckets) {
       if (v.resetAt <= now) {
@@ -117,11 +127,16 @@ export class BoundedRateLimitStore {
         return;
       }
     }
-    while (this.buckets.size >= this.maxBuckets) {
-      const oldestKey = this.buckets.keys().next().value;
-      if (oldestKey === undefined) break;
-      this.buckets.delete(oldestKey);
+  }
+
+  private computeSaturationRetryAfterSeconds(now: number): number {
+    let earliestReset = now + this.windowMs;
+    for (const v of this.buckets.values()) {
+      if (v.resetAt < earliestReset) {
+        earliestReset = v.resetAt;
+      }
     }
+    return Math.max(1, Math.ceil((earliestReset - now) / 1000));
   }
 }
 
