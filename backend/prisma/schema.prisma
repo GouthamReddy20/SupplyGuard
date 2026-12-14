@@ -90,6 +90,7 @@ model Scan {
   scanJob   ScanJob?
   artifacts ScanArtifact[]
   sboms     SbomArtifact[]
+  qualityFindings QualityFinding[]
 
   @@unique([projectId, idempotencyKey])
   @@index([projectId, createdAt(sort: Desc)])
@@ -199,8 +200,10 @@ model SbomArtifact {
   scanArtifact ScanArtifact?    @relation(fields: [scanId, scanArtifactId], references: [scanId, id], onDelete: NoAction)
   components   Component[]
   edges        DependencyEdge[]
+  qualityFindings QualityFinding[]
 
   @@unique([scanId, origin, format, sha256])
+  @@unique([scanId, id])
   @@index([scanId])
 }
 
@@ -223,6 +226,7 @@ model Component {
   sbomArtifact SbomArtifact     @relation(fields: [sbomArtifactId], references: [id], onDelete: Cascade)
   parentEdges  DependencyEdge[] @relation("EdgeParent")
   childEdges   DependencyEdge[] @relation("EdgeChild")
+  qualityFindings QualityFinding[]
 
   @@unique([sbomArtifactId, id])
   @@index([sbomArtifactId])
@@ -243,4 +247,43 @@ model DependencyEdge {
 
   @@unique([sbomArtifactId, parentComponentId, childComponentId])
   @@index([sbomArtifactId])
+}
+
+enum QualityDimension {
+  D1_VALIDITY
+  D2_COMPLETENESS
+  D3_IDENTIFIERS
+  D4_GRAPH
+  D5_CONSISTENCY
+  D6_PROVENANCE
+  D7_FRESHNESS
+}
+
+enum FindingSeverity {
+  INFO
+  WARN
+  CRITICAL
+}
+
+model QualityFinding {
+  id             String           @id @default(uuid()) @db.Uuid
+  scanId         String           @db.Uuid
+  sbomArtifactId String?          @db.Uuid
+  componentId    String?          @db.Uuid
+  dimension      QualityDimension
+  severity       FindingSeverity
+  code           String
+  message        String
+  details        Json?            @db.JsonB
+  findingKey     String
+  createdAt      DateTime         @default(now())
+
+  scan         Scan          @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  sbomArtifact SbomArtifact? @relation(fields: [scanId, sbomArtifactId], references: [scanId, id], onDelete: Cascade)
+  component    Component?    @relation(fields: [sbomArtifactId, componentId], references: [sbomArtifactId, id], onDelete: Cascade)
+
+  @@unique([scanId, findingKey])
+  @@index([scanId])
+  @@index([sbomArtifactId, dimension])
+  @@index([componentId])
 }

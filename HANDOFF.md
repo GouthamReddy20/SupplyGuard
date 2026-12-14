@@ -39,8 +39,10 @@
 
 4. **Phase 6 (SBOM Generation, Import & Validation):** Deployed `20261211000003_add_sbom_models_phase6` (`SbomArtifact`, `Component`, `DependencyEdge` with composite same-SBOM and same-scan FKs + RLS), implemented `sbom.validator.ts`, `sbom.service.ts`, `sboms.route.ts`, and `ScanSbomPanel.tsx` (`GENERATED` vs `IMPORTED`, CycloneDX `1.4–1.6` & SPDX `2.2–2.3`, isolated per-attempt storage keys, paginated retrieval). `Scan.lifecycleStatus` remains `COLLECTING_RESULTS`.
 
+5. **Phase 7 (SBOM Quality & Dependency Analysis):** Implemented `QualityFinding` schema & migration `20261211000004_add_quality_findings_phase7` (pending `prisma migrate deploy` when Supabase pooler is reachable), `identifierValidation.ts`, `qualityAnalysis.service.ts` (`D1–D4`, `pg_advisory_xact_lock`, iterative BFS/DFS, `MAX_GRAPH_COMPONENTS=25_000`, `MAX_GRAPH_EDGES=50_000`), `quality.route.ts`, `ScanQualityPanel.tsx`, and tests. `Scan.lifecycleStatus` remains `COLLECTING_RESULTS`.
+
 ---
 
 ## 3. Next Recommended Step
 
-Authorize **Phase 7: SBOM Quality, Completeness & Consistency Assessment**.
+Deploy `20261211000004_add_quality_findings_phase7` once Supabase is reachable, review & commit Phase 7, then authorize **Phase 8: Vulnerability & License Analysis**.

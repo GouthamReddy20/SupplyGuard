@@ -9,6 +9,8 @@ import type {
   ScanResponse,
   ScanSbomsResponse,
   ImportSbomResponse,
+  AnalyzeScanQualityResponse,
+  ScanQualityFindingsResponse,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -66,6 +68,12 @@ export interface ApiClient {
   listScanSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
   ingestGeneratedSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
   importSbom?(scanId: string, file: File, signal?: AbortSignal): Promise<ImportSbomResponse>;
+  analyzeScanQuality?(scanId: string, signal?: AbortSignal): Promise<AnalyzeScanQualityResponse>;
+  listScanQualityFindings?(
+    scanId: string,
+    params?: { readonly page?: number; readonly limit?: number },
+    signal?: AbortSignal,
+  ): Promise<ScanQualityFindingsResponse>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -336,6 +344,28 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         throw new Error(body?.error?.message ?? `SBOM import failed (${res.status})`);
       }
       return (await res.json()) as ImportSbomResponse;
+    },
+    analyzeScanQuality(scanId, signal) {
+      return request<AnalyzeScanQualityResponse>(
+        `/scans/${encodeURIComponent(scanId)}/quality/analyze`,
+        {
+          method: 'POST',
+          signal,
+        },
+      );
+    },
+    listScanQualityFindings(scanId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<ScanQualityFindingsResponse>(
+        `/scans/${encodeURIComponent(scanId)}/quality/findings${suffix}`,
+        {
+          method: 'GET',
+          signal,
+        },
+      );
     },
     setOnAuthFailure(handler) {
       onAuthFailureHandler = handler;

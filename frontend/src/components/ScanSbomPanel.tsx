@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import type { ApiClient } from '../lib/api';
 import type { SbomArtifactDto } from '../types/api';
+import { ScanQualityPanel } from './ScanQualityPanel';
 
 const MAX_SBOM_BYTES = 10 * 1024 * 1024;
 
@@ -142,6 +143,8 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
           ))}
         </ul>
       )}
+
+      <ScanQualityPanel scanId={scanId} apiClient={apiClient} />
     </div>
   );
 }

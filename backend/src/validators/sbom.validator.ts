@@ -146,6 +146,7 @@ function parseCycloneDx(
   const duplicateBomRefs = new Set<string>();
   const components: NormalizedComponent[] = [];
   const componentScopes: Record<string, string> = {};
+  const externalIdentifiers: Record<string, { swid?: string }> = {};
 
   for (let i = 0; i < rawComponents.length; i++) {
     const item = rawComponents[i];
@@ -173,6 +174,12 @@ function parseCycloneDx(
     const rawScope = strOrNull(c.scope);
     if (rawScope && bomRef) {
       componentScopes[bomRef] = rawScope;
+    }
+    const swidObj =
+      c.swid && typeof c.swid === 'object' ? (c.swid as Record<string, unknown>) : null;
+    const swidTagId = swidObj ? strOrNull(swidObj.tagId) : null;
+    if (swidTagId) {
+      externalIdentifiers[bomRef ?? `idx:${i}`] = { swid: swidTagId };
     }
 
     components.push({
@@ -250,6 +257,32 @@ function parseCycloneDx(
   }
 
   const { toolName, toolVersion } = extractCdxTool(metadata);
+  let authors: string[] | null = [];
+  if (metadata && 'authors' in metadata) {
+    if (!Array.isArray(metadata.authors)) {
+      authors = null;
+    } else {
+      authors = metadata.authors
+        .map((a) => {
+          if (a && typeof a === 'object') {
+            const rec = a as Record<string, unknown>;
+            return strOrNull(rec.name) ?? strOrNull(rec.email);
+          }
+          return null;
+        })
+        .filter((x): x is string => x !== null);
+    }
+  }
+
+  const depSectionStatus =
+    doc.dependencies === undefined
+      ? 'ABSENT'
+      : rawDeps.length === 0
+        ? 'EMPTY'
+        : edges.length > 0 || rootDependencies.length > 0
+          ? 'PRESENT'
+          : 'UNSUPPORTED_OR_AMBIGUOUS';
+
   return {
     format: 'CYCLONEDX',
     specVersion,
@@ -263,11 +296,18 @@ function parseCycloneDx(
       serialNumber: strOrNull(doc.serialNumber),
       version: typeof doc.version === 'number' ? doc.version : null,
       timestamp: metadata ? strOrNull(metadata.timestamp) : null,
+      authors,
       properties: Array.isArray(metadata?.properties) ? metadata.properties : [],
       rootComponent,
       rootDependencies,
       unresolvedDependencies,
       componentScopes,
+      externalIdentifiers,
+      dependencyEvidence: {
+        status: depSectionStatus,
+        packageEdgeCount: edges.length,
+        hasRootRelationships: rootDependencies.length > 0,
+      },
       warnings,
     },
   };
@@ -302,6 +342,7 @@ function parseSpdx(
   const seenIds = new Set<string>();
   const duplicateIds = new Set<string>();
   const components: NormalizedComponent[] = [];
+  const externalIdentifiers: Record<string, { swid?: string }> = {};
 
   for (let i = 0; i < rawPackages.length; i++) {
     const item = rawPackages[i];
@@ -324,6 +365,7 @@ function parseSpdx(
 
     let purl: string | null = null;
     let cpe: string | null = null;
+    let swid: string | null = null;
     if (Array.isArray(p.externalRefs)) {
       for (const ref of p.externalRefs) {
         if (ref && typeof ref === 'object') {
@@ -332,8 +374,14 @@ function parseSpdx(
           if ((r.referenceType === 'cpe23Type' || r.referenceType === 'cpe22Type') && !cpe) {
             cpe = strOrNull(r.referenceLocator);
           }
+          if (r.referenceType === 'swid' && !swid) {
+            swid = strOrNull(r.referenceLocator);
+          }
         }
       }
+    }
+    if (swid) {
+      externalIdentifiers[spdxId ?? `idx:${i}`] = { swid };
     }
 
     const licenseDeclared = strOrNull(p.licenseDeclared);
@@ -365,26 +413,34 @@ function parseSpdx(
     relationshipType: string;
     relatedSpdxElement: string;
   }> = [];
+  const unsupportedRelationships: string[] = [];
   const unresolvedDependencies: Array<{ ref: string; target: string }> = [];
 
   for (const rel of rawRels) {
     if (!rel || typeof rel !== 'object') continue;
     const r = rel as Record<string, unknown>;
-    const parent = strOrNull(r.spdxElementId);
+    const rawParent = strOrNull(r.spdxElementId);
     const relType = strOrNull(r.relationshipType);
-    const child = strOrNull(r.relatedSpdxElement);
-    if (!parent || !relType || !child) continue;
+    const rawChild = strOrNull(r.relatedSpdxElement);
+    if (!rawParent || !relType || !rawChild) continue;
 
-    if (parent === 'SPDXRef-DOCUMENT' || child === 'SPDXRef-DOCUMENT') {
+    if (rawParent === 'SPDXRef-DOCUMENT' || rawChild === 'SPDXRef-DOCUMENT') {
       documentRelationships.push({
-        spdxElementId: parent,
+        spdxElementId: rawParent,
         relationshipType: relType,
-        relatedSpdxElement: child,
+        relatedSpdxElement: rawChild,
       });
       continue;
     }
 
-    if (relType !== 'DEPENDS_ON') continue;
+    if (relType !== 'DEPENDS_ON' && relType !== 'DEPENDENCY_OF') {
+      unsupportedRelationships.push(relType);
+      continue;
+    }
+
+    // Normalize DEPENDENCY_OF (A DEPENDENCY_OF B => B depends on A)
+    const parent = relType === 'DEPENDENCY_OF' ? rawChild : rawParent;
+    const child = relType === 'DEPENDENCY_OF' ? rawParent : rawChild;
     if (parent === child) {
       warnings.push(`Skipped self-referential SPDX relationship: ${parent}`);
       continue;
@@ -416,21 +472,41 @@ function parseSpdx(
     doc.creationInfo && typeof doc.creationInfo === 'object'
       ? (doc.creationInfo as Record<string, unknown>)
       : undefined;
-  if (Array.isArray(creationInfo?.creators)) {
-    for (const c of creationInfo.creators) {
-      if (typeof c === 'string' && c.startsWith('Tool:')) {
-        const rest = c.slice('Tool:'.length).trim();
-        const dash = rest.lastIndexOf('-');
-        if (dash > 0) {
-          toolName = rest.slice(0, dash).trim();
-          toolVersion = rest.slice(dash + 1).trim();
-        } else {
-          toolName = rest;
+  let authors: string[] | null = [];
+  if (creationInfo && 'creators' in creationInfo) {
+    if (!Array.isArray(creationInfo.creators)) {
+      authors = null;
+    } else {
+      for (const c of creationInfo.creators) {
+        if (typeof c === 'string') {
+          if (c.startsWith('Person:') || c.startsWith('Organization:')) {
+            const val = c.slice(c.indexOf(':') + 1).trim();
+            if (val) authors.push(val);
+          } else if (c.startsWith('Tool:') && !toolName) {
+            const rest = c.slice('Tool:'.length).trim();
+            const dash = rest.lastIndexOf('-');
+            if (dash > 0) {
+              toolName = rest.slice(0, dash).trim();
+              toolVersion = rest.slice(dash + 1).trim();
+            } else {
+              toolName = rest;
+            }
+          }
         }
-        break;
       }
     }
   }
+
+  const spdxDepStatus =
+    doc.relationships === undefined
+      ? 'ABSENT'
+      : rawRels.length === 0
+        ? 'EMPTY'
+        : edges.length > 0
+          ? 'PRESENT'
+          : unsupportedRelationships.length > 0
+            ? 'UNSUPPORTED_OR_AMBIGUOUS'
+            : 'EMPTY';
 
   return {
     format: 'SPDX',
@@ -445,8 +521,16 @@ function parseSpdx(
       name: strOrNull(doc.name),
       documentNamespace: strOrNull(doc.documentNamespace),
       created: creationInfo ? strOrNull(creationInfo.created) : null,
+      authors,
       documentRelationships,
+      unsupportedRelationships,
       unresolvedDependencies,
+      externalIdentifiers,
+      dependencyEvidence: {
+        status: spdxDepStatus,
+        packageEdgeCount: edges.length,
+        hasRootRelationships: documentRelationships.some((r) => r.relationshipType === 'DESCRIBES'),
+      },
       warnings,
     },
   };

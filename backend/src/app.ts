@@ -10,7 +10,9 @@ import { healthRouter } from './routes/health.route.js';
 import { createProjectsRouter } from './routes/projects.route.js';
 import { createScansRouter } from './routes/scans.route.js';
 import { createSbomRouter } from './routes/sboms.route.js';
+import { createQualityRouter } from './routes/quality.route.js';
 import type { SbomService } from './services/sbom.service.js';
+import type { QualityAnalysisService } from './services/qualityAnalysis.service.js';
 import type { ProjectService } from './services/project.service.js';
 import type { RunnerDispatchService } from './services/runnerDispatch.service.js';
 import type { ScanService } from './services/scan.service.js';
@@ -21,6 +23,7 @@ export interface CreateAppOptions {
   scanService?: ScanService;
   runnerService?: RunnerDispatchService;
   sbomService?: SbomService;
+  qualityService?: QualityAnalysisService;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -49,6 +52,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
     createScansRouter(options.authMiddleware, options.scanService, options.runnerService),
   );
   app.use('/api/v1', createSbomRouter(options.sbomService, options.authMiddleware));
+  app.use('/api/v1', createQualityRouter(options.qualityService, options.authMiddleware));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

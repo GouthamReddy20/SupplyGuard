@@ -114,6 +114,54 @@ export interface ImportSbomResponse {
   readonly sbom: SbomArtifactDto;
 }
 
+export type QualityDimension =
+  | 'D1_VALIDITY'
+  | 'D2_COMPLETENESS'
+  | 'D3_IDENTIFIERS'
+  | 'D4_GRAPH'
+  | 'D5_CONSISTENCY'
+  | 'D6_PROVENANCE'
+  | 'D7_FRESHNESS';
+
+export type FindingSeverity = 'INFO' | 'WARN' | 'CRITICAL';
+
+export interface QualityFindingDto {
+  readonly id: string;
+  readonly scanId: string;
+  readonly sbomArtifactId: string | null;
+  readonly componentId: string | null;
+  readonly dimension: QualityDimension;
+  readonly severity: FindingSeverity;
+  readonly code: string;
+  readonly message: string;
+  readonly details: unknown;
+  readonly createdAt: string;
+}
+
+export interface AnalyzeScanQualityResponse {
+  readonly results: ReadonlyArray<{
+    readonly sbomArtifactId: string;
+    readonly status: 'SUCCEEDED' | 'FAILED';
+    readonly summary?: {
+      readonly directCount: number;
+      readonly transitiveCount: number;
+      readonly unknownCount: number;
+    };
+    readonly errorCode?: string;
+    readonly errorMessage?: string;
+  }>;
+}
+
+export interface ScanQualityFindingsResponse {
+  readonly findings: readonly QualityFindingDto[];
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;
