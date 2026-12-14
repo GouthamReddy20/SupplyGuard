@@ -176,7 +176,9 @@ export function OverviewDashboard({ apiClient, onNavigate }: OverviewDashboardPr
           <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
-                Deduplicated Vulnerability Posture
+                {vulnerabilitySummary.truncated
+                  ? 'Partial Observed Vulnerability Posture (Truncated)'
+                  : 'Deduplicated Vulnerability Posture'}
               </h3>
               <span className="text-xs text-slate-500">
                 {vulnerabilitySummary.distinctAdvisoryCount} distinct advisories (
@@ -184,6 +186,18 @@ export function OverviewDashboard({ apiClient, onNavigate }: OverviewDashboardPr
                 {vulnerabilitySummary.affectedComponentRecordCount} component records
               </span>
             </div>
+            {vulnerabilitySummary.truncated && (
+              <div
+                role="note"
+                className="mt-2 rounded border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+              >
+                <strong>Partial Aggregation:</strong> Observed findings exceeded the{' '}
+                {vulnerabilitySummary.maxFindingRecords.toLocaleString()}-record query bound. Counts
+                below reflect only the first{' '}
+                {vulnerabilitySummary.maxFindingRecords.toLocaleString()} deterministically ordered
+                records and are not exact portfolio totals.
+              </div>
+            )}
             <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
               <SeverityBox
                 label="Critical"

@@ -65,7 +65,10 @@ export function createScansRouter(
     }
 
     const scan = await scanService.getScanById(user.id, params.data.id);
-    res.status(200).json({ scan });
+    const eligibility = scanService.getScanWorkflowEligibility
+      ? await scanService.getScanWorkflowEligibility(user.id, params.data.id)
+      : undefined;
+    res.status(200).json(eligibility ? { scan, eligibility } : { scan });
   });
 
   router.post('/scans/:id/dispatch', authMiddleware, async (req, res) => {

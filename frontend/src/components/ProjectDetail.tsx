@@ -343,7 +343,7 @@ export function ProjectDetail({
                       )}
                     </div>
                     <div className="w-full">
-                      <ScanSbomPanel scanId={scan.id} apiClient={apiClient} />
+                      <ScanSbomPanel scanId={scan.id} scan={scan} apiClient={apiClient} />
                     </div>
                   </li>
                 ))}

@@ -1279,6 +1279,32 @@ export function buildReconciledInventory(
   return out;
 }
 
+export function isD5CompatiblePair(
+  a: {
+    readonly scanId?: string;
+    readonly origin: 'GENERATED' | 'IMPORTED';
+    readonly importedProvenanceStatus: string | null;
+  },
+  b: {
+    readonly scanId?: string;
+    readonly origin: 'GENERATED' | 'IMPORTED';
+    readonly importedProvenanceStatus: string | null;
+  },
+): boolean {
+  if (a.scanId && b.scanId && a.scanId !== b.scanId) {
+    return false;
+  }
+  const bothGenerated = a.origin === 'GENERATED' && b.origin === 'GENERATED';
+  const oneGenOneMatchedImp =
+    (a.origin === 'GENERATED' &&
+      b.origin === 'IMPORTED' &&
+      b.importedProvenanceStatus === 'VERIFIED_MATCH') ||
+    (b.origin === 'GENERATED' &&
+      a.origin === 'IMPORTED' &&
+      a.importedProvenanceStatus === 'VERIFIED_MATCH');
+  return bothGenerated || oneGenOneMatchedImp;
+}
+
 export function compareSbomInventories(
   leftId: string,
   rightId: string,

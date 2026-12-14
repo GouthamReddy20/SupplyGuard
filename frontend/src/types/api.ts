@@ -76,8 +76,19 @@ export interface CreateScanResponse {
   readonly reason?: 'IDEMPOTENCY_KEY_REPLAY' | 'ACTIVE_SCAN_EXISTS';
 }
 
+export interface ScanEligibilityDto {
+  readonly latestJobStatus: string | null;
+  readonly canDispatch: boolean;
+  readonly canReconcile: boolean;
+  readonly hasVerifiedGeneratedSbomArtifacts: boolean;
+  readonly hasVerifiedGrypeArtifact: boolean;
+  readonly generatedSbomCount: number;
+  readonly importedSbomCount: number;
+}
+
 export interface ScanResponse {
   readonly scan: Scan;
+  readonly eligibility?: ScanEligibilityDto;
 }
 
 export interface PaginatedScansResponse {
@@ -367,6 +378,9 @@ export interface DashboardOverviewDto {
   };
   readonly vulnerabilitySummary: {
     readonly scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT';
+    readonly coverageStatus: 'COMPLETE' | 'PARTIAL_TRUNCATED';
+    readonly truncated: boolean;
+    readonly maxFindingRecords: number;
     readonly distinctAdvisoryCount: number;
     readonly distinctVulnPkgVersionCount: number;
     readonly affectedComponentRecordCount: number;
@@ -374,6 +388,13 @@ export interface DashboardOverviewDto {
       Record<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN', number>
     >;
     readonly staleOrIncompleteScanCount: number;
+  };
+  readonly currentnessEvaluation?: {
+    readonly schedulingCutoffMs: number;
+    readonly responseDeadlineMs: number;
+    readonly maxConcurrency: number;
+    readonly timedOut: boolean;
+    readonly incompleteCount: number;
   };
   readonly recentScans: readonly DashboardRecentScanDto[];
 }

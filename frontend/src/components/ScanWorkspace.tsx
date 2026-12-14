@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { ApiClientError, type ApiClient } from '../lib/api';
+import { computeScanWorkflowEligibility } from '../lib/scanEligibility';
 import type {
   AssuranceDecisionDto,
   AssuranceReportDto,
@@ -15,6 +16,8 @@ import { StatusBadge } from './StatusBadge';
 
 export const SCAN_POLL_INTERVAL_MS = 5000;
 export const SCAN_MAX_POLL_CYCLES = 24;
+export const SCAN_MAX_POLL_ELAPSED_MS = 120_000;
+const MAX_SBOM_BYTES = 10 * 1024 * 1024;
 
 type WorkspaceTab =
   | 'assurance'
@@ -47,12 +50,17 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
   const [history, setHistory] = useState<readonly AssuranceDecisionDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [pollError, setPollError] = useState<string | null>(null);
+  const [pollStoppedReason, setPollStoppedReason] = useState<string | null>(null);
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [actionBusy, setActionBusy] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('assurance');
 
   const [pollCount, setPollCount] = useState(0);
-  const pollCountRef = useRef(0);
+  const activeScanIdRef = useRef(scanId);
+  useEffect(() => {
+    activeScanIdRef.current = scanId;
+  }, [scanId]);
 
   const [qualityFindings, setQualityFindings] = useState<readonly QualityFindingDto[]>([]);
   const [vulns, setVulns] = useState<readonly VulnerabilityFindingDto[]>([]);
@@ -70,99 +78,148 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
   const loadWorkspaceCore = useCallback(
     async (signal?: AbortSignal) => {
-      setLoading(true);
-      setError(null);
+      const targetScanId = scanId;
       try {
         const [detailRes, sbomsRes, assuranceRes] = await Promise.all([
-          apiClient.getScan(scanId, signal),
+          apiClient.getScan(targetScanId, signal),
           typeof apiClient.listScanSboms === 'function'
-            ? apiClient.listScanSboms(scanId, signal)
+            ? apiClient.listScanSboms(targetScanId, signal)
             : Promise.resolve({ sboms: [] }),
           typeof apiClient.listAssuranceHistory === 'function'
-            ? apiClient.listAssuranceHistory(scanId, { page: 1, limit: 20 }, signal)
+            ? apiClient.listAssuranceHistory(targetScanId, { page: 1, limit: 20 }, signal)
             : Promise.resolve({
                 decisions: [],
                 pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
               }),
         ]);
 
-        if (signal?.aborted) return;
+        if (signal?.aborted || activeScanIdRef.current !== targetScanId) return;
         setScanDetail(detailRes);
         setSboms(sbomsRes.sboms);
         setHistory(assuranceRes.decisions);
         setLatestDecision(assuranceRes.decisions[0] ?? null);
+        setError(null);
       } catch (err) {
-        if (signal?.aborted) return;
+        if (signal?.aborted || activeScanIdRef.current !== targetScanId) return;
         setError(err instanceof ApiClientError ? err.message : 'Unable to load scan workspace.');
       } finally {
-        if (!signal?.aborted) setLoading(false);
+        if (!signal?.aborted && activeScanIdRef.current === targetScanId) {
+          setLoading(false);
+        }
       }
     },
     [apiClient, scanId],
   );
 
   useEffect(() => {
-    pollCountRef.current = 0;
     const controller = new AbortController();
-    void Promise.all([
-      apiClient.getScan(scanId, controller.signal),
-      typeof apiClient.listScanSboms === 'function'
-        ? apiClient.listScanSboms(scanId, controller.signal)
-        : Promise.resolve({ sboms: [] }),
-      typeof apiClient.listAssuranceHistory === 'function'
-        ? apiClient.listAssuranceHistory(scanId, { page: 1, limit: 20 }, controller.signal)
-        : Promise.resolve({
-            decisions: [],
-            pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
-          }),
-    ])
-      .then(([detailRes, sbomsRes, assuranceRes]) => {
-        if (controller.signal.aborted) return;
-        setScanDetail(detailRes);
-        setSboms(sbomsRes.sboms);
-        setHistory(assuranceRes.decisions);
-        setLatestDecision(assuranceRes.decisions[0] ?? null);
-        setError(null);
-        setPollCount(0);
-      })
-      .catch((err: unknown) => {
-        if (controller.signal.aborted) return;
-        setError(err instanceof ApiClientError ? err.message : 'Unable to load scan workspace.');
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
-      });
+    void Promise.resolve().then(() => {
+      if (controller.signal.aborted) return;
+      setPollCount(0);
+      setPollError(null);
+      setPollStoppedReason(null);
+      setLoading(true);
+      return loadWorkspaceCore(controller.signal);
+    });
     return () => controller.abort();
-  }, [apiClient, scanId]);
+  }, [loadWorkspaceCore]);
 
   const lifecycle = scanDetail?.scan.lifecycleStatus;
-  const shouldPoll = lifecycle === 'DISPATCHED' || lifecycle === 'RUNNING';
+  const shouldPoll =
+    (lifecycle === 'DISPATCHED' || lifecycle === 'RUNNING') && pollStoppedReason === null;
 
+  // Bounded single-in-flight polling (5s interval, max 24 attempts, max 2m elapsed)
   useEffect(() => {
     if (!shouldPoll) return;
 
-    const timer = setInterval(() => {
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-        return;
-      }
-      if (pollCountRef.current >= SCAN_MAX_POLL_CYCLES) {
-        clearInterval(timer);
-        return;
-      }
-      pollCountRef.current += 1;
-      setPollCount(pollCountRef.current);
-      void apiClient
-        .getScan(scanId)
-        .then((res) => {
-          setScanDetail(res);
-          if (res.scan.lifecycleStatus !== 'DISPATCHED' && res.scan.lifecycleStatus !== 'RUNNING') {
-            void loadWorkspaceCore();
-          }
-        })
-        .catch(() => undefined);
-    }, SCAN_POLL_INTERVAL_MS);
+    const targetScanId = scanId;
+    const startedAt = Date.now();
+    let attempts = 0;
+    let disposed = false;
+    let nextTimer: ReturnType<typeof setTimeout> | undefined;
+    let activeController: AbortController | undefined;
 
-    return () => clearInterval(timer);
+    const deadlineTimer = setTimeout(() => {
+      disposed = true;
+      activeController?.abort();
+      if (nextTimer !== undefined) clearTimeout(nextTimer);
+      if (activeScanIdRef.current === targetScanId) {
+        setPollStoppedReason(
+          'Auto-refresh stopped after 2-minute polling window — click Refresh to continue.',
+        );
+      }
+    }, SCAN_MAX_POLL_ELAPSED_MS);
+
+    const scheduleNext = () => {
+      if (disposed) return;
+      if (attempts >= SCAN_MAX_POLL_CYCLES) {
+        setPollStoppedReason('Auto-refresh paused after 24 checks — click Refresh to continue.');
+        return;
+      }
+      if (Date.now() - startedAt >= SCAN_MAX_POLL_ELAPSED_MS) {
+        setPollStoppedReason(
+          'Auto-refresh stopped after 2-minute polling window — click Refresh to continue.',
+        );
+        return;
+      }
+
+      nextTimer = setTimeout(() => {
+        if (disposed) return;
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+          scheduleNext();
+          return;
+        }
+        attempts += 1;
+        setPollCount(attempts);
+        activeController = new AbortController();
+        const ctrl = activeController;
+
+        void apiClient
+          .getScan(targetScanId, ctrl.signal)
+          .then((res) => {
+            if (disposed || ctrl.signal.aborted || activeScanIdRef.current !== targetScanId) {
+              return;
+            }
+            setScanDetail(res);
+            setPollError(null);
+            if (
+              res.scan.lifecycleStatus !== 'DISPATCHED' &&
+              res.scan.lifecycleStatus !== 'RUNNING'
+            ) {
+              disposed = true;
+              void loadWorkspaceCore();
+            }
+          })
+          .catch((err: unknown) => {
+            if (disposed || ctrl.signal.aborted || activeScanIdRef.current !== targetScanId) {
+              return;
+            }
+            if (err instanceof ApiClientError && err.status === 401) {
+              disposed = true;
+              setPollError('Session expired or unauthorized. Please sign in again.');
+              setPollStoppedReason('Polling stopped due to authentication failure.');
+              return;
+            }
+            setPollError(
+              err instanceof ApiClientError ? err.message : 'Status check failed; retrying...',
+            );
+          })
+          .finally(() => {
+            if (!disposed && activeScanIdRef.current === targetScanId) {
+              scheduleNext();
+            }
+          });
+      }, SCAN_POLL_INTERVAL_MS);
+    };
+
+    scheduleNext();
+
+    return () => {
+      disposed = true;
+      clearTimeout(deadlineTimer);
+      if (nextTimer !== undefined) clearTimeout(nextTimer);
+      activeController?.abort();
+    };
   }, [shouldPoll, apiClient, scanId, loadWorkspaceCore]);
 
   useEffect(() => {
@@ -251,6 +308,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
   ]);
 
   async function runAction(label: string, fn: () => Promise<void>) {
+    if (actionBusy !== null) return;
     setActionBusy(label);
     setActionNotice(null);
     setError(null);
@@ -262,6 +320,20 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
     } finally {
       setActionBusy(null);
     }
+  }
+
+  async function handleImportSbom(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || typeof apiClient.importSbom !== 'function') return;
+    if (file.size > MAX_SBOM_BYTES) {
+      setError('SBOM file exceeds the 10 MB maximum size limit.');
+      return;
+    }
+    await runAction('Importing SBOM', async () => {
+      const res = await apiClient.importSbom!(scanId, file);
+      setActionNotice(`Imported ${res.sbom.format} ${res.sbom.specVersion} SBOM.`);
+    });
   }
 
   if (loading && !scanDetail) {
@@ -297,14 +369,7 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
   if (!scanDetail) return null;
 
   const { scan } = scanDetail;
-  const canDispatch =
-    scan.lifecycleStatus === 'QUEUED' && typeof apiClient.dispatchScan === 'function';
-  const canReconcile =
-    (scan.lifecycleStatus === 'DISPATCHED' || scan.lifecycleStatus === 'RUNNING') &&
-    typeof apiClient.reconcileScan === 'function';
-  const hasSboms = sboms.length > 0;
-  const canEvaluate = hasSboms && typeof apiClient.evaluateAssurance === 'function';
-
+  const workflow = computeScanWorkflowEligibility(scan, sboms, scanDetail.eligibility);
   const currentStepIndex = PIPELINE_STEPS.findIndex((s) => s.key === scan.lifecycleStatus);
 
   return (
@@ -325,7 +390,9 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
           <h2 className="mt-1 text-xl font-bold text-slate-900">
             Scan Workspace: {scan.requestedRef}
           </h2>
-          <p className="mt-0.5 font-mono text-xs text-slate-600">Commit {scan.resolvedCommitSha}</p>
+          <p className="mt-0.5 font-mono text-xs text-slate-600">
+            Commit {scan.resolvedCommitSha} • Coverage: {workflow.mixedCoverageLabel}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -345,11 +412,10 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
             Pipeline Progress
           </h3>
-          {shouldPoll && (
+          {(shouldPoll || pollStoppedReason) && (
             <span className="text-xs text-sky-700">
-              {pollCount >= SCAN_MAX_POLL_CYCLES
-                ? 'Auto-refresh paused after 24 checks — click Refresh to continue.'
-                : `Auto-refreshing every 5s (${pollCount}/${SCAN_MAX_POLL_CYCLES})`}
+              {pollStoppedReason ??
+                `Auto-refreshing every 5s (${pollCount}/${SCAN_MAX_POLL_CYCLES})`}
             </span>
           )}
         </div>
@@ -374,12 +440,12 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={!canDispatch || actionBusy !== null}
-            title={
-              canDispatch
-                ? 'Dispatch GitHub Actions collector workflow'
-                : `Dispatch only available when scan is QUEUED (currently ${scan.lifecycleStatus})`
+            disabled={
+              !workflow.dispatch.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.dispatchScan !== 'function'
             }
+            title={workflow.dispatch.reason}
             onClick={() =>
               void runAction('Dispatching runner', async () => {
                 await apiClient.dispatchScan!(scanId);
@@ -393,12 +459,12 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
           <button
             type="button"
-            disabled={!canReconcile || actionBusy !== null}
-            title={
-              canReconcile
-                ? 'Reconcile runner status and ingest artifacts'
-                : `Reconcile only available while DISPATCHING or RUNNING (currently ${scan.lifecycleStatus})`
+            disabled={
+              !workflow.reconcile.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.reconcileScan !== 'function'
             }
+            title={workflow.reconcile.reason}
             onClick={() =>
               void runAction('Reconciling runner', async () => {
                 await apiClient.reconcileScan!(scanId);
@@ -413,8 +479,48 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
           <button
             type="button"
             disabled={
-              !hasSboms || actionBusy !== null || typeof apiClient.analyzeScanQuality !== 'function'
+              !workflow.ingestGenerated.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.ingestGeneratedSboms !== 'function'
             }
+            title={workflow.ingestGenerated.reason}
+            onClick={() =>
+              void runAction('Ingesting generated SBOMs', async () => {
+                const res = await apiClient.ingestGeneratedSboms!(scanId);
+                setActionNotice(`Ingested ${res.sboms.length} generated SBOM(s).`);
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Ingest Generated SBOMs
+          </button>
+
+          {typeof apiClient.importSbom === 'function' && (
+            <label
+              title={workflow.importSbom.reason}
+              className={`cursor-pointer rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 ${
+                actionBusy !== null ? 'pointer-events-none opacity-40' : ''
+              }`}
+            >
+              Import SBOM
+              <input
+                type="file"
+                accept=".json,application/json"
+                onChange={(e) => void handleImportSbom(e)}
+                disabled={actionBusy !== null}
+                className="sr-only"
+              />
+            </label>
+          )}
+
+          <button
+            type="button"
+            disabled={
+              !workflow.analyzeQuality.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.analyzeScanQuality !== 'function'
+            }
+            title={workflow.analyzeQuality.reason}
             onClick={() =>
               void runAction('Analyzing SBOM quality', async () => {
                 await apiClient.analyzeScanQuality!(scanId);
@@ -423,36 +529,74 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             }
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Run Quality Analysis
+            Analyze Quality
           </button>
 
           <button
             type="button"
             disabled={
-              !hasSboms ||
+              !workflow.analyzeVulnerabilities.enabled ||
               actionBusy !== null ||
               typeof apiClient.analyzeVulnerabilities !== 'function'
             }
+            title={workflow.analyzeVulnerabilities.reason}
             onClick={() =>
-              void runAction('Running Phase 8 analysis', async () => {
+              void runAction('Analyzing vulnerabilities', async () => {
                 await apiClient.analyzeVulnerabilities!(scanId);
-                if (typeof apiClient.analyzeLicenses === 'function') {
-                  await apiClient.analyzeLicenses(scanId);
-                }
-                if (typeof apiClient.analyzeMetadata === 'function') {
-                  await apiClient.analyzeMetadata(scanId);
-                }
-                setActionNotice('Vulnerability, license, and metadata analysis completed.');
+                setActionNotice('Vulnerability analysis completed.');
               })
             }
             className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Run Phase 8 Analysis
+            Analyze Vulnerabilities
           </button>
 
           <button
             type="button"
-            disabled={!canEvaluate || actionBusy !== null}
+            disabled={
+              !workflow.analyzeLicenses.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.analyzeLicenses !== 'function'
+            }
+            title={workflow.analyzeLicenses.reason}
+            onClick={() =>
+              void runAction('Analyzing licenses', async () => {
+                await apiClient.analyzeLicenses!(scanId);
+                setActionNotice('License analysis completed.');
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Analyze Licenses
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !workflow.analyzeMetadata.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.analyzeMetadata !== 'function'
+            }
+            title={workflow.analyzeMetadata.reason}
+            onClick={() =>
+              void runAction('Analyzing metadata', async () => {
+                await apiClient.analyzeMetadata!(scanId);
+                setActionNotice('Metadata analysis completed.');
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Analyze Metadata
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !workflow.evaluateAssurance.enabled ||
+              actionBusy !== null ||
+              typeof apiClient.evaluateAssurance !== 'function'
+            }
+            title={workflow.evaluateAssurance.reason}
             onClick={() =>
               void runAction('Evaluating assurance', async () => {
                 await apiClient.evaluateAssurance!(scanId);
@@ -466,13 +610,26 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
           <button
             type="button"
-            onClick={() => void loadWorkspaceCore()}
+            onClick={() => {
+              setPollStoppedReason(null);
+              setPollError(null);
+              setPollCount(0);
+              void loadWorkspaceCore();
+            }}
             disabled={actionBusy !== null}
             className="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
           >
             Refresh
           </button>
         </div>
+
+        {workflow.mixedCoverageLabel === 'IMPORTED_ONLY' && (
+          <p role="note" className="mt-2 text-xs text-amber-800">
+            Imported-only SBOM coverage: vulnerability correlation requires verified generated Grype
+            evidence from the trusted runner; license, metadata, quality, and assurance evaluation
+            remain available.
+          </p>
+        )}
 
         {actionBusy && (
           <p role="status" className="mt-2 text-xs text-sky-700">
@@ -484,9 +641,9 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
             {actionNotice}
           </p>
         )}
-        {error && (
+        {(error || pollError) && (
           <p role="alert" className="mt-2 text-xs text-rose-700">
-            {error}
+            {error ?? pollError}
           </p>
         )}
       </section>
@@ -616,6 +773,17 @@ export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspacePr
 
       {activeTab === 'vulnerabilities' && (
         <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          {!workflow.analyzeVulnerabilities.enabled && vulns.length === 0 && (
+            <div
+              role="note"
+              className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900"
+            >
+              <strong>Vulnerability Coverage Unavailable:</strong>{' '}
+              {workflow.analyzeVulnerabilities.reason}. Unavailable coverage is not zero
+              vulnerabilities.
+            </div>
+          )}
+
           <div className="flex flex-wrap items-end gap-3 text-xs">
             <div>
               <label htmlFor="vuln-search" className="block font-medium text-slate-700">

@@ -5,6 +5,8 @@ import { defaultAssuranceService, type AssuranceService } from './assurance.serv
 export const DASHBOARD_MAX_PROJECTS = 50;
 export const DASHBOARD_CURRENTNESS_CONCURRENCY = 5;
 export const DASHBOARD_EXECUTION_BUDGET_MS = 10_000;
+export const DASHBOARD_RESPONSE_DEADLINE_MS = 12_000;
+export const DASHBOARD_MAX_VULN_ROWS = 50_000;
 
 export interface DashboardRecentScanDto {
   readonly projectId: string;
@@ -38,11 +40,21 @@ export interface DashboardOverviewDto {
   };
   readonly vulnerabilitySummary: {
     readonly scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT';
+    readonly coverageStatus: 'COMPLETE' | 'PARTIAL_TRUNCATED';
+    readonly truncated: boolean;
+    readonly maxFindingRecords: number;
     readonly distinctAdvisoryCount: number;
     readonly distinctVulnPkgVersionCount: number;
     readonly affectedComponentRecordCount: number;
     readonly bySeverity: Readonly<Record<VulnerabilitySeverity, number>>;
     readonly staleOrIncompleteScanCount: number;
+  };
+  readonly currentnessEvaluation: {
+    readonly schedulingCutoffMs: number;
+    readonly responseDeadlineMs: number;
+    readonly maxConcurrency: number;
+    readonly timedOut: boolean;
+    readonly incompleteCount: number;
   };
   readonly recentScans: readonly DashboardRecentScanDto[];
 }
@@ -189,14 +201,20 @@ export function createDashboardService(
         void idx;
       });
 
-      // Bounded concurrency (max 5) + execution budget
+      // Bounded concurrency (max 5) + 10s scheduling cutoff + 12s response deadline
       let cursor = 0;
+      let deadlineReached = false;
+      const completedIndices = new Set<number>();
+
       const runWorker = async () => {
         while (cursor < pendingChecks.length) {
           const item = pendingChecks[cursor++];
           if (!item) break;
-          if (Date.now() - startedMs > DASHBOARD_EXECUTION_BUDGET_MS) {
-            breakdown.currentnessUnavailableCount += 1;
+          if (deadlineReached || Date.now() - startedMs > DASHBOARD_EXECUTION_BUDGET_MS) {
+            if (!deadlineReached) {
+              completedIndices.add(item.projectIndex);
+              breakdown.currentnessUnavailableCount += 1;
+            }
             continue;
           }
           try {
@@ -207,6 +225,9 @@ export function createDashboardService(
                   item.latestSucc,
                 )
               : { isCurrent: false, staleReasons: ['CURRENTNESS_CHECK_UNAVAILABLE'] };
+
+            if (deadlineReached) continue;
+            completedIndices.add(item.projectIndex);
 
             if (check.staleReasons.includes('CURRENTNESS_CHECK_UNAVAILABLE')) {
               breakdown.currentnessUnavailableCount += 1;
@@ -228,18 +249,48 @@ export function createDashboardService(
               else breakdown.currentBlockCount += 1;
             }
           } catch {
-            breakdown.currentnessUnavailableCount += 1;
+            if (!deadlineReached) {
+              completedIndices.add(item.projectIndex);
+              breakdown.currentnessUnavailableCount += 1;
+            }
           }
         }
       };
 
       const workerCount = Math.min(DASHBOARD_CURRENTNESS_CONCURRENCY, pendingChecks.length);
-      await Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+      if (workerCount > 0) {
+        const workersPromise = Promise.all(Array.from({ length: workerCount }, () => runWorker()));
+        // Prevent unhandled rejections if workers settle after response deadline
+        workersPromise.catch(() => undefined);
+
+        let deadlineTimer: ReturnType<typeof setTimeout> | undefined;
+        await Promise.race([
+          workersPromise,
+          new Promise<void>((resolve) => {
+            deadlineTimer = setTimeout(() => {
+              deadlineReached = true;
+              resolve();
+            }, DASHBOARD_RESPONSE_DEADLINE_MS);
+          }),
+        ]);
+        if (deadlineTimer !== undefined) {
+          clearTimeout(deadlineTimer);
+        }
+
+        if (deadlineReached) {
+          for (const item of pendingChecks) {
+            if (!completedIndices.has(item.projectIndex)) {
+              breakdown.currentnessUnavailableCount += 1;
+            }
+          }
+        }
+      }
 
       // Globally deduplicated vulnerability metrics across latest scan per evaluated project
       const advisorySet = new Set<string>();
       const pkgVersionSeverity = new Map<string, VulnerabilitySeverity>();
       let affectedComponentRecordCount = 0;
+      let vulnTruncated = false;
       const bySeverity: Record<VulnerabilitySeverity, number> = {
         CRITICAL: 0,
         HIGH: 0,
@@ -249,16 +300,21 @@ export function createDashboardService(
       };
 
       if (latestVulnRunIds.length > 0) {
-        const findings = await prisma.vulnerabilityFinding.findMany({
+        const rawFindings = await prisma.vulnerabilityFinding.findMany({
           where: { analysisRunId: { in: latestVulnRunIds } },
+          orderBy: [{ id: 'asc' }],
           select: {
             primaryVulnId: true,
             vulnNamespace: true,
             matchGroupKey: true,
             severity: true,
           },
-          take: 50_000,
+          take: DASHBOARD_MAX_VULN_ROWS + 1,
         });
+        vulnTruncated = rawFindings.length > DASHBOARD_MAX_VULN_ROWS;
+        const findings = vulnTruncated
+          ? rawFindings.slice(0, DASHBOARD_MAX_VULN_ROWS)
+          : rawFindings;
         affectedComponentRecordCount = findings.length;
         for (const f of findings) {
           advisorySet.add(`${f.vulnNamespace ?? ''}:${f.primaryVulnId}`);
@@ -281,11 +337,21 @@ export function createDashboardService(
         assuranceBreakdown: breakdown,
         vulnerabilitySummary: {
           scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT',
+          coverageStatus: vulnTruncated ? 'PARTIAL_TRUNCATED' : 'COMPLETE',
+          truncated: vulnTruncated,
+          maxFindingRecords: DASHBOARD_MAX_VULN_ROWS,
           distinctAdvisoryCount: advisorySet.size,
           distinctVulnPkgVersionCount: pkgVersionSeverity.size,
           affectedComponentRecordCount,
           bySeverity,
           staleOrIncompleteScanCount: staleOrIncompleteVulnScanCount,
+        },
+        currentnessEvaluation: {
+          schedulingCutoffMs: DASHBOARD_EXECUTION_BUDGET_MS,
+          responseDeadlineMs: DASHBOARD_RESPONSE_DEADLINE_MS,
+          maxConcurrency: DASHBOARD_CURRENTNESS_CONCURRENCY,
+          timedOut: deadlineReached || Date.now() - startedMs > DASHBOARD_EXECUTION_BUDGET_MS,
+          incompleteCount: breakdown.currentnessUnavailableCount,
         },
         recentScans: recentScans.slice(0, 15),
       };

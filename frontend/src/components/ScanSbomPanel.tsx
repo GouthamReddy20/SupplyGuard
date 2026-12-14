@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import type { ApiClient } from '../lib/api';
-import type { SbomArtifactDto } from '../types/api';
+import { computeScanWorkflowEligibility } from '../lib/scanEligibility';
+import type { SbomArtifactDto, Scan, ScanEligibilityDto } from '../types/api';
 import { ScanQualityPanel } from './ScanQualityPanel';
 import { ScanFindingsPanel } from './ScanFindingsPanel';
 import { ScanAssurancePanel } from './ScanAssurancePanel';
@@ -10,10 +11,12 @@ const MAX_SBOM_BYTES = 10 * 1024 * 1024;
 interface ScanSbomPanelProps {
   readonly scanId: string;
   readonly apiClient: ApiClient;
+  readonly scan?: Scan;
 }
 
-export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
+export function ScanSbomPanel({ scanId, apiClient, scan }: ScanSbomPanelProps) {
   const [sboms, setSboms] = useState<readonly SbomArtifactDto[]>([]);
+  const [eligibility, setEligibility] = useState<ScanEligibilityDto | undefined>(undefined);
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,8 +27,16 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
     setError(null);
     try {
       if (!apiClient.listScanSboms) return;
-      const res = await apiClient.listScanSboms(scanId);
-      setSboms(res.sboms);
+      const [sbomsRes, scanRes] = await Promise.all([
+        apiClient.listScanSboms(scanId),
+        scan && typeof apiClient.getScan === 'function'
+          ? apiClient.getScan(scanId).catch(() => null)
+          : Promise.resolve(null),
+      ]);
+      setSboms(sbomsRes.sboms);
+      if (scanRes?.eligibility) {
+        setEligibility(scanRes.eligibility);
+      }
       setLoaded(true);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load SBOMs.');
@@ -81,6 +92,8 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
     }
   }
 
+  const workflow = scan ? computeScanWorkflowEligibility(scan, sboms, eligibility) : null;
+
   return (
     <div className="mt-2 rounded border border-slate-200 bg-slate-50 p-2 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -96,7 +109,8 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
           </button>
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || (workflow !== null && !workflow.ingestGenerated.enabled)}
+            title={workflow?.ingestGenerated.reason}
             onClick={() => void handleIngestGenerated()}
             className="rounded border border-slate-300 bg-white px-2 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-50"
           >
@@ -147,7 +161,12 @@ export function ScanSbomPanel({ scanId, apiClient }: ScanSbomPanelProps) {
       )}
 
       <ScanQualityPanel scanId={scanId} apiClient={apiClient} />
-      <ScanFindingsPanel scanId={scanId} apiClient={apiClient} />
+      <ScanFindingsPanel
+        scanId={scanId}
+        apiClient={apiClient}
+        vulnDisabled={workflow !== null && !workflow.analyzeVulnerabilities.enabled}
+        vulnDisabledReason={workflow?.analyzeVulnerabilities.reason}
+      />
       <ScanAssurancePanel scanId={scanId} apiClient={apiClient} />
     </div>
   );

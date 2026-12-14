@@ -411,7 +411,7 @@ All protected endpoints require `Authorization: Bearer <supabase_jwt>` and enfor
 | `GET` | `/api/v1/projects/:id` | Owned project detail + recent scans (`404` if not owned/found) |
 | `DELETE` | `/api/v1/projects/:id` | Delete owned project & cascade private storage artifacts (`204`, `404`) |
 | `POST` | `/api/v1/projects/:id/scans` | Trigger scan (`Idempotency-Key` header optional; `202` / `400` / `422`) |
-| `GET` | `/api/v1/scans/:id` | Scan status, `ScanJob`, `SbomArtifact` summaries, `AssuranceDecision` (`null` if not `COMPLETED`) |
+| `GET` | `/api/v1/scans/:id` | Scan status + allowlisted `eligibility` (`latestJobStatus`, `canDispatch`, `canReconcile`, `hasVerifiedGeneratedSbomArtifacts`, `hasVerifiedGrypeArtifact`, SBOM counts) |
 | `POST` | `/api/v1/scans/:id/sboms/import` | Multipart upload (`file` <= 10 MB) stored in private Supabase Storage + normalized in DB (`201`, `400`, `413`) |
 | `GET` | `/api/v1/scans/:id/findings` | Paginated findings (`?type=vuln\|license\|quality&page=1&limit=50`) |
 | `GET` | `/api/v1/scans/:id/sboms/compare` | Diff between `GENERATED` and `IMPORTED` SBOMs (`200`) |

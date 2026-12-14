@@ -5,11 +5,18 @@ import type { LicenseFindingDto, MetadataFindingDto, VulnerabilityFindingDto } f
 interface ScanFindingsPanelProps {
   readonly scanId: string;
   readonly apiClient: ApiClient;
+  readonly vulnDisabled?: boolean;
+  readonly vulnDisabledReason?: string;
 }
 
 type ActiveTab = 'VULN' | 'LICENSE' | 'METADATA';
 
-export function ScanFindingsPanel({ scanId, apiClient }: ScanFindingsPanelProps) {
+export function ScanFindingsPanel({
+  scanId,
+  apiClient,
+  vulnDisabled = false,
+  vulnDisabledReason,
+}: ScanFindingsPanelProps) {
   const [tab, setTab] = useState<ActiveTab>('VULN');
   const [vulns, setVulns] = useState<readonly VulnerabilityFindingDto[]>([]);
   const [licenses, setLicenses] = useState<readonly LicenseFindingDto[]>([]);
@@ -98,7 +105,8 @@ export function ScanFindingsPanel({ scanId, apiClient }: ScanFindingsPanelProps)
         </div>
         <button
           type="button"
-          disabled={loading}
+          disabled={loading || (tab === 'VULN' && vulnDisabled)}
+          title={tab === 'VULN' && vulnDisabled ? vulnDisabledReason : undefined}
           onClick={() => void runAnalyzer(tab)}
           className="rounded border border-indigo-300 bg-indigo-50 px-2 py-0.5 text-indigo-700 disabled:opacity-50"
         >

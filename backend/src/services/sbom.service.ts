@@ -15,7 +15,11 @@ import {
   type ParsedSbomDocument,
 } from '../validators/sbom.validator.js';
 import { defaultArtifactStorage, type ArtifactStorageService } from './storage.service.js';
-import { buildReconciledInventory, compareSbomInventories } from './assurance.service.js';
+import {
+  buildReconciledInventory,
+  compareSbomInventories,
+  isD5CompatiblePair,
+} from './assurance.service.js';
 
 export interface SbomArtifactDto {
   readonly id: string;
@@ -698,6 +702,7 @@ export function createSbomService(
           where: { id: leftSbomId, scan: { project: { ownerId } } },
           include: {
             scan: { select: { id: true, projectId: true, resolvedCommitSha: true } },
+            scanArtifact: { select: { provenanceVerified: true } },
             components: {
               orderBy: { id: 'asc' },
               select: { id: true, name: true, version: true, purl: true, cpe: true, bomRef: true },
@@ -708,6 +713,7 @@ export function createSbomService(
           where: { id: rightSbomId, scan: { project: { ownerId } } },
           include: {
             scan: { select: { id: true, projectId: true, resolvedCommitSha: true } },
+            scanArtifact: { select: { provenanceVerified: true } },
             components: {
               orderBy: { id: 'asc' },
               select: { id: true, name: true, version: true, purl: true, cpe: true, bomRef: true },
@@ -748,15 +754,27 @@ export function createSbomService(
 
       const sameScan = left.scan.id === right.scan.id;
       const sameCommit = left.scan.resolvedCommitSha === right.scan.resolvedCommitSha;
+      const extractScope = (raw: unknown): string | null => {
+        if (!raw || typeof raw !== 'object') return null;
+        const r = raw as Record<string, unknown>;
+        if (typeof r.targetScope === 'string' && r.targetScope.trim()) return r.targetScope.trim();
+        if (typeof r.subPath === 'string' && r.subPath.trim()) return r.subPath.trim();
+        return null;
+      };
+      const leftScope = extractScope(left.rawMetadata);
+      const rightScope = extractScope(right.rawMetadata);
+      const scopeCompatible = leftScope === null || rightScope === null || leftScope === rightScope;
+      const leftGenProvenanceOk =
+        left.origin !== 'GENERATED' || (left.scanArtifact?.provenanceVerified ?? true);
+      const rightGenProvenanceOk =
+        right.origin !== 'GENERATED' || (right.scanArtifact?.provenanceVerified ?? true);
+
       const d5Compatible =
         sameScan &&
-        ((left.origin === 'GENERATED' && right.origin === 'GENERATED') ||
-          (left.origin === 'GENERATED' &&
-            right.origin === 'IMPORTED' &&
-            right.importedProvenanceStatus === 'VERIFIED_MATCH') ||
-          (right.origin === 'GENERATED' &&
-            left.origin === 'IMPORTED' &&
-            left.importedProvenanceStatus === 'VERIFIED_MATCH'));
+        scopeCompatible &&
+        leftGenProvenanceOk &&
+        rightGenProvenanceOk &&
+        isD5CompatiblePair(left, right);
 
       const comparisonKind = d5Compatible
         ? 'SAME_TARGET_D5_CONSISTENCY'

@@ -75,6 +75,16 @@ export interface ScanRepository {
   findByIdAndOwner(scanId: string, ownerId: string): Promise<ScanRecord | null>;
 }
 
+export interface ScanEligibilityDto {
+  readonly latestJobStatus: string | null;
+  readonly canDispatch: boolean;
+  readonly canReconcile: boolean;
+  readonly hasVerifiedGeneratedSbomArtifacts: boolean;
+  readonly hasVerifiedGrypeArtifact: boolean;
+  readonly generatedSbomCount: number;
+  readonly importedSbomCount: number;
+}
+
 export interface ScanService {
   createScan(
     ownerId: string,
@@ -87,6 +97,7 @@ export interface ScanService {
     input: { readonly page: number; readonly limit: number; readonly status?: ScanLifecycleStatus },
   ): Promise<PaginatedScansDto>;
   getScanById(ownerId: string, scanId: string): Promise<ScanDto>;
+  getScanWorkflowEligibility?(ownerId: string, scanId: string): Promise<ScanEligibilityDto>;
 }
 
 export function toScanDto(record: ScanRecord): ScanDto {
@@ -272,6 +283,47 @@ export function createScanService(
           throw new HttpError(404, 'SCAN_NOT_FOUND', 'Scan not found.');
         }
         return toScanDto(scan);
+      } catch (err) {
+        throw mapScanPersistenceError(err);
+      }
+    },
+    async getScanWorkflowEligibility(ownerId, scanId): Promise<ScanEligibilityDto> {
+      try {
+        const scan = await prisma.scan.findFirst({
+          where: { id: scanId, project: { ownerId } },
+          select: {
+            lifecycleStatus: true,
+            scanJob: { select: { jobStatus: true } },
+            artifacts: {
+              where: { provenanceVerified: true },
+              select: { artifactType: true },
+            },
+            sboms: {
+              select: { origin: true },
+            },
+          },
+        });
+        if (!scan) {
+          throw new HttpError(404, 'SCAN_NOT_FOUND', 'Scan not found.');
+        }
+        const latestJobStatus = scan.scanJob?.jobStatus ?? null;
+        const jobSucceeded = latestJobStatus === 'SUCCEEDED';
+        const artifactTypes = new Set(scan.artifacts.map((a) => a.artifactType));
+        const hasVerifiedGeneratedSbomArtifacts =
+          jobSucceeded && (artifactTypes.has('SYFT_CDX') || artifactTypes.has('SYFT_SPDX'));
+        const hasVerifiedGrypeArtifact = jobSucceeded && artifactTypes.has('GRYPE_JSON');
+        const generatedSbomCount = scan.sboms.filter((s) => s.origin === 'GENERATED').length;
+        const importedSbomCount = scan.sboms.filter((s) => s.origin === 'IMPORTED').length;
+
+        return {
+          latestJobStatus,
+          canDispatch: scan.lifecycleStatus === 'QUEUED' && latestJobStatus === null,
+          canReconcile: scan.lifecycleStatus === 'DISPATCHED' || scan.lifecycleStatus === 'RUNNING',
+          hasVerifiedGeneratedSbomArtifacts,
+          hasVerifiedGrypeArtifact,
+          generatedSbomCount,
+          importedSbomCount,
+        };
       } catch (err) {
         throw mapScanPersistenceError(err);
       }

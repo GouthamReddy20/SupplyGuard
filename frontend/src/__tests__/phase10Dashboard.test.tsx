@@ -9,7 +9,7 @@ import {
   SCAN_POLL_INTERVAL_MS,
   ScanWorkspace,
 } from '../components/ScanWorkspace';
-import type { ApiClient } from '../lib/api';
+import { ApiClientError, type ApiClient } from '../lib/api';
 import {
   MAX_EXPORT_BYTES,
   buildSafeReportFilename,
@@ -198,6 +198,9 @@ describe('Phase 10 Routing, Exports, Dashboard, Workspace & Reporting', () => {
       },
       vulnerabilitySummary: {
         scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT',
+        coverageStatus: 'COMPLETE',
+        truncated: false,
+        maxFindingRecords: 50000,
         distinctAdvisoryCount: 12,
         distinctVulnPkgVersionCount: 14,
         affectedComponentRecordCount: 18,
@@ -289,8 +292,10 @@ describe('Phase 10 Routing, Exports, Dashboard, Workspace & Reporting', () => {
       });
     }
 
-    expect(getScan).toHaveBeenCalledTimes(1 + SCAN_MAX_POLL_CYCLES);
-    expect(screen.getByText(/Auto-refresh paused after 24 checks/i)).toBeInTheDocument();
+    expect(getScan).toHaveBeenCalledTimes(SCAN_MAX_POLL_CYCLES);
+    expect(
+      screen.getByText(/Auto-refresh stopped after 2-minute polling window/i),
+    ).toBeInTheDocument();
   });
 
   it('SbomExplorer renders components, neighborhood 25/25, and SBOM comparison', async () => {
@@ -462,5 +467,231 @@ describe('Phase 10 Routing, Exports, Dashboard, Workspace & Reporting', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Print / Save PDF' }));
     expect(printSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('enforces imported-only eligibility and independent analyzer failure handling in ScanWorkspace', async () => {
+    const analyzeVulnerabilities = vi.fn();
+    const analyzeLicenses = vi.fn(async () => ({ status: 'SUCCEEDED' }));
+    const analyzeMetadata = vi.fn(async () => ({ status: 'SUCCEEDED' }));
+
+    const apiClient = {
+      getScan: vi.fn(async () => ({
+        scan: {
+          id: SCAN_ID,
+          projectId: PROJ_ID,
+          requestedRef: 'main',
+          resolvedCommitSha: 'abcdef123456',
+          lifecycleStatus: 'QUEUED' as const,
+          idempotencyKey: null,
+          errorCode: null,
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          createdAt: '2026-12-11T00:00:00.000Z',
+        },
+        eligibility: {
+          latestJobStatus: null,
+          canDispatch: true,
+          canReconcile: false,
+          hasVerifiedGeneratedSbomArtifacts: false,
+          hasVerifiedGrypeArtifact: false,
+          generatedSbomCount: 0,
+          importedSbomCount: 1,
+        },
+      })),
+      listScanSboms: vi.fn(async () => ({
+        sboms: [
+          {
+            id: SBOM_1,
+            scanId: SCAN_ID,
+            scanArtifactId: null,
+            origin: 'IMPORTED' as const,
+            format: 'CYCLONEDX' as const,
+            specVersion: '1.5',
+            sha256: 'a'.repeat(64),
+            toolName: 'manual',
+            toolVersion: '1.0',
+            importedProvenanceStatus: 'UNVERIFIED_EXTERNAL' as const,
+            componentCount: 1,
+            edgeCount: 0,
+            sizeBytes: 100,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+        ],
+      })),
+      listAssuranceHistory: vi.fn(async () => ({
+        decisions: [],
+        pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+      })),
+      ingestGeneratedSboms: vi.fn(),
+      importSbom: vi.fn(),
+      analyzeScanQuality: vi.fn(),
+      analyzeVulnerabilities,
+      analyzeLicenses,
+      analyzeMetadata,
+      evaluateAssurance: vi.fn(),
+    } as unknown as ApiClient;
+
+    render(<ScanWorkspace scanId={SCAN_ID} apiClient={apiClient} onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText(/Coverage: IMPORTED_ONLY/i)).toBeInTheDocument();
+    });
+
+    expect(screen.getByRole('button', { name: 'Analyze Vulnerabilities' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Ingest Generated SBOMs' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Analyze Licenses' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Analyze Metadata' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Evaluate Assurance' })).toBeEnabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Analyze Licenses' }));
+    await waitFor(() => {
+      expect(analyzeLicenses).toHaveBeenCalledWith(SCAN_ID);
+    });
+    expect(analyzeVulnerabilities).not.toHaveBeenCalled();
+  });
+
+  it('prevents overlapping polling requests and stops immediately on 401 auth failure', async () => {
+    vi.useFakeTimers();
+
+    let callNum = 0;
+    let resolveDelayed!: (val: unknown) => void;
+    const getScan = vi.fn(async () => {
+      callNum += 1;
+      if (callNum === 1) {
+        return {
+          scan: {
+            id: SCAN_ID,
+            projectId: PROJ_ID,
+            requestedRef: 'main',
+            resolvedCommitSha: 'abcdef123456',
+            lifecycleStatus: 'RUNNING' as const,
+            idempotencyKey: null,
+            errorCode: null,
+            errorMessage: null,
+            startedAt: null,
+            completedAt: null,
+            createdAt: '2026-12-11T00:00:00.000Z',
+          },
+        };
+      }
+      if (callNum === 2) {
+        return new Promise((resolve) => {
+          resolveDelayed = resolve;
+        });
+      }
+      throw new ApiClientError(401, 'UNAUTHORIZED', 'Token expired.');
+    });
+
+    const apiClient = {
+      getScan,
+      listScanSboms: vi.fn(async () => ({ sboms: [] })),
+      listAssuranceHistory: vi.fn(async () => ({
+        decisions: [],
+        pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+      })),
+    } as unknown as ApiClient;
+
+    render(<ScanWorkspace scanId={SCAN_ID} apiClient={apiClient} onNavigate={vi.fn()} />);
+
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(getScan).toHaveBeenCalledTimes(1);
+
+    // Advance 5s -> triggers 2nd call (delayed)
+    await act(async () => {
+      vi.advanceTimersByTime(SCAN_POLL_INTERVAL_MS);
+      await Promise.resolve();
+    });
+    expect(getScan).toHaveBeenCalledTimes(2);
+
+    // Advance another 10s while 2nd call is STILL pending -> NO overlapping 3rd call!
+    await act(async () => {
+      vi.advanceTimersByTime(SCAN_POLL_INTERVAL_MS * 2);
+      await Promise.resolve();
+    });
+    expect(getScan).toHaveBeenCalledTimes(2);
+
+    // Resolve delayed 2nd call, then advance 5s -> 3rd call returns 401 -> stops polling!
+    await act(async () => {
+      resolveDelayed({
+        scan: {
+          id: SCAN_ID,
+          projectId: PROJ_ID,
+          requestedRef: 'main',
+          resolvedCommitSha: 'abcdef123456',
+          lifecycleStatus: 'RUNNING',
+          idempotencyKey: null,
+          errorCode: null,
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          createdAt: '2026-12-11T00:00:00.000Z',
+        },
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      vi.advanceTimersByTime(SCAN_POLL_INTERVAL_MS);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(getScan).toHaveBeenCalledTimes(3);
+    expect(screen.getByText(/Polling stopped due to authentication failure/i)).toBeInTheDocument();
+
+    // Advance more timers -> no further calls after 401!
+    await act(async () => {
+      vi.advanceTimersByTime(SCAN_POLL_INTERVAL_MS * 3);
+      await Promise.resolve();
+    });
+    expect(getScan).toHaveBeenCalledTimes(3);
+  });
+
+  it('OverviewDashboard displays partial truncated vulnerability notice when truncated=true', async () => {
+    const overview: DashboardOverviewDto = {
+      coverage: {
+        totalOwnedProjects: 1,
+        evaluatedProjectCount: 1,
+        truncated: false,
+        maxProjects: 50,
+      },
+      assuranceBreakdown: {
+        currentPassCount: 1,
+        currentWarnCount: 0,
+        currentBlockCount: 0,
+        staleCount: 0,
+        currentnessUnavailableCount: 0,
+        unevaluatedCount: 0,
+      },
+      vulnerabilitySummary: {
+        scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT',
+        coverageStatus: 'PARTIAL_TRUNCATED',
+        truncated: true,
+        maxFindingRecords: 50000,
+        distinctAdvisoryCount: 100,
+        distinctVulnPkgVersionCount: 200,
+        affectedComponentRecordCount: 50000,
+        bySeverity: { CRITICAL: 5, HIGH: 10, MEDIUM: 20, LOW: 15, UNKNOWN: 0 },
+        staleOrIncompleteScanCount: 0,
+      },
+      recentScans: [],
+    };
+
+    const apiClient = {
+      getDashboardOverview: vi.fn(async () => overview),
+    } as unknown as ApiClient;
+
+    render(<OverviewDashboard apiClient={apiClient} onNavigate={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Partial Observed Vulnerability Posture \(Truncated\)/i),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText(/not exact portfolio totals/i)).toBeInTheDocument();
   });
 });
