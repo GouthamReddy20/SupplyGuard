@@ -162,6 +162,95 @@ export interface ScanQualityFindingsResponse {
   };
 }
 
+export type VulnerabilitySeverity = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
+export type DependencyContext = 'DIRECT' | 'TRANSITIVE' | 'UNKNOWN';
+export type LicenseEvaluationStatus = 'CLEAN' | 'REVIEW_WARN' | 'RESTRICTED' | 'UNCERTAIN';
+export type Phase8RunStatus =
+  'RUNNING' | 'SUCCEEDED_WITH_FINDINGS' | 'SUCCEEDED_ZERO_FINDINGS' | 'PARTIAL' | 'FAILED';
+
+export interface VulnerabilityFindingDto {
+  readonly id: string;
+  readonly primaryVulnId: string;
+  readonly vulnNamespace: string | null;
+  readonly cveId: string | null;
+  readonly packageName: string;
+  readonly installedVersion: string | null;
+  readonly unmatchedIdentifier: string | null;
+  readonly severity: VulnerabilitySeverity;
+  readonly dependencyContext: DependencyContext;
+  readonly fixState: string | null;
+  readonly fixedVersions: readonly string[];
+}
+
+export interface LicenseFindingDto {
+  readonly id: string;
+  readonly licenseExpression: string | null;
+  readonly declaredLicense: string | null;
+  readonly concludedLicense: string | null;
+  readonly evaluationStatus: LicenseEvaluationStatus;
+  readonly policyVersion: string;
+  readonly reason: string;
+}
+
+export interface MetadataFindingDto {
+  readonly id: string;
+  readonly code: string;
+  readonly severity: 'INFO' | 'WARN';
+  readonly message: string;
+}
+
+export interface VulnerabilityListResponse {
+  readonly analysisRunId: string | null;
+  readonly summary: {
+    readonly distinctAdvisoryCount: number;
+    readonly distinctVulnPkgVersionCount: number;
+    readonly affectedComponentRecordCount: number;
+    readonly vulnDbFreshness: 'KNOWN' | 'UNKNOWN';
+  } | null;
+  readonly findings: readonly VulnerabilityFindingDto[];
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
+export interface LicenseListResponse {
+  readonly analysisRunId: string | null;
+  readonly summary: {
+    readonly total: number;
+    readonly clean: number;
+    readonly reviewWarn: number;
+    readonly restricted: number;
+    readonly uncertain: number;
+    readonly policyVersion: string;
+  } | null;
+  readonly findings: readonly LicenseFindingDto[];
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
+export interface MetadataListResponse {
+  readonly analysisRunId: string | null;
+  readonly summary: {
+    readonly total: number;
+    readonly warnCount: number;
+    readonly infoCount: number;
+  } | null;
+  readonly findings: readonly MetadataFindingDto[];
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;

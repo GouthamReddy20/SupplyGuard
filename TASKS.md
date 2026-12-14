@@ -9,10 +9,10 @@
 - [x] **Phase 2:** Development environment and application skeleton *(Completed — `c93fb68`)*
 - [x] **Phase 3:** Database and authentication *(Completed — `500f23f`, `98a9b67`, `0cb62fb`, `d6e872c`, `90aaace`, `67da898`, `15b7212`; live Supabase Auth & cross-user isolation verified)*
 - [x] **Phase 4:** Project intake and GitHub integration *(Completed — `25ee44d` + corrective verification; live Account A/B scan isolation & cleanup verified)*
-- [ ] **Phase 5:** Trusted GitHub Actions analysis infrastructure
-- [ ] **Phase 6:** SBOM generation and import
-- [ ] **Phase 7:** SBOM quality and dependency analysis
-- [ ] **Phase 8:** Vulnerability, license and metadata analysis
+- [x] **Phase 5:** Trusted GitHub Actions analysis infrastructure *(Completed)*
+- [x] **Phase 6:** SBOM generation and import *(Completed & Closed — `18a63df`)*
+- [x] **Phase 7:** SBOM quality and dependency analysis *(Completed & Closed — `7e99eb0`, `d44967f`)*
+- [ ] **Phase 8:** Vulnerability, license and metadata analysis *(Implemented & Validated — Pending Independent Review)*
 - [ ] **Phase 9:** Evidence reliability and assurance engine
 - [ ] **Phase 10:** Frontend dashboard and reports
 - [ ] **Phase 11:** Integration and security testing

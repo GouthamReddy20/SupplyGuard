@@ -91,6 +91,10 @@ model Scan {
   artifacts ScanArtifact[]
   sboms     SbomArtifact[]
   qualityFindings QualityFinding[]
+  phase8Runs      Phase8AnalysisRun[]
+  vulnerabilityFindings VulnerabilityFinding[]
+  licenseFindings       LicenseFinding[]
+  metadataFindings      MetadataFinding[]
 
   @@unique([projectId, idempotencyKey])
   @@index([projectId, createdAt(sort: Desc)])
@@ -155,6 +159,7 @@ model ScanArtifact {
   scan    Scan           @relation(fields: [scanId], references: [id], onDelete: Cascade)
   scanJob ScanJob        @relation(fields: [scanJobId], references: [id], onDelete: Cascade)
   sboms   SbomArtifact[]
+  vulnerabilityFindings VulnerabilityFinding[]
 
   @@unique([scanId, artifactName])
   @@unique([scanId, id])
@@ -201,6 +206,9 @@ model SbomArtifact {
   components   Component[]
   edges        DependencyEdge[]
   qualityFindings QualityFinding[]
+  vulnerabilityFindings VulnerabilityFinding[]
+  licenseFindings       LicenseFinding[]
+  metadataFindings      MetadataFinding[]
 
   @@unique([scanId, origin, format, sha256])
   @@unique([scanId, id])
@@ -227,6 +235,9 @@ model Component {
   parentEdges  DependencyEdge[] @relation("EdgeParent")
   childEdges   DependencyEdge[] @relation("EdgeChild")
   qualityFindings QualityFinding[]
+  vulnerabilityFindings VulnerabilityFinding[]
+  licenseFindings       LicenseFinding[]
+  metadataFindings      MetadataFinding[]
 
   @@unique([sbomArtifactId, id])
   @@index([sbomArtifactId])
@@ -285,5 +296,166 @@ model QualityFinding {
   @@unique([scanId, findingKey])
   @@index([scanId])
   @@index([sbomArtifactId, dimension])
+  @@index([componentId])
+}
+
+enum Phase8AnalyzerType {
+  VULNERABILITY
+  LICENSE
+  METADATA
+}
+
+enum Phase8RunStatus {
+  RUNNING
+  SUCCEEDED_WITH_FINDINGS
+  SUCCEEDED_ZERO_FINDINGS
+  PARTIAL
+  FAILED
+}
+
+enum VulnerabilitySeverity {
+  CRITICAL
+  HIGH
+  MEDIUM
+  LOW
+  UNKNOWN
+}
+
+enum DependencyContext {
+  DIRECT
+  TRANSITIVE
+  UNKNOWN
+}
+
+enum LicenseEvaluationStatus {
+  CLEAN
+  REVIEW_WARN
+  RESTRICTED
+  UNCERTAIN
+}
+
+enum MetadataFindingSeverity {
+  INFO
+  WARN
+}
+
+model Phase8AnalysisRun {
+  id                String             @id @default(uuid()) @db.Uuid
+  scanId            String             @db.Uuid
+  analyzerType      Phase8AnalyzerType
+  status            Phase8RunStatus
+  sourceArtifactIds Json               @db.JsonB
+  eligibleSbomIds   Json               @db.JsonB
+  inputFingerprint  String             @db.Char(64)
+  policyVersion     String?
+  policySnapshot    Json?              @db.JsonB
+  reportMetadata    Json?              @db.JsonB
+  summary           Json?              @db.JsonB
+  errorCode         String?
+  errorMessage      String?
+  startedAt         DateTime           @default(now())
+  finishedAt        DateTime?
+
+  scan                  Scan                   @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  vulnerabilityFindings VulnerabilityFinding[]
+  licenseFindings       LicenseFinding[]
+  metadataFindings      MetadataFinding[]
+
+  @@unique([scanId, id])
+  @@index([scanId, analyzerType, status, finishedAt(sort: Desc), id(sort: Desc)])
+}
+
+model VulnerabilityFinding {
+  id                  String                @id @default(uuid()) @db.Uuid
+  scanId              String                @db.Uuid
+  analysisRunId       String                @db.Uuid
+  scanArtifactId      String                @db.Uuid
+  sbomArtifactId      String?               @db.Uuid
+  componentId         String?               @db.Uuid
+  sourceTool          String                @default("GRYPE")
+  grypeVersion        String?
+  vulnDbBuiltAt       String?
+  primaryVulnId       String
+  vulnNamespace       String?
+  cveId               String?
+  aliases             Json                  @db.JsonB
+  packageName         String
+  installedVersion    String?
+  unmatchedIdentifier String?
+  scannerRecordKey    String                @db.Char(64)
+  matchGroupKey       String                @db.Char(64)
+  severity            VulnerabilitySeverity
+  cvssMetrics         Json                  @db.JsonB
+  maxCvssScore        Float?
+  dependencyContext   DependencyContext     @default(UNKNOWN)
+  fixState            String?
+  fixedVersions       Json                  @db.JsonB
+  dataSource          String?
+  rawMatch            Json                  @db.JsonB
+  findingKey          String                @db.Char(64)
+  createdAt           DateTime              @default(now())
+
+  scan         Scan              @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  analysisRun  Phase8AnalysisRun @relation(fields: [scanId, analysisRunId], references: [scanId, id], onDelete: Cascade)
+  scanArtifact ScanArtifact      @relation(fields: [scanId, scanArtifactId], references: [scanId, id], onDelete: Cascade)
+  sbomArtifact SbomArtifact?     @relation(fields: [scanId, sbomArtifactId], references: [scanId, id], onDelete: Cascade)
+  component    Component?        @relation(fields: [sbomArtifactId, componentId], references: [sbomArtifactId, id], onDelete: Cascade)
+
+  @@unique([scanId, findingKey])
+  @@index([scanId, analysisRunId, severity])
+  @@index([scanId, matchGroupKey])
+  @@index([sbomArtifactId])
+  @@index([componentId])
+}
+
+model LicenseFinding {
+  id                String                  @id @default(uuid()) @db.Uuid
+  scanId            String                  @db.Uuid
+  analysisRunId     String                  @db.Uuid
+  sbomArtifactId    String?                 @db.Uuid
+  componentId       String?                 @db.Uuid
+  licenseExpression String?
+  declaredLicense   String?
+  concludedLicense  String?
+  parsedTree        Json?                   @db.JsonB
+  evaluationStatus  LicenseEvaluationStatus
+  policyVersion     String
+  policySnapshot    Json                    @db.JsonB
+  reason            String
+  findingKey        String                  @db.Char(64)
+  createdAt         DateTime                @default(now())
+
+  scan         Scan              @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  analysisRun  Phase8AnalysisRun @relation(fields: [scanId, analysisRunId], references: [scanId, id], onDelete: Cascade)
+  sbomArtifact SbomArtifact?     @relation(fields: [scanId, sbomArtifactId], references: [scanId, id], onDelete: Cascade)
+  component    Component?        @relation(fields: [sbomArtifactId, componentId], references: [sbomArtifactId, id], onDelete: Cascade)
+
+  @@unique([scanId, findingKey])
+  @@index([scanId, analysisRunId, evaluationStatus])
+  @@index([sbomArtifactId])
+  @@index([componentId])
+}
+
+model MetadataFinding {
+  id             String                  @id @default(uuid()) @db.Uuid
+  scanId         String                  @db.Uuid
+  analysisRunId  String                  @db.Uuid
+  sbomArtifactId String?                 @db.Uuid
+  componentId    String?                 @db.Uuid
+  code           String
+  severity       MetadataFindingSeverity
+  message        String
+  details        Json?                   @db.JsonB
+  findingKey     String                  @db.Char(64)
+  createdAt      DateTime                @default(now())
+
+  scan         Scan              @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  analysisRun  Phase8AnalysisRun @relation(fields: [scanId, analysisRunId], references: [scanId, id], onDelete: Cascade)
+  sbomArtifact SbomArtifact?     @relation(fields: [scanId, sbomArtifactId], references: [scanId, id], onDelete: Cascade)
+  component    Component?        @relation(fields: [sbomArtifactId, componentId], references: [sbomArtifactId, id], onDelete: Cascade)
+
+  @@unique([scanId, findingKey])
+  @@index([scanId, analysisRunId, code])
+  @@index([sbomArtifactId])
   @@index([componentId])
 }

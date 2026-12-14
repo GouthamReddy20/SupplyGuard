@@ -11,6 +11,9 @@ import type {
   ImportSbomResponse,
   AnalyzeScanQualityResponse,
   ScanQualityFindingsResponse,
+  VulnerabilityListResponse,
+  LicenseListResponse,
+  MetadataListResponse,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -74,6 +77,24 @@ export interface ApiClient {
     params?: { readonly page?: number; readonly limit?: number },
     signal?: AbortSignal,
   ): Promise<ScanQualityFindingsResponse>;
+  analyzeVulnerabilities?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
+  listVulnerabilities?(
+    scanId: string,
+    params?: { readonly page?: number; readonly limit?: number; readonly severity?: string },
+    signal?: AbortSignal,
+  ): Promise<VulnerabilityListResponse>;
+  analyzeLicenses?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
+  listLicenses?(
+    scanId: string,
+    params?: { readonly page?: number; readonly limit?: number; readonly status?: string },
+    signal?: AbortSignal,
+  ): Promise<LicenseListResponse>;
+  analyzeMetadata?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
+  listMetadata?(
+    scanId: string,
+    params?: { readonly page?: number; readonly limit?: number },
+    signal?: AbortSignal,
+  ): Promise<MetadataListResponse>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -365,6 +386,56 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
           method: 'GET',
           signal,
         },
+      );
+    },
+    analyzeVulnerabilities(scanId, signal) {
+      return request<{ status: string }>(
+        `/scans/${encodeURIComponent(scanId)}/analyze-vulnerabilities`,
+        { method: 'POST', signal },
+      );
+    },
+    listVulnerabilities(scanId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      if (params?.severity) qs.set('severity', params.severity);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<VulnerabilityListResponse>(
+        `/scans/${encodeURIComponent(scanId)}/vulnerabilities${suffix}`,
+        { method: 'GET', signal },
+      );
+    },
+    analyzeLicenses(scanId, signal) {
+      return request<{ status: string }>(`/scans/${encodeURIComponent(scanId)}/analyze-licenses`, {
+        method: 'POST',
+        signal,
+      });
+    },
+    listLicenses(scanId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      if (params?.status) qs.set('status', params.status);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<LicenseListResponse>(
+        `/scans/${encodeURIComponent(scanId)}/licenses${suffix}`,
+        { method: 'GET', signal },
+      );
+    },
+    analyzeMetadata(scanId, signal) {
+      return request<{ status: string }>(`/scans/${encodeURIComponent(scanId)}/analyze-metadata`, {
+        method: 'POST',
+        signal,
+      });
+    },
+    listMetadata(scanId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<MetadataListResponse>(
+        `/scans/${encodeURIComponent(scanId)}/metadata${suffix}`,
+        { method: 'GET', signal },
       );
     },
     setOnAuthFailure(handler) {

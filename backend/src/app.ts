@@ -11,6 +11,7 @@ import { createProjectsRouter } from './routes/projects.route.js';
 import { createScansRouter } from './routes/scans.route.js';
 import { createSbomRouter } from './routes/sboms.route.js';
 import { createQualityRouter } from './routes/quality.route.js';
+import { createFindingsRouter, type FindingsRouterOptions } from './routes/findings.route.js';
 import type { SbomService } from './services/sbom.service.js';
 import type { QualityAnalysisService } from './services/qualityAnalysis.service.js';
 import type { ProjectService } from './services/project.service.js';
@@ -24,6 +25,7 @@ export interface CreateAppOptions {
   runnerService?: RunnerDispatchService;
   sbomService?: SbomService;
   qualityService?: QualityAnalysisService;
+  findingsOptions?: FindingsRouterOptions;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -53,6 +55,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   );
   app.use('/api/v1', createSbomRouter(options.sbomService, options.authMiddleware));
   app.use('/api/v1', createQualityRouter(options.qualityService, options.authMiddleware));
+  app.use('/api/v1', createFindingsRouter(options.findingsOptions, options.authMiddleware));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
