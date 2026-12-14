@@ -80,6 +80,7 @@ export interface RunnerRepository {
       storageKey: string;
       sha256: string;
       sizeBytes: number;
+      provenanceVerified: boolean;
       provenanceDetails: Prisma.InputJsonValue;
     }>,
   ): Promise<void>;
@@ -546,6 +547,7 @@ export function createRunnerDispatchService(
             storageKey: uploaded.key,
             sha256: file.sha256,
             sizeBytes: file.sizeBytes,
+            provenanceVerified: true,
             provenanceDetails: {
               runId,
               runAttempt: verifiedRun.runAttempt,

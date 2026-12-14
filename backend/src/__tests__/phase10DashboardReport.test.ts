@@ -15,6 +15,7 @@ import {
 } from '../services/assuranceReport.service.js';
 import { DASHBOARD_MAX_VULN_ROWS, createDashboardService } from '../services/dashboard.service.js';
 import { createSbomService } from '../services/sbom.service.js';
+import { createScanService, prismaScanRepository } from '../services/scan.service.js';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const PROJ_1 = '22222222-2222-4222-8222-222222222221';
@@ -681,5 +682,34 @@ describe('Phase 10 Dashboard, Reporting, Comparison & Filter APIs', () => {
     const cmp = await reportSvc.compareAssuranceDecisions(USER_ID, DEC_1, DEC_2);
     expect(cmp.policyOrAlgorithmChanged).toBe(true);
     expect(cmp.comparabilityNotes.some((n) => n.includes('Effective policy hash'))).toBe(true);
+  });
+
+  it('ScanService.getScanWorkflowEligibility requires provenanceVerified=true on generated artifacts', async () => {
+    const scanSvc = createScanService(prismaScanRepository);
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValueOnce({
+      lifecycleStatus: 'COLLECTING_RESULTS',
+      scanJob: { jobStatus: 'SUCCEEDED' },
+      artifacts: [
+        { artifactType: 'SYFT_CDX' },
+        { artifactType: 'SYFT_SPDX' },
+        { artifactType: 'GRYPE_JSON' },
+      ],
+      sboms: [],
+    } as never);
+    const verified = await scanSvc.getScanWorkflowEligibility!(USER_ID, SCAN_1);
+    expect(verified.hasVerifiedGeneratedSbomArtifacts).toBe(true);
+    expect(verified.hasVerifiedGrypeArtifact).toBe(true);
+    expect(verified.canDispatch).toBe(false);
+
+    vi.spyOn(prisma.scan, 'findFirst').mockResolvedValueOnce({
+      lifecycleStatus: 'COLLECTING_RESULTS',
+      scanJob: { jobStatus: 'SUCCEEDED' },
+      artifacts: [],
+      sboms: [],
+    } as never);
+    const unverified = await scanSvc.getScanWorkflowEligibility!(USER_ID, SCAN_1);
+    expect(unverified.hasVerifiedGeneratedSbomArtifacts).toBe(false);
+    expect(unverified.hasVerifiedGrypeArtifact).toBe(false);
   });
 });

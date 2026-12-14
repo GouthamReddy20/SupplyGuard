@@ -731,4 +731,161 @@ describe('runnerDispatch.service', () => {
     expect(saved?.dispatchAttempts).toBe(1);
     expect(saved?.workflowRunId).toBe('4242');
   });
+
+  it('persists provenanceVerified: true for all five verified artifacts on successful reconciliation', async () => {
+    const now = new Date();
+    const files: Record<string, Buffer> = {
+      'sbom-cyclonedx.json': Buffer.from('{"bomFormat":"CycloneDX","specVersion":"1.5"}'),
+      'sbom-spdx.json': Buffer.from('{"spdxVersion":"SPDX-2.3"}'),
+      'grype-report.json': Buffer.from('{"matches":[]}'),
+      'repo-evidence.json': Buffer.from('{"files":[]}'),
+    };
+    const manifest = {
+      schemaVersion: '1.0',
+      scan_id: 'scan-ok',
+      target_repo: `${scanCtx.repoOwner}/${scanCtx.repoName}`,
+      commit_sha: scanCtx.resolvedCommitSha,
+      runner_repo: 'GouthamReddy20/supplyguard-runner',
+      workflow_path: '.github/workflows/analyze.yml',
+      run_id: '555',
+      run_attempt: 1,
+      event: 'workflow_dispatch',
+      started_at: now.toISOString(),
+      completed_at: now.toISOString(),
+      syft_version: '1.0.0',
+      grype_version: '0.80.0',
+      grype_db_built_at: now.toISOString(),
+      collection_status: 'COMPLETE',
+      errors: [],
+      files: Object.entries(files).map(([filename, buf]) => ({
+        filename,
+        sha256: createHash('sha256').update(buf).digest('hex'),
+        sizeBytes: buf.byteLength,
+      })),
+    };
+    const allEntries: Array<[string, Buffer]> = [
+      ['manifest.json', Buffer.from(JSON.stringify(manifest))],
+      ...Object.entries(files),
+    ];
+    const zipParts: Buffer[] = [];
+    const centralParts: Buffer[] = [];
+    let offset = 0;
+    for (const [name, content] of allEntries) {
+      const nBuf = Buffer.from(name);
+      const lh = Buffer.alloc(30);
+      lh.writeUInt32LE(0x04034b50, 0);
+      lh.writeUInt16LE(20, 4);
+      lh.writeUInt32LE(content.length, 18);
+      lh.writeUInt32LE(content.length, 22);
+      lh.writeUInt16LE(nBuf.length, 26);
+      zipParts.push(lh, nBuf, content);
+      const ch = Buffer.alloc(46);
+      ch.writeUInt32LE(0x02014b50, 0);
+      ch.writeUInt16LE(20, 4);
+      ch.writeUInt16LE(20, 6);
+      ch.writeUInt32LE(content.length, 20);
+      ch.writeUInt32LE(content.length, 24);
+      ch.writeUInt16LE(nBuf.length, 28);
+      ch.writeUInt32LE(offset, 42);
+      centralParts.push(ch, nBuf);
+      offset += lh.length + nBuf.length + content.length;
+    }
+    const cBuf = Buffer.concat(centralParts);
+    const eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054b50, 0);
+    eocd.writeUInt16LE(allEntries.length, 8);
+    eocd.writeUInt16LE(allEntries.length, 10);
+    eocd.writeUInt32LE(cBuf.length, 12);
+    eocd.writeUInt32LE(offset, 16);
+    const zipBytes = Buffer.concat([...zipParts, cBuf, eocd]);
+    const zipSha = createHash('sha256').update(zipBytes).digest('hex');
+
+    const okRepo = makeRepo(
+      { ...scanCtx, id: 'scan-ok', lifecycleStatus: 'DISPATCHED' },
+      {
+        id: 'job-ok',
+        scanId: 'scan-ok',
+        runnerRepo: 'GouthamReddy20/supplyguard-runner',
+        workflowId: '12345',
+        workflowPath: '.github/workflows/analyze.yml',
+        workflowRunId: '555',
+        runAttempt: 1,
+        displayTitle: 'scan-ok',
+        triggerEvent: 'workflow_dispatch',
+        jobStatus: 'DISPATCHED',
+        dispatchAttempts: 1,
+        pollAttempts: 0,
+        dispatchAttemptedAt: now,
+        dispatchedAt: now,
+        finishedAt: null,
+        lastErrorCode: null,
+      },
+    );
+    const markSucceededSpy = vi.spyOn(okRepo, 'markJobSucceeded');
+
+    const okFetch = vi.fn<typeof fetch>(async (input) => {
+      const url = String(input);
+      if (url.endsWith('/actions/runs/555')) {
+        return new Response(
+          JSON.stringify({
+            id: 555,
+            run_attempt: 1,
+            status: 'completed',
+            conclusion: 'success',
+            event: 'workflow_dispatch',
+            workflow_id: 12345,
+            path: '.github/workflows/analyze.yml',
+            head_branch: 'main',
+            head_sha: 'f'.repeat(40),
+            display_title: 'scan-ok',
+            repository: { id: 99999, full_name: 'GouthamReddy20/supplyguard-runner' },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      if (url.endsWith('/actions/runs/555/artifacts')) {
+        return new Response(
+          JSON.stringify({
+            artifacts: [
+              {
+                id: 888,
+                name: 'supplyguard-evidence-scan-ok',
+                expired: false,
+                size_in_bytes: zipBytes.byteLength,
+                digest: `sha256:${zipSha}`,
+                archive_download_url:
+                  'https://api.github.com/repos/GouthamReddy20/supplyguard-runner/actions/artifacts/888/zip',
+                workflow_run: { id: 555 },
+              },
+            ],
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+      return new Response(zipBytes, { status: 200 });
+    });
+
+    const storage: ArtifactStorageService = {
+      async uploadPrivateArtifact(sId, filename) {
+        return { bucket: 'supplyguard-artifacts', key: `${sId}/${filename}` };
+      },
+      async downloadPrivateArtifact() {
+        return Buffer.alloc(0);
+      },
+      async deletePrivateArtifact() {},
+    };
+
+    const svc = createRunnerDispatchService(okRepo, storage, {
+      runnerConfig: RUNNER_CFG,
+      fetchFn: okFetch,
+    });
+
+    const result = await svc.reconcileAndIngestRun(USER_A.id, 'scan-ok');
+    expect(result.jobStatus).toBe('SUCCEEDED');
+    expect(result.artifactCount).toBe(5);
+    expect(markSucceededSpy).toHaveBeenCalledTimes(1);
+    const persistedArtifacts = markSucceededSpy.mock.calls[0]?.[2] ?? [];
+    expect(persistedArtifacts).toHaveLength(5);
+    expect(persistedArtifacts.every((a) => a.provenanceVerified === true)).toBe(true);
+  });
 });

@@ -694,4 +694,79 @@ describe('Phase 10 Routing, Exports, Dashboard, Workspace & Reporting', () => {
     });
     expect(screen.getByText(/not exact portfolio totals/i)).toBeInTheDocument();
   });
+
+  it('enables Ingest Generated SBOMs when verified artifacts exist and gates Analyze Vulnerabilities until generated SBOMs are ingested', async () => {
+    const baseClient = {
+      getScan: vi.fn(async () => ({
+        scan: {
+          id: SCAN_ID,
+          projectId: PROJ_ID,
+          requestedRef: 'main',
+          resolvedCommitSha: '10ff200affa4e49f1825373e7cd28bce721812bf',
+          lifecycleStatus: 'COLLECTING_RESULTS' as const,
+          idempotencyKey: null,
+          errorCode: null,
+          errorMessage: null,
+          startedAt: null,
+          completedAt: null,
+          createdAt: '2026-12-14T15:00:00.000Z',
+        },
+        eligibility: {
+          latestJobStatus: 'SUCCEEDED',
+          canDispatch: false,
+          canReconcile: false,
+          hasVerifiedGeneratedSbomArtifacts: true,
+          hasVerifiedGrypeArtifact: true,
+          generatedSbomCount: 0,
+          importedSbomCount: 0,
+        },
+      })),
+      listScanSboms: vi.fn(async () => ({ sboms: [] })),
+      listAssuranceHistory: vi.fn(async () => ({
+        decisions: [],
+        pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+      })),
+      ingestGeneratedSboms: vi.fn(async () => ({ sboms: [] })),
+      analyzeVulnerabilities: vi.fn(),
+    } as unknown as ApiClient;
+
+    const { unmount } = render(
+      <ScanWorkspace scanId={SCAN_ID} apiClient={baseClient} onNavigate={vi.fn()} />,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Ingest Generated SBOMs' })).toBeEnabled();
+    });
+    expect(screen.getByRole('button', { name: 'Analyze Vulnerabilities' })).toBeDisabled();
+    unmount();
+
+    const withGeneratedClient = {
+      ...baseClient,
+      listScanSboms: vi.fn(async () => ({
+        sboms: [
+          {
+            id: SBOM_1,
+            scanId: SCAN_ID,
+            scanArtifactId: 'art-1',
+            origin: 'GENERATED' as const,
+            format: 'CYCLONEDX' as const,
+            specVersion: '1.5',
+            sha256: 'a'.repeat(64),
+            toolName: 'syft',
+            toolVersion: '1.0.0',
+            importedProvenanceStatus: null,
+            componentCount: 5,
+            edgeCount: 4,
+            sizeBytes: 500,
+            createdAt: '2026-12-14T15:05:00.000Z',
+          },
+        ],
+      })),
+    } as unknown as ApiClient;
+
+    render(<ScanWorkspace scanId={SCAN_ID} apiClient={withGeneratedClient} onNavigate={vi.fn()} />);
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Analyze Vulnerabilities' })).toBeEnabled();
+    });
+  });
 });
