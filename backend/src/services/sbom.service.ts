@@ -15,6 +15,7 @@ import {
   type ParsedSbomDocument,
 } from '../validators/sbom.validator.js';
 import { defaultArtifactStorage, type ArtifactStorageService } from './storage.service.js';
+import { buildReconciledInventory, compareSbomInventories } from './assurance.service.js';
 
 export interface SbomArtifactDto {
   readonly id: string;
@@ -202,6 +203,74 @@ async function persistNormalizedSbom(params: {
   return toSbomDto(created);
 }
 
+export interface SbomComparisonDto {
+  readonly comparisonKind:
+    | 'SAME_TARGET_D5_CONSISTENCY'
+    | 'SAME_TARGET_ORDINARY_COMPARISON'
+    | 'CROSS_COMMIT_INVENTORY_DIFF';
+  readonly d5Compatible: boolean;
+  readonly sameScan: boolean;
+  readonly sameCommit: boolean;
+  readonly left: SbomArtifactDto & { readonly resolvedCommitSha: string };
+  readonly right: SbomArtifactDto & { readonly resolvedCommitSha: string };
+  readonly summary: {
+    readonly sharedCount: number;
+    readonly addedCount: number;
+    readonly removedCount: number;
+    readonly versionChangedCount: number;
+    readonly ambiguousCount: number;
+    readonly unionCount: number;
+    readonly divergenceRatio: number;
+  };
+  readonly items: ReadonlyArray<{
+    readonly status: 'ADDED' | 'REMOVED' | 'VERSION_CHANGED' | 'AMBIGUOUS';
+    readonly identity: string;
+    readonly leftVersion: string | null;
+    readonly rightVersion: string | null;
+  }>;
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+  readonly limitations: readonly string[];
+}
+
+export interface ComponentNeighborhoodDto {
+  readonly sbomId: string;
+  readonly component: {
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+    readonly purl: string | null;
+    readonly cpe: string | null;
+    readonly dependencyScope: string | null;
+  };
+  readonly parents: ReadonlyArray<{
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+  }>;
+  readonly children: ReadonlyArray<{
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+  }>;
+  readonly totalParents: number;
+  readonly totalChildren: number;
+  readonly parentsTruncated: boolean;
+  readonly childrenTruncated: boolean;
+  readonly isRootReferenced: boolean;
+  readonly hasSelfLoop: boolean;
+  readonly cyclesDetectedInSbom: boolean | null;
+  readonly graphComplete: boolean | null;
+  readonly unresolvedRefCount: number;
+}
+
 export interface SbomService {
   ingestGeneratedSboms(ownerId: string, scanId: string): Promise<readonly SbomArtifactDto[]>;
   importUserSbom(ownerId: string, scanId: string, buffer: Buffer): Promise<SbomArtifactDto>;
@@ -209,8 +278,26 @@ export interface SbomService {
   getSbomDetail(
     ownerId: string,
     sbomId: string,
-    query: { page?: number; limit?: number; edgesPage?: number; edgesLimit?: number },
+    query: {
+      page?: number;
+      limit?: number;
+      edgesPage?: number;
+      edgesLimit?: number;
+      search?: string;
+      scope?: 'DIRECT' | 'TRANSITIVE' | 'UNKNOWN';
+    },
   ): Promise<SbomDetailDto>;
+  getComponentNeighborhood(
+    ownerId: string,
+    sbomId: string,
+    componentId: string,
+  ): Promise<ComponentNeighborhoodDto>;
+  compareSboms(
+    ownerId: string,
+    leftSbomId: string,
+    rightSbomId: string,
+    query: { page?: number; limit?: number },
+  ): Promise<SbomComparisonDto>;
 }
 
 export function createSbomService(
@@ -418,15 +505,30 @@ export function createSbomService(
       const limit = Math.min(100, Math.max(1, Math.floor(query.limit ?? 50)));
       const edgesPage = Math.max(1, Math.floor(query.edgesPage ?? 1));
       const edgesLimit = Math.min(100, Math.max(1, Math.floor(query.edgesLimit ?? 50)));
+      const search = query.search?.trim() || undefined;
+
+      const compWhere: Prisma.ComponentWhereInput = {
+        sbomArtifactId: sbom.id,
+        ...(query.scope ? { dependencyScope: query.scope } : {}),
+        ...(search
+          ? {
+              OR: [
+                { name: { contains: search, mode: 'insensitive' } },
+                { purl: { contains: search, mode: 'insensitive' } },
+                { cpe: { contains: search, mode: 'insensitive' } },
+              ],
+            }
+          : {}),
+      };
 
       const [components, compTotal, edges, edgeTotal] = await Promise.all([
         prisma.component.findMany({
-          where: { sbomArtifactId: sbom.id },
+          where: compWhere,
           orderBy: [{ name: 'asc' }, { id: 'asc' }],
           skip: (page - 1) * limit,
           take: limit,
         }),
-        prisma.component.count({ where: { sbomArtifactId: sbom.id } }),
+        prisma.component.count({ where: compWhere }),
         prisma.dependencyEdge.findMany({
           where: { sbomArtifactId: sbom.id },
           orderBy: [{ parentBomRef: 'asc' }, { childBomRef: 'asc' }, { id: 'asc' }],
@@ -471,6 +573,300 @@ export function createSbomService(
           total: edgeTotal,
           totalPages: Math.max(1, Math.ceil(edgeTotal / edgesLimit)),
         },
+      };
+    },
+
+    async getComponentNeighborhood(ownerId, sbomId, componentId) {
+      const component = await prisma.component.findFirst({
+        where: {
+          id: componentId,
+          sbomArtifactId: sbomId,
+          sbomArtifact: { scan: { project: { ownerId } } },
+        },
+        include: {
+          sbomArtifact: {
+            include: {
+              qualityFindings: {
+                where: { dimension: 'D4_GRAPH' },
+                select: { code: true },
+              },
+              qualityAnalysisRuns: {
+                where: { status: { in: ['SUCCEEDED_WITH_FINDINGS', 'SUCCEEDED_ZERO_FINDINGS'] } },
+                orderBy: [{ finishedAt: 'desc' }, { id: 'desc' }],
+                take: 1,
+              },
+            },
+          },
+        },
+      });
+      if (!component) {
+        throw new HttpError(404, 'COMPONENT_NOT_FOUND', 'Component not found in specified SBOM.');
+      }
+
+      const MAX_NEIGHBORS = 25;
+      const [parentEdges, totalParents, childEdges, totalChildren, selfLoopCount] =
+        await Promise.all([
+          prisma.dependencyEdge.findMany({
+            where: { sbomArtifactId: sbomId, childComponentId: componentId },
+            orderBy: [{ parentBomRef: 'asc' }, { id: 'asc' }],
+            take: MAX_NEIGHBORS,
+            include: {
+              parentComponent: { select: { id: true, bomRef: true, name: true, version: true } },
+            },
+          }),
+          prisma.dependencyEdge.count({
+            where: { sbomArtifactId: sbomId, childComponentId: componentId },
+          }),
+          prisma.dependencyEdge.findMany({
+            where: { sbomArtifactId: sbomId, parentComponentId: componentId },
+            orderBy: [{ childBomRef: 'asc' }, { id: 'asc' }],
+            take: MAX_NEIGHBORS,
+            include: {
+              childComponent: { select: { id: true, bomRef: true, name: true, version: true } },
+            },
+          }),
+          prisma.dependencyEdge.count({
+            where: { sbomArtifactId: sbomId, parentComponentId: componentId },
+          }),
+          prisma.dependencyEdge.count({
+            where: {
+              sbomArtifactId: sbomId,
+              parentComponentId: componentId,
+              childComponentId: componentId,
+            },
+          }),
+        ]);
+
+      const meta = (component.sbomArtifact.rawMetadata ?? {}) as Record<string, unknown>;
+      const rootDeps = Array.isArray(meta.rootDependencies) ? meta.rootDependencies : [];
+      const isRootReferenced = Boolean(
+        component.bomRef &&
+        rootDeps.some(
+          (r) =>
+            r &&
+            typeof r === 'object' &&
+            Array.isArray((r as Record<string, unknown>).dependsOn) &&
+            ((r as Record<string, unknown>).dependsOn as unknown[]).includes(component.bomRef),
+        ),
+      );
+      const unresolvedRefCount = Array.isArray(meta.unresolvedDependencies)
+        ? meta.unresolvedDependencies.length
+        : 0;
+      const hasQualityRun = component.sbomArtifact.qualityAnalysisRuns.length > 0;
+      const d4Codes = new Set(component.sbomArtifact.qualityFindings.map((f) => f.code));
+      const cyclesDetectedInSbom = hasQualityRun ? d4Codes.has('D4_CYCLE_DETECTED') : null;
+      const depEv =
+        meta.dependencyEvidence && typeof meta.dependencyEvidence === 'object'
+          ? (meta.dependencyEvidence as Record<string, unknown>)
+          : null;
+      const graphComplete = hasQualityRun
+        ? depEv?.status !== 'ABSENT' && depEv?.status !== 'UNSUPPORTED_OR_AMBIGUOUS'
+        : null;
+
+      return {
+        sbomId,
+        component: {
+          id: component.id,
+          bomRef: component.bomRef,
+          name: component.name,
+          version: component.version,
+          purl: component.purl,
+          cpe: component.cpe,
+          dependencyScope: component.dependencyScope,
+        },
+        parents: parentEdges.map((e) => e.parentComponent),
+        children: childEdges.map((e) => e.childComponent),
+        totalParents,
+        totalChildren,
+        parentsTruncated: totalParents > MAX_NEIGHBORS,
+        childrenTruncated: totalChildren > MAX_NEIGHBORS,
+        isRootReferenced,
+        hasSelfLoop: selfLoopCount > 0,
+        cyclesDetectedInSbom,
+        graphComplete,
+        unresolvedRefCount,
+      };
+    },
+
+    async compareSboms(ownerId, leftSbomId, rightSbomId, query) {
+      if (leftSbomId === rightSbomId) {
+        throw new HttpError(400, 'INVALID_COMPARISON', 'Cannot compare an SBOM with itself.');
+      }
+
+      const [left, right] = await Promise.all([
+        prisma.sbomArtifact.findFirst({
+          where: { id: leftSbomId, scan: { project: { ownerId } } },
+          include: {
+            scan: { select: { id: true, projectId: true, resolvedCommitSha: true } },
+            components: {
+              orderBy: { id: 'asc' },
+              select: { id: true, name: true, version: true, purl: true, cpe: true, bomRef: true },
+            },
+          },
+        }),
+        prisma.sbomArtifact.findFirst({
+          where: { id: rightSbomId, scan: { project: { ownerId } } },
+          include: {
+            scan: { select: { id: true, projectId: true, resolvedCommitSha: true } },
+            components: {
+              orderBy: { id: 'asc' },
+              select: { id: true, name: true, version: true, purl: true, cpe: true, bomRef: true },
+            },
+          },
+        }),
+      ]);
+
+      if (!left || !right) {
+        throw new HttpError(404, 'SBOM_NOT_FOUND', 'SBOM not found.');
+      }
+      if (left.scan.projectId !== right.scan.projectId) {
+        throw new HttpError(
+          404,
+          'CROSS_PROJECT_COMPARISON_FORBIDDEN',
+          'SBOMs must belong to the same owned project.',
+        );
+      }
+      if (left.components.length > 25_000 || right.components.length > 25_000) {
+        throw new HttpError(
+          422,
+          'GRAPH_LIMIT_EXCEEDED',
+          'SBOM inventory exceeds maximum 25,000-component comparison limit.',
+        );
+      }
+
+      const extractRoot = (raw: unknown): string | null => {
+        if (!raw || typeof raw !== 'object') return null;
+        const rc = (raw as Record<string, unknown>).rootComponent;
+        if (!rc || typeof rc !== 'object') return null;
+        const ref = (rc as Record<string, unknown>)['bom-ref'];
+        return typeof ref === 'string' ? ref : null;
+      };
+
+      const leftRec = buildReconciledInventory(left.components, extractRoot(left.rawMetadata));
+      const rightRec = buildReconciledInventory(right.components, extractRoot(right.rawMetadata));
+      const d5Pair = compareSbomInventories(left.id, right.id, leftRec, rightRec);
+
+      const sameScan = left.scan.id === right.scan.id;
+      const sameCommit = left.scan.resolvedCommitSha === right.scan.resolvedCommitSha;
+      const d5Compatible =
+        sameScan &&
+        ((left.origin === 'GENERATED' && right.origin === 'GENERATED') ||
+          (left.origin === 'GENERATED' &&
+            right.origin === 'IMPORTED' &&
+            right.importedProvenanceStatus === 'VERIFIED_MATCH') ||
+          (right.origin === 'GENERATED' &&
+            left.origin === 'IMPORTED' &&
+            left.importedProvenanceStatus === 'VERIFIED_MATCH'));
+
+      const comparisonKind = d5Compatible
+        ? 'SAME_TARGET_D5_CONSISTENCY'
+        : sameCommit
+          ? 'SAME_TARGET_ORDINARY_COMPARISON'
+          : 'CROSS_COMMIT_INVENTORY_DIFF';
+
+      const leftByName = new Map<string, Array<{ version: string | null; label: string }>>();
+      const rightByName = new Map<string, Array<{ version: string | null; label: string }>>();
+      for (const c of left.components) {
+        const k = c.name.toLowerCase();
+        const arr = leftByName.get(k) ?? [];
+        arr.push({ version: c.version, label: c.purl ?? c.cpe ?? c.name });
+        leftByName.set(k, arr);
+      }
+      for (const c of right.components) {
+        const k = c.name.toLowerCase();
+        const arr = rightByName.get(k) ?? [];
+        arr.push({ version: c.version, label: c.purl ?? c.cpe ?? c.name });
+        rightByName.set(k, arr);
+      }
+
+      const items: Array<{
+        status: 'ADDED' | 'REMOVED' | 'VERSION_CHANGED' | 'AMBIGUOUS';
+        identity: string;
+        leftVersion: string | null;
+        rightVersion: string | null;
+      }> = [];
+      let versionChangedCount = 0;
+
+      for (const [nameKey, lArr] of leftByName.entries()) {
+        const rArr = rightByName.get(nameKey);
+        if (!rArr) {
+          for (const l of lArr) {
+            items.push({
+              status: 'REMOVED',
+              identity: l.label,
+              leftVersion: l.version,
+              rightVersion: null,
+            });
+          }
+          continue;
+        }
+        if (lArr.length === 1 && rArr.length === 1) {
+          if (lArr[0]!.version !== rArr[0]!.version) {
+            versionChangedCount += 1;
+            items.push({
+              status: 'VERSION_CHANGED',
+              identity: lArr[0]!.label,
+              leftVersion: lArr[0]!.version,
+              rightVersion: rArr[0]!.version,
+            });
+          }
+        } else if (lArr.length > 1 || rArr.length > 1) {
+          items.push({
+            status: 'AMBIGUOUS',
+            identity: nameKey,
+            leftVersion: null,
+            rightVersion: null,
+          });
+        }
+      }
+      for (const [nameKey, rArr] of rightByName.entries()) {
+        if (!leftByName.has(nameKey)) {
+          for (const r of rArr) {
+            items.push({
+              status: 'ADDED',
+              identity: r.label,
+              leftVersion: null,
+              rightVersion: r.version,
+            });
+          }
+        }
+      }
+
+      items.sort((a, b) => a.identity.localeCompare(b.identity));
+      const page = Math.max(1, Math.floor(query.page ?? 1));
+      const limit = Math.min(100, Math.max(1, Math.floor(query.limit ?? 50)));
+      const total = items.length;
+      const paged = items.slice((page - 1) * limit, page * limit);
+
+      const sharedCount = Math.max(0, d5Pair.unionCount - d5Pair.symmetricDiffCount);
+      const limitations: string[] = [];
+      if (!d5Compatible) {
+        limitations.push(
+          sameCommit
+            ? 'SBOM origins/provenance do not meet D5 consistency compatibility; presented as ordinary inventory comparison.'
+            : 'SBOMs target different commits; inventory differences reflect commit evolution rather than D5 consistency defects.',
+        );
+      }
+
+      return {
+        comparisonKind,
+        d5Compatible,
+        sameScan,
+        sameCommit,
+        left: { ...toSbomDto(left), resolvedCommitSha: left.scan.resolvedCommitSha },
+        right: { ...toSbomDto(right), resolvedCommitSha: right.scan.resolvedCommitSha },
+        summary: {
+          sharedCount,
+          addedCount: items.filter((i) => i.status === 'ADDED').length,
+          removedCount: items.filter((i) => i.status === 'REMOVED').length,
+          versionChangedCount,
+          ambiguousCount: d5Pair.ambiguousCount,
+          unionCount: d5Pair.unionCount,
+          divergenceRatio: d5Pair.divergenceRatio,
+        },
+        items: paged,
+        pagination: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) },
+        limitations,
       };
     },
   };

@@ -80,14 +80,51 @@ export function createSbomRouter(
     res.status(200).json({ sboms });
   });
 
+  router.get('/sboms/compare', authMiddleware, async (req, res) => {
+    const leftSbomId = typeof req.query.leftSbomId === 'string' ? req.query.leftSbomId : '';
+    const rightSbomId = typeof req.query.rightSbomId === 'string' ? req.query.rightSbomId : '';
+    assertUuid(leftSbomId, 'leftSbomId');
+    assertUuid(rightSbomId, 'rightSbomId');
+    const result = await sbomService.compareSboms(req.user!.id, leftSbomId, rightSbomId, {
+      page: parseOptionalInt(req.query.page),
+      limit: parseOptionalInt(req.query.limit),
+    });
+    res.status(200).json(result);
+  });
+
+  router.get(
+    '/sboms/:sbomId/components/:componentId/neighborhood',
+    authMiddleware,
+    async (req, res) => {
+      const sbomId = String(req.params.sbomId);
+      const componentId = String(req.params.componentId);
+      assertUuid(sbomId, 'sbomId');
+      assertUuid(componentId, 'componentId');
+      const result = await sbomService.getComponentNeighborhood(req.user!.id, sbomId, componentId);
+      res.status(200).json(result);
+    },
+  );
+
   router.get('/sboms/:sbomId', authMiddleware, async (req, res) => {
     const sbomId = String(req.params.sbomId);
     assertUuid(sbomId, 'sbomId');
+
+    const rawSearch = typeof req.query.search === 'string' ? req.query.search.trim() : undefined;
+    if (rawSearch && rawSearch.length > 100) {
+      throw new HttpError(400, 'INVALID_FILTER', 'search must be at most 100 characters.');
+    }
+    const rawScope = typeof req.query.scope === 'string' ? req.query.scope : undefined;
+    if (rawScope && rawScope !== 'DIRECT' && rawScope !== 'TRANSITIVE' && rawScope !== 'UNKNOWN') {
+      throw new HttpError(400, 'INVALID_FILTER', `Invalid scope "${rawScope}".`);
+    }
+
     const detail = await sbomService.getSbomDetail(req.user!.id, sbomId, {
       page: parseOptionalInt(req.query.page),
       limit: parseOptionalInt(req.query.limit),
       edgesPage: parseOptionalInt(req.query.edgesPage),
       edgesLimit: parseOptionalInt(req.query.edgesLimit),
+      search: rawSearch,
+      scope: rawScope as 'DIRECT' | 'TRANSITIVE' | 'UNKNOWN' | undefined,
     });
     res.status(200).json(detail);
   });

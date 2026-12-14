@@ -335,6 +335,234 @@ export interface AssuranceHistoryResponse {
   };
 }
 
+export interface DashboardRecentScanDto {
+  readonly projectId: string;
+  readonly projectName: string;
+  readonly repoOwner: string;
+  readonly repoName: string;
+  readonly scanId: string;
+  readonly resolvedCommitSha: string;
+  readonly lifecycleStatus: ScanLifecycleStatus;
+  readonly scanCreatedAt: string;
+  readonly latestDecisionOutcome: AssuranceOutcome | null;
+  readonly latestAttemptStatus: 'RUNNING' | 'SUCCEEDED' | 'FAILED' | null;
+  readonly isCurrent: boolean;
+  readonly currentnessStatus: 'CURRENT' | 'STALE' | 'UNAVAILABLE' | 'UNEVALUATED';
+}
+
+export interface DashboardOverviewDto {
+  readonly coverage: {
+    readonly totalOwnedProjects: number;
+    readonly evaluatedProjectCount: number;
+    readonly truncated: boolean;
+    readonly maxProjects: number;
+  };
+  readonly assuranceBreakdown: {
+    readonly currentPassCount: number;
+    readonly currentWarnCount: number;
+    readonly currentBlockCount: number;
+    readonly staleCount: number;
+    readonly currentnessUnavailableCount: number;
+    readonly unevaluatedCount: number;
+  };
+  readonly vulnerabilitySummary: {
+    readonly scope: 'LATEST_SCAN_PER_EVALUATED_PROJECT';
+    readonly distinctAdvisoryCount: number;
+    readonly distinctVulnPkgVersionCount: number;
+    readonly affectedComponentRecordCount: number;
+    readonly bySeverity: Readonly<
+      Record<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN', number>
+    >;
+    readonly staleOrIncompleteScanCount: number;
+  };
+  readonly recentScans: readonly DashboardRecentScanDto[];
+}
+
+export interface SbomComponentDto {
+  readonly id: string;
+  readonly bomRef: string | null;
+  readonly name: string;
+  readonly version: string | null;
+  readonly purl: string | null;
+  readonly cpe: string | null;
+  readonly licenseDeclared: string | null;
+  readonly licenseConcluded: string | null;
+  readonly supplier: string | null;
+  readonly hasHashes: boolean;
+  readonly dependencyScope: string | null;
+}
+
+export interface SbomEdgeDto {
+  readonly id: string;
+  readonly parentComponentId: string;
+  readonly childComponentId: string;
+  readonly parentBomRef: string;
+  readonly childBomRef: string;
+}
+
+export interface SbomDetailDto {
+  readonly sbom: SbomArtifactDto;
+  readonly components: readonly SbomComponentDto[];
+  readonly componentsPagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+  readonly edges: readonly SbomEdgeDto[];
+  readonly edgesPagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+}
+
+export interface ComponentNeighborhoodDto {
+  readonly sbomId: string;
+  readonly component: {
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+    readonly purl: string | null;
+    readonly cpe: string | null;
+    readonly dependencyScope: string | null;
+  };
+  readonly parents: ReadonlyArray<{
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+  }>;
+  readonly children: ReadonlyArray<{
+    readonly id: string;
+    readonly bomRef: string | null;
+    readonly name: string;
+    readonly version: string | null;
+  }>;
+  readonly totalParents: number;
+  readonly totalChildren: number;
+  readonly parentsTruncated: boolean;
+  readonly childrenTruncated: boolean;
+  readonly isRootReferenced: boolean;
+  readonly hasSelfLoop: boolean;
+  readonly cyclesDetectedInSbom: boolean | null;
+  readonly graphComplete: boolean | null;
+  readonly unresolvedRefCount: number;
+}
+
+export interface SbomComparisonDto {
+  readonly comparisonKind:
+    | 'SAME_TARGET_D5_CONSISTENCY'
+    | 'SAME_TARGET_ORDINARY_COMPARISON'
+    | 'CROSS_COMMIT_INVENTORY_DIFF';
+  readonly d5Compatible: boolean;
+  readonly sameScan: boolean;
+  readonly sameCommit: boolean;
+  readonly left: SbomArtifactDto & { readonly resolvedCommitSha: string };
+  readonly right: SbomArtifactDto & { readonly resolvedCommitSha: string };
+  readonly summary: {
+    readonly sharedCount: number;
+    readonly addedCount: number;
+    readonly removedCount: number;
+    readonly versionChangedCount: number;
+    readonly ambiguousCount: number;
+    readonly unionCount: number;
+    readonly divergenceRatio: number;
+  };
+  readonly items: ReadonlyArray<{
+    readonly status: 'ADDED' | 'REMOVED' | 'VERSION_CHANGED' | 'AMBIGUOUS';
+    readonly identity: string;
+    readonly leftVersion: string | null;
+    readonly rightVersion: string | null;
+  }>;
+  readonly pagination: {
+    readonly page: number;
+    readonly limit: number;
+    readonly total: number;
+    readonly totalPages: number;
+  };
+  readonly limitations: readonly string[];
+}
+
+export interface RecommendationDto {
+  readonly code: string;
+  readonly severity: 'BLOCK' | 'WARN' | 'INFO';
+  readonly title: string;
+  readonly guidance: string;
+  readonly evidenceRefs: readonly string[];
+  readonly isAdvisoryGuidanceOnly: true;
+}
+
+export interface AssuranceReportDto {
+  readonly reportVersion: string;
+  readonly recommendationMapperVersion: string;
+  readonly generatedAt: string;
+  readonly project: {
+    readonly id: string;
+    readonly name: string;
+    readonly repoOwner: string;
+    readonly repoName: string;
+  };
+  readonly scan: {
+    readonly id: string;
+    readonly requestedRef: string;
+    readonly resolvedCommitSha: string;
+    readonly lifecycleStatus: ScanLifecycleStatus;
+    readonly createdAt: string;
+  };
+  readonly decision: AssuranceDecisionDto;
+  readonly currentness: {
+    readonly isCurrent: boolean;
+    readonly staleReasons: readonly string[];
+    readonly checkedAt: string;
+  };
+  readonly snapshotSummary: {
+    readonly sbomCount: number;
+    readonly phase8: {
+      readonly vulnerabilityCoverage: string;
+      readonly licenseCoverage: string;
+      readonly metadataCoverage: string;
+      readonly vulnDbFreshness: 'KNOWN' | 'UNKNOWN';
+      readonly vulnDbBuiltAt: string | null;
+    };
+    readonly vulnBySeverity: Readonly<
+      Record<'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN', number>
+    >;
+    readonly unmatchedVulnCount: number;
+    readonly directHighCritVulnCount: number;
+    readonly licenseByStatus: Readonly<
+      Record<'CLEAN' | 'REVIEW_WARN' | 'RESTRICTED' | 'UNCERTAIN', number>
+    >;
+    readonly metadataWarnCount: number;
+  };
+  readonly recommendations: readonly RecommendationDto[];
+  readonly limitations: readonly string[];
+}
+
+export interface AssuranceComparisonDto {
+  readonly leftDecisionId: string;
+  readonly rightDecisionId: string;
+  readonly sameScan: boolean;
+  readonly policyOrAlgorithmChanged: boolean;
+  readonly comparabilityNotes: readonly string[];
+  readonly left: AssuranceDecisionDto;
+  readonly right: AssuranceDecisionDto;
+  readonly dimensionDeltas: ReadonlyArray<{
+    readonly dimension: string;
+    readonly leftStatus: DimensionStatus | null;
+    readonly rightStatus: DimensionStatus | null;
+    readonly changed: boolean;
+  }>;
+  readonly riskSummaryDelta: {
+    readonly leftVulnBySeverity: Record<string, number> | null;
+    readonly rightVulnBySeverity: Record<string, number> | null;
+    readonly leftLicenseByStatus: Record<string, number> | null;
+    readonly rightLicenseByStatus: Record<string, number> | null;
+  };
+}
+
 export interface ValidationErrorDetail {
   readonly field: string;
   readonly issue: string;

@@ -13,9 +13,11 @@ import { createSbomRouter } from './routes/sboms.route.js';
 import { createQualityRouter } from './routes/quality.route.js';
 import { createFindingsRouter, type FindingsRouterOptions } from './routes/findings.route.js';
 import { createAssuranceRouter } from './routes/assurance.route.js';
+import { createDashboardRouter } from './routes/dashboard.route.js';
 import type { SbomService } from './services/sbom.service.js';
 import type { QualityAnalysisService } from './services/qualityAnalysis.service.js';
 import type { AssuranceService } from './services/assurance.service.js';
+import type { DashboardService } from './services/dashboard.service.js';
 import type { ProjectService } from './services/project.service.js';
 import type { RunnerDispatchService } from './services/runnerDispatch.service.js';
 import type { ScanService } from './services/scan.service.js';
@@ -29,6 +31,7 @@ export interface CreateAppOptions {
   qualityService?: QualityAnalysisService;
   findingsOptions?: FindingsRouterOptions;
   assuranceService?: AssuranceService;
+  dashboardService?: DashboardService;
 }
 
 export function createApp(options: CreateAppOptions = {}): Express {
@@ -60,6 +63,7 @@ export function createApp(options: CreateAppOptions = {}): Express {
   app.use('/api/v1', createQualityRouter(options.qualityService, options.authMiddleware));
   app.use('/api/v1', createFindingsRouter(options.findingsOptions, options.authMiddleware));
   app.use('/api/v1', createAssuranceRouter(options.assuranceService, options.authMiddleware));
+  app.use('/api/v1', createDashboardRouter(options.dashboardService, options.authMiddleware));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -2,12 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, type ApiClient } from '../lib/api';
 import type { Project, Scan } from '../types/api';
 import { ScanSbomPanel } from './ScanSbomPanel';
+import { ScanComparisonPanel } from './ScanComparisonPanel';
 
 export interface ProjectDetailProps {
   readonly projectId: string;
   readonly apiClient: ApiClient;
   readonly onBack: () => void;
   readonly onRequestDelete: (project: Project) => void;
+  readonly onOpenScan?: (scanId: string) => void;
 }
 
 interface ProjectDetailState {
@@ -22,10 +24,12 @@ export function ProjectDetail({
   apiClient,
   onBack,
   onRequestDelete,
+  onOpenScan,
 }: ProjectDetailProps) {
   const [retryCounter, setRetryCounter] = useState(0);
   const [scanRefresh, setScanRefresh] = useState(0);
-  const requestKey = `${projectId}:${retryCounter}:${scanRefresh}`;
+  const [statusFilter, setStatusFilter] = useState('');
+  const requestKey = `${projectId}:${retryCounter}:${scanRefresh}:${statusFilter}`;
 
   const [state, setState] = useState<ProjectDetailState>({
     requestKey: '',
@@ -46,7 +50,11 @@ export function ProjectDetail({
 
     void Promise.all([
       apiClient.getProject(projectId, controller.signal),
-      apiClient.listProjectScans(projectId, { page: 1, limit: 10 }, controller.signal),
+      apiClient.listProjectScans(
+        projectId,
+        statusFilter ? { page: 1, limit: 10, status: statusFilter } : { page: 1, limit: 10 },
+        controller.signal,
+      ),
     ])
       .then(([projectRes, scansRes]) => {
         if (controller.signal.aborted) {
@@ -78,7 +86,7 @@ export function ProjectDetail({
     return () => {
       controller.abort();
     };
-  }, [apiClient, projectId, requestKey]);
+  }, [apiClient, projectId, requestKey, statusFilter]);
 
   async function handleQueueScan(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -281,7 +289,27 @@ export function ProjectDetail({
           </div>
 
           <div className="rounded-lg border border-slate-800 bg-slate-950/60 p-4">
-            <h3 className="text-sm font-semibold text-white">Recent Scans</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-white">Recent Scans</h3>
+              <label className="flex items-center gap-2 text-xs text-slate-300">
+                <span>Status:</span>
+                <select
+                  aria-label="Filter scans by status"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  className="rounded border border-slate-700 bg-slate-900 px-2 py-1 text-xs text-slate-100"
+                >
+                  <option value="">All</option>
+                  <option value="QUEUED">Queued</option>
+                  <option value="DISPATCHED">Dispatched</option>
+                  <option value="RUNNING">Running</option>
+                  <option value="COLLECTING_RESULTS">Collecting Results</option>
+                  <option value="PROCESSING">Processing</option>
+                  <option value="COMPLETED">Completed</option>
+                  <option value="FAILED">Failed</option>
+                </select>
+              </label>
+            </div>
             {state.scans.length === 0 ? (
               <p className="mt-2 text-xs text-slate-400">
                 No scans queued yet for this repository.
@@ -304,6 +332,15 @@ export function ProjectDetail({
                       <span className="text-slate-500">
                         {new Date(scan.createdAt).toLocaleString()}
                       </span>
+                      {onOpenScan && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenScan(scan.id)}
+                          className="rounded border border-emerald-500/40 bg-emerald-950/40 px-2.5 py-1 font-medium text-emerald-200 hover:bg-emerald-900/50"
+                        >
+                          Open Workspace
+                        </button>
+                      )}
                     </div>
                     <div className="w-full">
                       <ScanSbomPanel scanId={scan.id} apiClient={apiClient} />
@@ -313,6 +350,8 @@ export function ProjectDetail({
               </ul>
             )}
           </div>
+
+          <ScanComparisonPanel scans={state.scans} apiClient={apiClient} />
         </div>
       ) : null}
     </section>

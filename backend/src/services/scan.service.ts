@@ -65,8 +65,13 @@ export interface ScanRepository {
     resolvedCommitSha: string;
     idempotencyKey: string | null;
   }): Promise<ScanRecord>;
-  findManyByProject(projectId: string, skip: number, take: number): Promise<ScanRecord[]>;
-  countByProject(projectId: string): Promise<number>;
+  findManyByProject(
+    projectId: string,
+    skip: number,
+    take: number,
+    status?: ScanLifecycleStatus,
+  ): Promise<ScanRecord[]>;
+  countByProject(projectId: string, status?: ScanLifecycleStatus): Promise<number>;
   findByIdAndOwner(scanId: string, ownerId: string): Promise<ScanRecord | null>;
 }
 
@@ -79,7 +84,7 @@ export interface ScanService {
   listProjectScans(
     ownerId: string,
     projectId: string,
-    input: { readonly page: number; readonly limit: number },
+    input: { readonly page: number; readonly limit: number; readonly status?: ScanLifecycleStatus },
   ): Promise<PaginatedScansDto>;
   getScanById(ownerId: string, scanId: string): Promise<ScanDto>;
 }
@@ -241,8 +246,8 @@ export function createScanService(
 
         const skip = (input.page - 1) * input.limit;
         const [items, total] = await Promise.all([
-          repo.findManyByProject(project.id, skip, input.limit),
-          repo.countByProject(project.id),
+          repo.findManyByProject(project.id, skip, input.limit, input.status),
+          repo.countByProject(project.id, input.status),
         ]);
 
         const totalPages = total === 0 ? 0 : Math.ceil(total / input.limit);
@@ -307,16 +312,18 @@ export const prismaScanRepository: ScanRepository = {
       },
     });
   },
-  findManyByProject(projectId, skip, take) {
+  findManyByProject(projectId, skip, take, status) {
     return prisma.scan.findMany({
-      where: { projectId },
+      where: { projectId, ...(status ? { lifecycleStatus: status } : {}) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       skip,
       take,
     });
   },
-  countByProject(projectId) {
-    return prisma.scan.count({ where: { projectId } });
+  countByProject(projectId, status) {
+    return prisma.scan.count({
+      where: { projectId, ...(status ? { lifecycleStatus: status } : {}) },
+    });
   },
   findByIdAndOwner(scanId, ownerId) {
     return prisma.scan.findFirst({

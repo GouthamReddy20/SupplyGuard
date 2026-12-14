@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { HttpError } from '../middleware/errorHandler.js';
 import { requireAuth } from '../middleware/requireAuth.js';
 import { defaultAssuranceService, type AssuranceService } from '../services/assurance.service.js';
+import {
+  defaultAssuranceReportService,
+  type AssuranceReportService,
+} from '../services/assuranceReport.service.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -35,8 +39,18 @@ const evaluateBodySchema = z
 export function createAssuranceRouter(
   assuranceService: AssuranceService = defaultAssuranceService,
   authMiddleware = requireAuth,
+  reportService: AssuranceReportService = defaultAssuranceReportService,
 ): Router {
   const router = Router();
+
+  router.get('/assurance/compare', authMiddleware, async (req, res) => {
+    const leftId = typeof req.query.leftDecisionId === 'string' ? req.query.leftDecisionId : '';
+    const rightId = typeof req.query.rightDecisionId === 'string' ? req.query.rightDecisionId : '';
+    assertUuid(leftId, 'leftDecisionId');
+    assertUuid(rightId, 'rightDecisionId');
+    const result = await reportService.compareAssuranceDecisions(req.user!.id, leftId, rightId);
+    res.status(200).json(result);
+  });
 
   router.post('/scans/:id/assurance/evaluate', authMiddleware, async (req, res) => {
     const scanId = String(req.params.id);
@@ -72,6 +86,15 @@ export function createAssuranceRouter(
       limit: parseOptionalInt(req.query.limit),
     });
     res.status(200).json(result);
+  });
+
+  router.get('/scans/:id/assurance/:decisionId/report', authMiddleware, async (req, res) => {
+    const scanId = String(req.params.id);
+    const decisionId = String(req.params.decisionId);
+    assertUuid(scanId, 'scanId');
+    assertUuid(decisionId, 'decisionId');
+    const report = await reportService.getAssuranceReport(req.user!.id, scanId, decisionId);
+    res.status(200).json(report);
   });
 
   router.get('/scans/:id/assurance/:decisionId', authMiddleware, async (req, res) => {

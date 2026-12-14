@@ -417,6 +417,11 @@ All protected endpoints require `Authorization: Bearer <supabase_jwt>` and enfor
 | `GET` | `/api/v1/scans/:id/sboms/compare` | Diff between `GENERATED` and `IMPORTED` SBOMs (`200`) |
 | `GET` | `/api/v1/scans/:id/report` | Full explainable assurance report JSON (`200`) |
 | `POST` | `/api/v1/scans/:id/cancel` | Cancel active scan (`200`, `409` if terminal) |
+| `GET` | `/api/v1/dashboard/overview` | Bounded (max 50 projects) portfolio assurance breakdown, globally deduplicated vulnerability summary, and recent scans (`200`) |
+| `GET` | `/api/v1/sboms/compare` | Deterministic SBOM inventory diff (`leftSbomId`, `rightSbomId`, paginated; `200`, `400`, `404`) |
+| `GET` | `/api/v1/sboms/:sbomId/components/:componentId/neighborhood` | Bounded 25-parent / 25-child dependency neighborhood (`200`, `400`, `404`) |
+| `GET` | `/api/v1/scans/:id/assurance/:decisionId/report` | Versioned printable assurance report (`reportVersion: 1.0`, separated currentness check, deterministic recommendations; `200`, `404`, `409`) |
+| `GET` | `/api/v1/assurance/compare` | Cross-decision comparison with policy/algorithm comparability notes (`200`, `400`, `404`) |
 
 ---
 

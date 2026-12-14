@@ -1234,13 +1234,13 @@ export function replayAssuranceDecision(snapshot: AssuranceInputSnapshot): PureA
   return evaluateAssuranceFromSnapshot(snapshot);
 }
 
-interface ReconciledComponent {
+export interface ReconciledComponent {
   readonly canonicalKeys: readonly string[];
   readonly primaryLabel: string;
   readonly ambiguous: boolean;
 }
 
-function buildReconciledInventory(
+export function buildReconciledInventory(
   components: ReadonlyArray<{
     name: string;
     version: string | null;
@@ -1279,7 +1279,7 @@ function buildReconciledInventory(
   return out;
 }
 
-function compareSbomInventories(
+export function compareSbomInventories(
   leftId: string,
   rightId: string,
   leftComps: ReconciledComponent[],
@@ -1374,6 +1374,11 @@ export interface AssuranceService {
     scanId: string,
     decisionId: string,
   ): Promise<{ decision: AssuranceDecisionDto }>;
+  checkDecisionCurrentness?(
+    ownerId: string,
+    scanId: string,
+    decision: { evidenceFingerprint: string | null; rationale: unknown },
+  ): Promise<{ isCurrent: boolean; staleReasons: string[] }>;
 }
 
 function toDto(row: {
@@ -2280,6 +2285,40 @@ export function createAssuranceService(
         throw new HttpError(404, 'ASSURANCE_DECISION_NOT_FOUND', 'Assurance decision not found.');
       }
       return { decision: toDto(row) };
+    },
+
+    async checkDecisionCurrentness(ownerId, scanId, decision) {
+      const now = new Date();
+      const staleReasons: string[] = [];
+      let isCurrent = true;
+      try {
+        const currentEval = await prisma.$transaction(
+          async (tx) => {
+            const { snapshot } = await collectSnapshotInTx(tx, ownerId, scanId, now, null);
+            return evaluateAssuranceFromSnapshot(snapshot);
+          },
+          { isolationLevel: 'ReadCommitted', maxWait: 15_000, timeout: 20_000 },
+        );
+        if (currentEval.evidenceFingerprint !== decision.evidenceFingerprint) {
+          isCurrent = false;
+          staleReasons.push('EVIDENCE_OR_POLICY_CHANGED');
+        }
+        const prevRat =
+          decision.rationale && typeof decision.rationale === 'object'
+            ? (decision.rationale as Record<string, unknown>)
+            : {};
+        if (
+          prevRat.scanAgeStatus !== currentEval.rationale.scanAgeStatus ||
+          prevRat.vulnDbAgeStatus !== currentEval.rationale.vulnDbAgeStatus
+        ) {
+          isCurrent = false;
+          staleReasons.push('FRESHNESS_BOUNDARY_CROSSED');
+        }
+      } catch {
+        isCurrent = false;
+        staleReasons.push('CURRENTNESS_CHECK_UNAVAILABLE');
+      }
+      return { isCurrent, staleReasons };
     },
   };
 }

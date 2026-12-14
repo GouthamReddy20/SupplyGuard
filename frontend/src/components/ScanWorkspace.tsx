@@ -1,0 +1,875 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ApiClientError, type ApiClient } from '../lib/api';
+import type {
+  AssuranceDecisionDto,
+  AssuranceReportDto,
+  LicenseFindingDto,
+  MetadataFindingDto,
+  QualityFindingDto,
+  SbomArtifactDto,
+  ScanResponse,
+  VulnerabilityFindingDto,
+} from '../types/api';
+import { SbomExplorer } from './SbomExplorer';
+import { StatusBadge } from './StatusBadge';
+
+export const SCAN_POLL_INTERVAL_MS = 5000;
+export const SCAN_MAX_POLL_CYCLES = 24;
+
+type WorkspaceTab =
+  | 'assurance'
+  | 'sboms'
+  | 'quality'
+  | 'vulnerabilities'
+  | 'licenses'
+  | 'recommendations'
+  | 'history';
+
+export interface ScanWorkspaceProps {
+  readonly scanId: string;
+  readonly apiClient: ApiClient;
+  readonly onNavigate: (path: string) => void;
+}
+
+const PIPELINE_STEPS = [
+  { key: 'QUEUED', label: 'Queued' },
+  { key: 'DISPATCHED', label: 'Dispatched' },
+  { key: 'RUNNING', label: 'Runner Executing' },
+  { key: 'COLLECTING_RESULTS', label: 'Artifacts Collected' },
+  { key: 'PROCESSING', label: 'Analyzing' },
+  { key: 'COMPLETED', label: 'Completed' },
+] as const;
+
+export function ScanWorkspace({ scanId, apiClient, onNavigate }: ScanWorkspaceProps) {
+  const [scanDetail, setScanDetail] = useState<ScanResponse | null>(null);
+  const [sboms, setSboms] = useState<readonly SbomArtifactDto[]>([]);
+  const [latestDecision, setLatestDecision] = useState<AssuranceDecisionDto | null>(null);
+  const [history, setHistory] = useState<readonly AssuranceDecisionDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [actionBusy, setActionBusy] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>('assurance');
+
+  const [pollCount, setPollCount] = useState(0);
+  const pollCountRef = useRef(0);
+
+  const [qualityFindings, setQualityFindings] = useState<readonly QualityFindingDto[]>([]);
+  const [vulns, setVulns] = useState<readonly VulnerabilityFindingDto[]>([]);
+  const [vulnSearch, setVulnSearch] = useState('');
+  const [vulnMatchedOnly, setVulnMatchedOnly] = useState(false);
+  const [vulnSeverity, setVulnSeverity] = useState('');
+  const [vulnPage, setVulnPage] = useState(1);
+  const [vulnTotalPages, setVulnTotalPages] = useState(1);
+
+  const [licenses, setLicenses] = useState<readonly LicenseFindingDto[]>([]);
+  const [metadata, setMetadata] = useState<readonly MetadataFindingDto[]>([]);
+  const [metaSeverity, setMetaSeverity] = useState('');
+  const [metaCode, setMetaCode] = useState('');
+  const [reportPreview, setReportPreview] = useState<AssuranceReportDto | null>(null);
+
+  const loadWorkspaceCore = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [detailRes, sbomsRes, assuranceRes] = await Promise.all([
+          apiClient.getScan(scanId, signal),
+          typeof apiClient.listScanSboms === 'function'
+            ? apiClient.listScanSboms(scanId, signal)
+            : Promise.resolve({ sboms: [] }),
+          typeof apiClient.listAssuranceHistory === 'function'
+            ? apiClient.listAssuranceHistory(scanId, { page: 1, limit: 20 }, signal)
+            : Promise.resolve({
+                decisions: [],
+                pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+              }),
+        ]);
+
+        if (signal?.aborted) return;
+        setScanDetail(detailRes);
+        setSboms(sbomsRes.sboms);
+        setHistory(assuranceRes.decisions);
+        setLatestDecision(assuranceRes.decisions[0] ?? null);
+      } catch (err) {
+        if (signal?.aborted) return;
+        setError(err instanceof ApiClientError ? err.message : 'Unable to load scan workspace.');
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [apiClient, scanId],
+  );
+
+  useEffect(() => {
+    pollCountRef.current = 0;
+    const controller = new AbortController();
+    void Promise.all([
+      apiClient.getScan(scanId, controller.signal),
+      typeof apiClient.listScanSboms === 'function'
+        ? apiClient.listScanSboms(scanId, controller.signal)
+        : Promise.resolve({ sboms: [] }),
+      typeof apiClient.listAssuranceHistory === 'function'
+        ? apiClient.listAssuranceHistory(scanId, { page: 1, limit: 20 }, controller.signal)
+        : Promise.resolve({
+            decisions: [],
+            pagination: { page: 1, limit: 20, total: 0, totalPages: 0 },
+          }),
+    ])
+      .then(([detailRes, sbomsRes, assuranceRes]) => {
+        if (controller.signal.aborted) return;
+        setScanDetail(detailRes);
+        setSboms(sbomsRes.sboms);
+        setHistory(assuranceRes.decisions);
+        setLatestDecision(assuranceRes.decisions[0] ?? null);
+        setError(null);
+        setPollCount(0);
+      })
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setError(err instanceof ApiClientError ? err.message : 'Unable to load scan workspace.');
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, [apiClient, scanId]);
+
+  const lifecycle = scanDetail?.scan.lifecycleStatus;
+  const shouldPoll = lifecycle === 'DISPATCHED' || lifecycle === 'RUNNING';
+
+  useEffect(() => {
+    if (!shouldPoll) return;
+
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        return;
+      }
+      if (pollCountRef.current >= SCAN_MAX_POLL_CYCLES) {
+        clearInterval(timer);
+        return;
+      }
+      pollCountRef.current += 1;
+      setPollCount(pollCountRef.current);
+      void apiClient
+        .getScan(scanId)
+        .then((res) => {
+          setScanDetail(res);
+          if (res.scan.lifecycleStatus !== 'DISPATCHED' && res.scan.lifecycleStatus !== 'RUNNING') {
+            void loadWorkspaceCore();
+          }
+        })
+        .catch(() => undefined);
+    }, SCAN_POLL_INTERVAL_MS);
+
+    return () => clearInterval(timer);
+  }, [shouldPoll, apiClient, scanId, loadWorkspaceCore]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    if (activeTab === 'quality' && typeof apiClient.listScanQualityFindings === 'function') {
+      void apiClient
+        .listScanQualityFindings(scanId, { page: 1, limit: 50 }, controller.signal)
+        .then((res) => {
+          if (!controller.signal.aborted) setQualityFindings(res.findings);
+        })
+        .catch(() => undefined);
+    } else if (
+      activeTab === 'vulnerabilities' &&
+      typeof apiClient.listVulnerabilities === 'function'
+    ) {
+      void apiClient
+        .listVulnerabilities(
+          scanId,
+          {
+            page: vulnPage,
+            limit: 20,
+            search: vulnSearch.trim() || undefined,
+            matchedOnly: vulnMatchedOnly || undefined,
+            severity: vulnSeverity || undefined,
+          },
+          controller.signal,
+        )
+        .then((res) => {
+          if (!controller.signal.aborted) {
+            setVulns(res.findings);
+            setVulnTotalPages(Math.max(1, res.pagination.totalPages));
+          }
+        })
+        .catch(() => undefined);
+    } else if (activeTab === 'licenses') {
+      if (typeof apiClient.listLicenses === 'function') {
+        void apiClient
+          .listLicenses(scanId, { page: 1, limit: 50 }, controller.signal)
+          .then((res) => {
+            if (!controller.signal.aborted) setLicenses(res.findings);
+          })
+          .catch(() => undefined);
+      }
+      if (typeof apiClient.listMetadata === 'function') {
+        void apiClient
+          .listMetadata(
+            scanId,
+            {
+              page: 1,
+              limit: 50,
+              severity: metaSeverity || undefined,
+              code: metaCode.trim() || undefined,
+            },
+            controller.signal,
+          )
+          .then((res) => {
+            if (!controller.signal.aborted) setMetadata(res.findings);
+          })
+          .catch(() => undefined);
+      }
+    } else if (
+      activeTab === 'recommendations' &&
+      latestDecision &&
+      typeof apiClient.getAssuranceReport === 'function'
+    ) {
+      void apiClient
+        .getAssuranceReport(scanId, latestDecision.id, controller.signal)
+        .then((res) => {
+          if (!controller.signal.aborted) setReportPreview(res);
+        })
+        .catch(() => undefined);
+    }
+
+    return () => controller.abort();
+  }, [
+    activeTab,
+    apiClient,
+    scanId,
+    vulnPage,
+    vulnSearch,
+    vulnMatchedOnly,
+    vulnSeverity,
+    metaSeverity,
+    metaCode,
+    latestDecision,
+  ]);
+
+  async function runAction(label: string, fn: () => Promise<void>) {
+    setActionBusy(label);
+    setActionNotice(null);
+    setError(null);
+    try {
+      await fn();
+      await loadWorkspaceCore();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.message : `${label} failed.`);
+    } finally {
+      setActionBusy(null);
+    }
+  }
+
+  if (loading && !scanDetail) {
+    return (
+      <section
+        role="status"
+        className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-600"
+      >
+        Loading scan workspace...
+      </section>
+    );
+  }
+
+  if (error && !scanDetail) {
+    return (
+      <section
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900"
+      >
+        <p className="font-semibold">Unable to load scan workspace</p>
+        <p className="mt-1">{error}</p>
+        <button
+          type="button"
+          onClick={() => void loadWorkspaceCore()}
+          className="mt-3 rounded-lg bg-rose-700 px-3 py-1.5 text-xs font-semibold text-white"
+        >
+          Retry
+        </button>
+      </section>
+    );
+  }
+
+  if (!scanDetail) return null;
+
+  const { scan } = scanDetail;
+  const canDispatch =
+    scan.lifecycleStatus === 'QUEUED' && typeof apiClient.dispatchScan === 'function';
+  const canReconcile =
+    (scan.lifecycleStatus === 'DISPATCHED' || scan.lifecycleStatus === 'RUNNING') &&
+    typeof apiClient.reconcileScan === 'function';
+  const hasSboms = sboms.length > 0;
+  const canEvaluate = hasSboms && typeof apiClient.evaluateAssurance === 'function';
+
+  const currentStepIndex = PIPELINE_STEPS.findIndex((s) => s.key === scan.lifecycleStatus);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <button
+              type="button"
+              onClick={() => onNavigate(`/projects/${scan.projectId}`)}
+              className="font-medium text-emerald-700 hover:underline"
+            >
+              ← Project
+            </button>
+            <span>/</span>
+            <span className="font-mono">{scan.id.slice(0, 8)}</span>
+          </div>
+          <h2 className="mt-1 text-xl font-bold text-slate-900">
+            Scan Workspace: {scan.requestedRef}
+          </h2>
+          <p className="mt-0.5 font-mono text-xs text-slate-600">Commit {scan.resolvedCommitSha}</p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge status={scan.lifecycleStatus} />
+          {latestDecision?.decisionOutcome && (
+            <StatusBadge status={latestDecision.decisionOutcome} />
+          )}
+          {latestDecision?.reliabilityTier && (
+            <StatusBadge status={latestDecision.reliabilityTier} />
+          )}
+        </div>
+      </div>
+
+      {/* Pipeline Stepper */}
+      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+            Pipeline Progress
+          </h3>
+          {shouldPoll && (
+            <span className="text-xs text-sky-700">
+              {pollCount >= SCAN_MAX_POLL_CYCLES
+                ? 'Auto-refresh paused after 24 checks — click Refresh to continue.'
+                : `Auto-refreshing every 5s (${pollCount}/${SCAN_MAX_POLL_CYCLES})`}
+            </span>
+          )}
+        </div>
+        <ol className="mt-3 grid gap-2 sm:grid-cols-6">
+          {PIPELINE_STEPS.map((step, idx) => {
+            const reached = scan.lifecycleStatus === 'FAILED' ? false : currentStepIndex >= idx;
+            return (
+              <li
+                key={step.key}
+                className={`rounded-lg border px-2.5 py-2 text-xs font-medium ${
+                  reached
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
+                    : 'border-slate-200 bg-slate-50 text-slate-500'
+                }`}
+              >
+                {idx + 1}. {step.label}
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            disabled={!canDispatch || actionBusy !== null}
+            title={
+              canDispatch
+                ? 'Dispatch GitHub Actions collector workflow'
+                : `Dispatch only available when scan is QUEUED (currently ${scan.lifecycleStatus})`
+            }
+            onClick={() =>
+              void runAction('Dispatching runner', async () => {
+                await apiClient.dispatchScan!(scanId);
+                setActionNotice('Runner workflow dispatched.');
+              })
+            }
+            className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Dispatch Runner
+          </button>
+
+          <button
+            type="button"
+            disabled={!canReconcile || actionBusy !== null}
+            title={
+              canReconcile
+                ? 'Reconcile runner status and ingest artifacts'
+                : `Reconcile only available while DISPATCHING or RUNNING (currently ${scan.lifecycleStatus})`
+            }
+            onClick={() =>
+              void runAction('Reconciling runner', async () => {
+                await apiClient.reconcileScan!(scanId);
+                setActionNotice('Runner status reconciled.');
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Reconcile Runner
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !hasSboms || actionBusy !== null || typeof apiClient.analyzeScanQuality !== 'function'
+            }
+            onClick={() =>
+              void runAction('Analyzing SBOM quality', async () => {
+                await apiClient.analyzeScanQuality!(scanId);
+                setActionNotice('D1–D4 quality analysis completed.');
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Run Quality Analysis
+          </button>
+
+          <button
+            type="button"
+            disabled={
+              !hasSboms ||
+              actionBusy !== null ||
+              typeof apiClient.analyzeVulnerabilities !== 'function'
+            }
+            onClick={() =>
+              void runAction('Running Phase 8 analysis', async () => {
+                await apiClient.analyzeVulnerabilities!(scanId);
+                if (typeof apiClient.analyzeLicenses === 'function') {
+                  await apiClient.analyzeLicenses(scanId);
+                }
+                if (typeof apiClient.analyzeMetadata === 'function') {
+                  await apiClient.analyzeMetadata(scanId);
+                }
+                setActionNotice('Vulnerability, license, and metadata analysis completed.');
+              })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Run Phase 8 Analysis
+          </button>
+
+          <button
+            type="button"
+            disabled={!canEvaluate || actionBusy !== null}
+            onClick={() =>
+              void runAction('Evaluating assurance', async () => {
+                await apiClient.evaluateAssurance!(scanId);
+                setActionNotice('Assurance decision evaluated.');
+              })
+            }
+            className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            Evaluate Assurance
+          </button>
+
+          <button
+            type="button"
+            onClick={() => void loadWorkspaceCore()}
+            disabled={actionBusy !== null}
+            className="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+          >
+            Refresh
+          </button>
+        </div>
+
+        {actionBusy && (
+          <p role="status" className="mt-2 text-xs text-sky-700">
+            {actionBusy}...
+          </p>
+        )}
+        {actionNotice && (
+          <p role="status" className="mt-2 text-xs text-emerald-700">
+            {actionNotice}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-2 text-xs text-rose-700">
+            {error}
+          </p>
+        )}
+      </section>
+
+      {/* Tabs */}
+      <div className="border-b border-slate-200">
+        <nav aria-label="Scan workspace tabs" className="-mb-px flex flex-wrap gap-2">
+          {(
+            [
+              ['assurance', 'Assurance'],
+              ['sboms', `SBOM Explorer (${sboms.length})`],
+              ['quality', 'Reliability (D1–D7)'],
+              ['vulnerabilities', 'Vulnerabilities'],
+              ['licenses', 'Licenses & Metadata'],
+              ['recommendations', 'Recommendations'],
+              ['history', `History (${history.length})`],
+            ] as const
+          ).map(([tabKey, label]) => (
+            <button
+              key={tabKey}
+              type="button"
+              onClick={() => setActiveTab(tabKey)}
+              className={`border-b-2 px-3 py-2 text-xs font-semibold transition ${
+                activeTab === tabKey
+                  ? 'border-emerald-600 text-emerald-700'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+      </div>
+
+      {/* Tab Content */}
+      {activeTab === 'assurance' && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          {!latestDecision ? (
+            <p className="text-sm text-slate-600">
+              No assurance decision has been evaluated for this scan yet.
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={latestDecision.decisionOutcome ?? latestDecision.status} />
+                  {latestDecision.reliabilityTier && (
+                    <StatusBadge status={latestDecision.reliabilityTier} />
+                  )}
+                  {latestDecision.knownRiskLevel && (
+                    <span className="text-xs text-slate-600">
+                      Known Risk: {latestDecision.knownRiskLevel}
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onNavigate(`/scans/${scanId}/reports/${latestDecision.id}`)}
+                  className="rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  Open Printable Report
+                </button>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-3">
+                {latestDecision.dimensionResults.map((dim) => (
+                  <div
+                    key={dim.dimension}
+                    className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-800">{dim.dimension}</span>
+                      <StatusBadge status={dim.status} />
+                    </div>
+                    <p className="mt-1 text-slate-600">{dim.explanation}</p>
+                  </div>
+                ))}
+              </div>
+
+              {latestDecision.rationale?.reasons && latestDecision.rationale.reasons.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-700">
+                    Rationale Codes
+                  </h4>
+                  <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                    {latestDecision.rationale.reasons.map((code) => (
+                      <li
+                        key={code}
+                        className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] text-slate-800"
+                      >
+                        {code}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'sboms' && <SbomExplorer sboms={sboms} apiClient={apiClient} />}
+
+      {activeTab === 'quality' && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Reliability & Quality Findings ({qualityFindings.length})
+          </h3>
+          {qualityFindings.length === 0 ? (
+            <p className="mt-2 text-xs text-slate-600">No quality findings recorded.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100 text-xs">
+              {qualityFindings.map((f) => (
+                <li key={f.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5">
+                  <div>
+                    <span className="font-mono font-semibold text-slate-900">{f.code}</span>{' '}
+                    <span className="text-slate-600">({f.dimension})</span>
+                    <p className="mt-0.5 text-slate-700">{f.message}</p>
+                  </div>
+                  <StatusBadge status={f.severity} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'vulnerabilities' && (
+        <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-end gap-3 text-xs">
+            <div>
+              <label htmlFor="vuln-search" className="block font-medium text-slate-700">
+                Search Advisory / Package
+              </label>
+              <input
+                id="vuln-search"
+                type="text"
+                value={vulnSearch}
+                onChange={(e) => {
+                  setVulnSearch(e.target.value);
+                  setVulnPage(1);
+                }}
+                placeholder="CVE, GHSA, or package"
+                className="mt-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="vuln-severity" className="block font-medium text-slate-700">
+                Severity
+              </label>
+              <select
+                id="vuln-severity"
+                value={vulnSeverity}
+                onChange={(e) => {
+                  setVulnSeverity(e.target.value);
+                  setVulnPage(1);
+                }}
+                className="mt-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"
+              >
+                <option value="">All</option>
+                <option value="CRITICAL">CRITICAL</option>
+                <option value="HIGH">HIGH</option>
+                <option value="MEDIUM">MEDIUM</option>
+                <option value="LOW">LOW</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+              </select>
+            </div>
+            <label className="flex items-center gap-1.5 pb-1.5 font-medium text-slate-700">
+              <input
+                type="checkbox"
+                checked={vulnMatchedOnly}
+                onChange={(e) => {
+                  setVulnMatchedOnly(e.target.checked);
+                  setVulnPage(1);
+                }}
+              />
+              Matched to SBOM component only
+            </label>
+          </div>
+
+          {vulns.length === 0 ? (
+            <p className="text-xs text-slate-600">
+              No vulnerability findings match the current filter.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-slate-200 text-slate-500">
+                    <th className="py-1.5 pr-3">Advisory</th>
+                    <th className="py-1.5 pr-3">Severity</th>
+                    <th className="py-1.5 pr-3">Package</th>
+                    <th className="py-1.5 pr-3">Context</th>
+                    <th className="py-1.5">Fix Versions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {vulns.map((v) => (
+                    <tr key={v.id}>
+                      <td className="py-2 pr-3 font-mono font-semibold text-slate-900">
+                        {v.primaryVulnId}
+                      </td>
+                      <td className="py-2 pr-3">
+                        <StatusBadge status={v.severity} />
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-[11px] text-slate-700">
+                        {v.packageName}@{v.installedVersion ?? '—'}
+                      </td>
+                      <td className="py-2 pr-3">
+                        <StatusBadge status={v.dependencyContext} />
+                      </td>
+                      <td className="py-2 text-slate-600">
+                        {v.fixedVersions.length > 0 ? v.fixedVersions.join(', ') : '—'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {vulnTotalPages > 1 && (
+            <div className="flex items-center gap-2 text-xs">
+              <button
+                type="button"
+                disabled={vulnPage <= 1}
+                onClick={() => setVulnPage((p) => Math.max(1, p - 1))}
+                className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+              >
+                Prev
+              </button>
+              <span>
+                Page {vulnPage} / {vulnTotalPages}
+              </span>
+              <button
+                type="button"
+                disabled={vulnPage >= vulnTotalPages}
+                onClick={() => setVulnPage((p) => p + 1)}
+                className="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40"
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'licenses' && (
+        <div className="space-y-4">
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="text-sm font-semibold text-slate-900">
+              License Findings ({licenses.length})
+            </h3>
+            {licenses.length === 0 ? (
+              <p className="mt-2 text-xs text-slate-600">No license findings recorded.</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100 text-xs">
+                {licenses.map((l) => (
+                  <li key={l.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                    <div>
+                      <span className="font-mono font-semibold text-slate-900">
+                        {l.licenseExpression ??
+                          l.concludedLicense ??
+                          l.declaredLicense ??
+                          'NOASSERTION'}
+                      </span>{' '}
+                      <span className="text-slate-600">({l.reason})</span>
+                    </div>
+                    <StatusBadge status={l.evaluationStatus} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Metadata & Provenance Findings ({metadata.length})
+              </h3>
+              <div className="flex gap-2 text-xs">
+                <select
+                  aria-label="Filter metadata by severity"
+                  value={metaSeverity}
+                  onChange={(e) => setMetaSeverity(e.target.value)}
+                  className="rounded border border-slate-300 bg-white px-2 py-1"
+                >
+                  <option value="">All Severities</option>
+                  <option value="WARN">WARN</option>
+                  <option value="INFO">INFO</option>
+                </select>
+                <input
+                  aria-label="Filter metadata by code"
+                  type="text"
+                  value={metaCode}
+                  onChange={(e) => setMetaCode(e.target.value)}
+                  placeholder="Code filter"
+                  className="rounded border border-slate-300 px-2 py-1"
+                />
+              </div>
+            </div>
+            {metadata.length === 0 ? (
+              <p className="mt-2 text-xs text-slate-600">No metadata findings match the filter.</p>
+            ) : (
+              <ul className="mt-3 divide-y divide-slate-100 text-xs">
+                {metadata.map((m) => (
+                  <li key={m.id} className="flex items-start justify-between gap-2 py-2">
+                    <div>
+                      <span className="font-mono font-semibold text-slate-900">{m.code}</span>
+                      <p className="text-slate-700">{m.message}</p>
+                    </div>
+                    <StatusBadge status={m.severity} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'recommendations' && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-slate-900">Deterministic Recommendations</h3>
+          {!latestDecision ? (
+            <p className="mt-2 text-xs text-slate-600">
+              Evaluate assurance first to generate deterministic recommendations.
+            </p>
+          ) : !reportPreview ? (
+            <p className="mt-2 text-xs text-slate-500">Loading recommendations...</p>
+          ) : reportPreview.recommendations.length === 0 ? (
+            <p className="mt-2 text-xs text-emerald-700">
+              No remediation actions required for this decision.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3 text-xs">
+              {reportPreview.recommendations.map((rec) => (
+                <li key={rec.code} className="rounded-lg border border-slate-200 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900">{rec.title}</span>
+                    <StatusBadge status={rec.severity} />
+                  </div>
+                  <p className="mt-1 text-slate-700">{rec.guidance}</p>
+                  <p className="mt-1 font-mono text-[11px] text-slate-500">
+                    Code: {rec.code} • Refs: {rec.evidenceRefs.join(', ')}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'history' && (
+        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h3 className="text-sm font-semibold text-slate-900">
+            Assurance Evaluation History ({history.length})
+          </h3>
+          {history.length === 0 ? (
+            <p className="mt-2 text-xs text-slate-600">No assurance evaluations recorded yet.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100 text-xs">
+              {history.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge status={d.decisionOutcome ?? d.status} />
+                    {d.reliabilityTier && <StatusBadge status={d.reliabilityTier} />}
+                    <span className="text-slate-500">
+                      {new Date(d.evaluationReferenceAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(`/scans/${scanId}/reports/${d.id}`)}
+                    className="rounded border border-slate-300 px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
+                  >
+                    Open Report
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

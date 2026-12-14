@@ -22,6 +22,19 @@ export const createScanBodySchema = z.strictObject({
 export const listScansQuerySchema = z.strictObject({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(20),
+  status: z
+    .enum([
+      'QUEUED',
+      'DISPATCHED',
+      'RUNNING',
+      'COLLECTING_RESULTS',
+      'PROCESSING',
+      'COMPLETED',
+      'FAILED',
+      'TIMED_OUT',
+      'CANCELLED',
+    ])
+    .optional(),
 });
 
 export const scanIdParamsSchema = z.strictObject({

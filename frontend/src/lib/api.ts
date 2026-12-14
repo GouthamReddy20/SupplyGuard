@@ -18,6 +18,12 @@ import type {
   LatestAssuranceResponse,
   AssuranceHistoryResponse,
   AssuranceDecisionDto,
+  DashboardOverviewDto,
+  SbomDetailDto,
+  ComponentNeighborhoodDto,
+  SbomComparisonDto,
+  AssuranceReportDto,
+  AssuranceComparisonDto,
   ValidationErrorDetail,
 } from '../types/api';
 
@@ -68,11 +74,43 @@ export interface ApiClient {
   ): Promise<CreateScanResponse>;
   listProjectScans(
     projectId: string,
-    params?: { readonly page?: number; readonly limit?: number },
+    params?: { readonly page?: number; readonly limit?: number; readonly status?: string },
     signal?: AbortSignal,
   ): Promise<PaginatedScansResponse>;
   getScan(scanId: string, signal?: AbortSignal): Promise<ScanResponse>;
+  dispatchScan?(
+    scanId: string,
+    signal?: AbortSignal,
+  ): Promise<{ readonly scanId: string; readonly jobStatus: string }>;
+  reconcileScan?(
+    scanId: string,
+    signal?: AbortSignal,
+  ): Promise<{ readonly scanId: string; readonly jobStatus: string }>;
+  getDashboardOverview?(signal?: AbortSignal): Promise<DashboardOverviewDto>;
   listScanSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
+  getSbomDetail?(
+    sbomId: string,
+    params?: {
+      readonly page?: number;
+      readonly limit?: number;
+      readonly edgesPage?: number;
+      readonly edgesLimit?: number;
+      readonly search?: string;
+      readonly scope?: 'DIRECT' | 'TRANSITIVE' | 'UNKNOWN';
+    },
+    signal?: AbortSignal,
+  ): Promise<SbomDetailDto>;
+  getComponentNeighborhood?(
+    sbomId: string,
+    componentId: string,
+    signal?: AbortSignal,
+  ): Promise<ComponentNeighborhoodDto>;
+  compareSboms?(
+    leftSbomId: string,
+    rightSbomId: string,
+    params?: { readonly page?: number; readonly limit?: number },
+    signal?: AbortSignal,
+  ): Promise<SbomComparisonDto>;
   ingestGeneratedSboms?(scanId: string, signal?: AbortSignal): Promise<ScanSbomsResponse>;
   importSbom?(scanId: string, file: File, signal?: AbortSignal): Promise<ImportSbomResponse>;
   analyzeScanQuality?(scanId: string, signal?: AbortSignal): Promise<AnalyzeScanQualityResponse>;
@@ -84,7 +122,14 @@ export interface ApiClient {
   analyzeVulnerabilities?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
   listVulnerabilities?(
     scanId: string,
-    params?: { readonly page?: number; readonly limit?: number; readonly severity?: string },
+    params?: {
+      readonly page?: number;
+      readonly limit?: number;
+      readonly severity?: string;
+      readonly dependencyContext?: string;
+      readonly search?: string;
+      readonly matchedOnly?: boolean;
+    },
     signal?: AbortSignal,
   ): Promise<VulnerabilityListResponse>;
   analyzeLicenses?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
@@ -96,7 +141,12 @@ export interface ApiClient {
   analyzeMetadata?(scanId: string, signal?: AbortSignal): Promise<{ status: string }>;
   listMetadata?(
     scanId: string,
-    params?: { readonly page?: number; readonly limit?: number },
+    params?: {
+      readonly page?: number;
+      readonly limit?: number;
+      readonly severity?: string;
+      readonly code?: string;
+    },
     signal?: AbortSignal,
   ): Promise<MetadataListResponse>;
   evaluateAssurance?(
@@ -115,6 +165,16 @@ export interface ApiClient {
     decisionId: string,
     signal?: AbortSignal,
   ): Promise<{ readonly decision: AssuranceDecisionDto }>;
+  getAssuranceReport?(
+    scanId: string,
+    decisionId: string,
+    signal?: AbortSignal,
+  ): Promise<AssuranceReportDto>;
+  compareAssuranceDecisions?(
+    leftDecisionId: string,
+    rightDecisionId: string,
+    signal?: AbortSignal,
+  ): Promise<AssuranceComparisonDto>;
   setOnAuthFailure?(handler: ((error: ApiClientError) => void) | undefined): void;
 }
 
@@ -329,6 +389,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       if (params?.limit !== undefined) {
         query.set('limit', String(params.limit));
       }
+      if (params?.status) {
+        query.set('status', params.status);
+      }
       const qs = query.toString();
       return request<PaginatedScansResponse>(
         `/projects/${encodeURIComponent(projectId)}/scans${qs ? `?${qs}` : ''}`,
@@ -344,8 +407,57 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         signal,
       });
     },
+    dispatchScan(scanId, signal) {
+      return request<{ readonly scanId: string; readonly jobStatus: string }>(
+        `/scans/${encodeURIComponent(scanId)}/dispatch`,
+        { method: 'POST', signal },
+      );
+    },
+    reconcileScan(scanId, signal) {
+      return request<{ readonly scanId: string; readonly jobStatus: string }>(
+        `/scans/${encodeURIComponent(scanId)}/reconcile`,
+        { method: 'POST', signal },
+      );
+    },
+    getDashboardOverview(signal) {
+      return request<DashboardOverviewDto>('/dashboard/overview', {
+        method: 'GET',
+        signal,
+      });
+    },
     listScanSboms(scanId, signal) {
       return request<ScanSbomsResponse>(`/scans/${encodeURIComponent(scanId)}/sboms`, {
+        method: 'GET',
+        signal,
+      });
+    },
+    getSbomDetail(sbomId, params, signal) {
+      const qs = new URLSearchParams();
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      if (params?.edgesPage) qs.set('edgesPage', String(params.edgesPage));
+      if (params?.edgesLimit) qs.set('edgesLimit', String(params.edgesLimit));
+      if (params?.search) qs.set('search', params.search);
+      if (params?.scope) qs.set('scope', params.scope);
+      const suffix = qs.toString() ? `?${qs.toString()}` : '';
+      return request<SbomDetailDto>(`/sboms/${encodeURIComponent(sbomId)}${suffix}`, {
+        method: 'GET',
+        signal,
+      });
+    },
+    getComponentNeighborhood(sbomId, componentId, signal) {
+      return request<ComponentNeighborhoodDto>(
+        `/sboms/${encodeURIComponent(sbomId)}/components/${encodeURIComponent(componentId)}/neighborhood`,
+        { method: 'GET', signal },
+      );
+    },
+    compareSboms(leftSbomId, rightSbomId, params, signal) {
+      const qs = new URLSearchParams();
+      qs.set('leftSbomId', leftSbomId);
+      qs.set('rightSbomId', rightSbomId);
+      if (params?.page) qs.set('page', String(params.page));
+      if (params?.limit) qs.set('limit', String(params.limit));
+      return request<SbomComparisonDto>(`/sboms/compare?${qs.toString()}`, {
         method: 'GET',
         signal,
       });
@@ -419,6 +531,9 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       if (params?.page) qs.set('page', String(params.page));
       if (params?.limit) qs.set('limit', String(params.limit));
       if (params?.severity) qs.set('severity', params.severity);
+      if (params?.dependencyContext) qs.set('dependencyContext', params.dependencyContext);
+      if (params?.search) qs.set('search', params.search);
+      if (params?.matchedOnly !== undefined) qs.set('matchedOnly', String(params.matchedOnly));
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return request<VulnerabilityListResponse>(
         `/scans/${encodeURIComponent(scanId)}/vulnerabilities${suffix}`,
@@ -452,6 +567,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const qs = new URLSearchParams();
       if (params?.page) qs.set('page', String(params.page));
       if (params?.limit) qs.set('limit', String(params.limit));
+      if (params?.severity) qs.set('severity', params.severity);
+      if (params?.code) qs.set('code', params.code);
       const suffix = qs.toString() ? `?${qs.toString()}` : '';
       return request<MetadataListResponse>(
         `/scans/${encodeURIComponent(scanId)}/metadata${suffix}`,
@@ -492,6 +609,21 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
         `/scans/${encodeURIComponent(scanId)}/assurance/${encodeURIComponent(decisionId)}`,
         { method: 'GET', signal },
       );
+    },
+    getAssuranceReport(scanId, decisionId, signal) {
+      return request<AssuranceReportDto>(
+        `/scans/${encodeURIComponent(scanId)}/assurance/${encodeURIComponent(decisionId)}/report`,
+        { method: 'GET', signal },
+      );
+    },
+    compareAssuranceDecisions(leftDecisionId, rightDecisionId, signal) {
+      const qs = new URLSearchParams();
+      qs.set('leftDecisionId', leftDecisionId);
+      qs.set('rightDecisionId', rightDecisionId);
+      return request<AssuranceComparisonDto>(`/assurance/compare?${qs.toString()}`, {
+        method: 'GET',
+        signal,
+      });
     },
     setOnAuthFailure(handler) {
       onAuthFailureHandler = handler;

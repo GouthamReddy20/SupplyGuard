@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 9 Implemented & Validated — **Pending Independent Review**  
+**Current Status:** Phase 10 Implemented & Validated — **Pending Independent Review**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -43,10 +43,15 @@
 
 6. **Phase 8 (Vulnerability, License & Metadata Analysis — `393ed11`, `70aa477`):** Completed and closed.
 
-7. **Phase 9 (Evidence Reliability & Assurance Engine — Corrected & Validated, Pending Formal Closure):** Deployed `20261215000001_add_assurance_engine_phase9` and seeded `policy_v2` (`policy_v1` supported via `p1_assurance_adapter_v1`). Synchronized `sbom.service.ts` (`persistNormalizedSbom`) with `phase9:ASSURANCE:${scanId}` advisory lock and added bounded SBOM-set-change retry in `assurance.service.ts`. Verified via controlled PostgreSQL concurrency barriers (`Barrier A` & `Barrier B`), exhaustive 10-invariant & 25-cell matrix tests, D5/replay/fingerprint tests, remaining DB integrity checks (cross-scan FK, invalid status/outcome, invalid transitions, post-finalization child `INSERT`, `Policy` `UPDATE`), and clean-copy validation (`npm ci`, `format:check`, `typecheck`, `lint`, `npm test`, `build`). Numerical thresholds remain provisional baselines for Phase 12 calibration, and `repo-evidence.json` package-level comparison remains `NOT_APPLICABLE`.
+7. **Phase 9 (Evidence Reliability & Assurance Engine — `472e5fb`):** Completed and closed.
+
+8. **Phase 10 (Frontend Dashboard & Reports — Implemented & Validated, Pending Independent Review):** Implemented zero-new-dependency, zero-migration Phase 10 delivery:
+   - Backend read APIs & filters: `dashboard.service.ts` + `dashboard.route.ts` (`GET /api/v1/dashboard/overview`, max 50 projects, mutually exclusive buckets, globally deduplicated vulnerabilities), `assuranceReport.service.ts` + `assurance.route.ts` (`GET /scans/:id/assurance/:decisionId/report`, `GET /assurance/compare`), `sbom.service.ts` + `sboms.route.ts` (`GET /sboms/compare`, `GET /sboms/:sbomId/components/:componentId/neighborhood` 25/25, `search`/`scope`), and filter extensions on vulnerabilities (`search`, `matchedOnly`), metadata (`severity`, `code`), and scans (`status`).
+   - Frontend routing & UI: `routing.ts` (`pushState`/`popstate`, sanitized `returnTo`), `App.tsx` (dark-slate sidebar + mobile drawer + light workspace), `OverviewDashboard.tsx`, `ProjectDetail.tsx` + `ScanComparisonPanel.tsx`, `ScanWorkspace.tsx` (action eligibility safeguards, bounded 5s/max-24 polling, tabs), `SbomExplorer.tsx`, `AssuranceReportView.tsx`, `StatusBadge.tsx`, `exportUtils.ts` (`<= 2 MiB` cap, RFC 4180 + formula-injection neutralization), and `@media print` CSS.
+   - Validation: Clean-copy validation outside OneDrive passed (`format:check`, `typecheck`, `lint`, `157/157` tests [`124` backend + `33` frontend], `npm run build`, `prisma migrate status` `8` migrations up to date). Live PostgreSQL API verification (`401` unauth, Account A/B `404` isolation) and live browser verification (`1280x800` desktop & `390x844` mobile drawer, zero console errors, JSON/CSV exports) passed with complete DB/Storage cleanup (`0` remaining test records/objects).
 
 ---
 
 ## 3. Next Recommended Step
 
-Complete independent technical review of **Phase 9** before formal closure and **Phase 10: Frontend Dashboard & Reports** authorization.
+Complete independent technical review of **Phase 10** before formal closure and **Phase 11: Integration and security testing** authorization.

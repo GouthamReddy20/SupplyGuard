@@ -1,6 +1,7 @@
 import type {
   DependencyContext,
   LicenseEvaluationStatus,
+  MetadataFindingSeverity,
   Phase8AnalyzerType,
   VulnerabilitySeverity,
 } from '@prisma/client';
@@ -96,10 +97,22 @@ export function createFindingsRouter(
       typeof req.query.sbomArtifactId === 'string' ? req.query.sbomArtifactId : undefined;
     if (rawSbomId) assertUuid(rawSbomId, 'sbomArtifactId');
 
+    const rawSearch = typeof req.query.search === 'string' ? req.query.search.trim() : undefined;
+    if (rawSearch && rawSearch.length > 100) {
+      throw new HttpError(400, 'INVALID_FILTER', 'search must be at most 100 characters.');
+    }
+    const rawMatched =
+      typeof req.query.matchedOnly === 'string' ? req.query.matchedOnly : undefined;
+    if (rawMatched !== undefined && rawMatched !== 'true' && rawMatched !== 'false') {
+      throw new HttpError(400, 'INVALID_FILTER', 'matchedOnly must be "true" or "false".');
+    }
+
     const result = await vulnSvc.listScanVulnerabilities(req.user!.id, scanId, {
       severity: rawSev as VulnerabilitySeverity | undefined,
       dependencyContext: rawCtx as DependencyContext | undefined,
       sbomArtifactId: rawSbomId,
+      search: rawSearch,
+      matchedOnly: rawMatched === undefined ? undefined : rawMatched === 'true',
       page: parseOptionalInt(req.query.page),
       limit: parseOptionalInt(req.query.limit),
     });
@@ -144,7 +157,17 @@ export function createFindingsRouter(
   router.get('/scans/:id/metadata', authMiddleware, async (req, res) => {
     const scanId = String(req.params.id);
     assertUuid(scanId, 'scanId');
+    const rawSev = typeof req.query.severity === 'string' ? req.query.severity : undefined;
+    if (rawSev && rawSev !== 'INFO' && rawSev !== 'WARN') {
+      throw new HttpError(400, 'INVALID_FILTER', `Invalid severity "${rawSev}".`);
+    }
+    const rawCode = typeof req.query.code === 'string' ? req.query.code.trim() : undefined;
+    if (rawCode && rawCode.length > 64) {
+      throw new HttpError(400, 'INVALID_FILTER', 'code must be at most 64 characters.');
+    }
     const result = await metaSvc.listScanMetadata(req.user!.id, scanId, {
+      severity: rawSev as MetadataFindingSeverity | undefined,
+      code: rawCode,
       page: parseOptionalInt(req.query.page),
       limit: parseOptionalInt(req.query.limit),
     });

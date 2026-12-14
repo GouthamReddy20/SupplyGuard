@@ -1,1 +1,39 @@
 @import 'tailwindcss';
+
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  [data-print-hidden='true'],
+  .no-print,
+  nav,
+  aside {
+    display: none !important;
+  }
+
+  main {
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  section,
+  article,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

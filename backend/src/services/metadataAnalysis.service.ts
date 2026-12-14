@@ -149,7 +149,12 @@ export interface MetadataAnalysisService {
   listScanMetadata(
     ownerId: string,
     scanId: string,
-    query: { page?: number; limit?: number },
+    query: {
+      severity?: MetadataFindingSeverity;
+      code?: string;
+      page?: number;
+      limit?: number;
+    },
   ): Promise<{
     analysisRunId: string | null;
     summary: MetadataSummaryDto | null;
@@ -267,6 +272,8 @@ export function createMetadataAnalysisService(): MetadataAnalysisService {
       const where: Prisma.MetadataFindingWhereInput = {
         scanId: scan.id,
         analysisRunId: latestSuccess.id,
+        ...(query.severity ? { severity: query.severity } : {}),
+        ...(query.code ? { code: query.code } : {}),
       };
       const [rows, total] = await Promise.all([
         prisma.metadataFinding.findMany({
