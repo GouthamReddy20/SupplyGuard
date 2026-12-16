@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 12 Completed & Validated — **Ready for Phase 13 Authorization**  
+**Current Status:** Phase 13 Completed & Released (`v1.0.0`) — **Production Deployed**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -59,8 +59,14 @@
     - **Experimental Harness & Remediation (`experiments/phase12/`):** Frozen at `a9561e4` (`78` distinct cases, `U_vuln` `10` pos / `10` neg / `3` ambiguous). Remediated `sbom.validator.ts:221–224` root-component `dependsOn` unresolved-ref bypass (`SCN-022` `PASS`→`BLOCK` in `post-remediation-scn022.json`; persisted historical SBOMs require re-ingestion).
     - **Reconciled Metrics & Limitations:** `59/78 (75.6%)` Layer A decision agreement (`19` decision / `26` full-tuple divergences); `78/78 (100.0%)` deterministic replay (distinct from full DB/storage adapter equivalence); Layer C release-safety accuracy `60/78 (76.9%)` & unsafe acceptance `4/57 (7.0%)` vs Baseline B `32/78 (41.0%)` / `46/57 (80.7%)` and Baseline A `29/78 (37.2%)` / `49/57 (86.0%)`; defect metrics: original strict `TP=10/FP=52/FN=16` vs 1-to-1 finding-level `TP=26/FP=281/FN=4/TN=UNDEFINED`; vuln matching `TP=10/TN=2/FP=0/FN=0` (real Grype detection `NOT VERIFIED`, `9` negative pairs `VN-02`–`VN-10` unexecuted individually); `1` complete `expressjs/express` CI sample (`49737879619`: `3s` runner overhead over `84s` scan-step proxy); live `HIGH`-reliability `PASS` remains `UNVERIFIED`; `4` Prisma `6.19.3` `--omit=dev` advisories remain a Phase 13 production dependency-tree concern.
 
+11. **Phase 13 (Deployment & Final Documentation — Completed & Released `v1.0.0`):**
+    - **Hosted Deployment:** Frontend on Vercel Hobby (`https://supplyguard-bay.vercel.app`, SPA rewrite in `frontend/vercel.json`, `VITE_API_BASE_URL=https://supplyguard-backend-2hmk.onrender.com/api/v1`) and Backend on Render Free Singapore (`https://supplyguard-backend-2hmk.onrender.com`, `render.yaml`, deployed app revision `41f8af0c142f6a927bf7453bf6dc8ca7d79e8e8e`).
+    - **Runtime Packaging & Hardening:** `scripts/package-runtime.mjs` (`npm run package:runtime`) prunes dev dependencies and removes `prisma`, `@prisma/config`, `deepmerge-ts`, `effect`, and `.bin/prisma*` (`RESIDUAL_CLI_DIRS: 0`, `73 MiB` Render deployment, `RUNTIME_PACKAGED_CLEAN`) while preserving `.prisma/client` and `@prisma/client`; `TRUST_PROXY_HOPS=0` (`app.set('trust proxy', false)`); `DIRECT_URL` omitted from Render runtime; separate read-only `GITHUB_TOKEN` configured for public repo metadata lookups.
+    - **Hosted Verification & Cleanup:** Verified frontend `200`, SPA deep-link `200`, `0` bundle secrets (`sb_secret_` match is `@supabase/supabase-js` guard), `/api/v1/health` `200` (`242 ms`), CORS allow/reject, Helmet headers, Account A/B `404` isolation, `429 RATE_LIMITED` (`Retry-After: 54`), `expressjs/express` (`43fca52`) GH Actions run `49791245276` (`SUCCEEDED`, `5` `provenanceVerified` artifacts, `2` SBOMs, `BLOCK`/`LOW`/`MEDIUM`/`COMPLETE_CURRENT`), browser login/dashboard/scan/report/exports/logout with `0` console/network errors, and complete synthetic cleanup (`c8f8a946-5038-4e1c-b370-b07f73d078b6` preserved).
+    - **Documentation & Release:** Created `README.md`, `docs/USER_AND_DEMO_GUIDE.md`, and `docs/DEPLOYMENT_AND_RUNBOOK.md`; tagged `v1.0.0`.
+
 ---
 
 ## 3. Next Recommended Step
 
-Begin **Phase 13: Deployment and Final Documentation** upon project-owner authorization.
+**Release `v1.0.0` is live and closed.** Future optional enhancements (GitHub App private repos, PR checks, Redis rate-limit store, Vite chunk splitting) belong to Phase 14 only if explicitly authorized.

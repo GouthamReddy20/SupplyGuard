@@ -17,7 +17,7 @@
 - [x] **Phase 10:** Frontend dashboard and reports *(Completed & Closed — `f9d0fbb`)*
 - [x] **Phase 11:** Integration and security testing *(Completed & Closed — `ab59811`)*
 - [x] **Phase 12:** Controlled experiments and evaluation *(Completed & Validated)*
-- [ ] **Phase 13:** Deployment and final documentation
+- [x] **Phase 13:** Deployment and final documentation *(Completed & Released — `v1.0.0`, app commit `41f8af0`)*
 - [ ] **Phase 14:** Optional extensions
 
 ---
@@ -75,5 +75,5 @@
 - **Phase 10:** Build dashboard UI for project intake, scan lifecycle monitoring, findings, evidence reliability vs. security risk breakdown, SBOM comparison, and reports.
 - **Phase 11 (Completed & Validated):** Pinned `jsdom@29.1.1` for deterministic `npm ci` without workarounds (`Node >= 22.13.0`); added bounded in-memory HTTP rate limiting (`rateLimit.ts`), global `CurrentnessSemaphore` (`assurance.service.ts` + `dashboard.service.ts`), and `413 PAYLOAD_TOO_LARGE` error handling (`errorHandler.ts`); added automated Phase 11 security/authz/input/concurrency/frontend suites; executed live GH Actions E2E, Account A/B 29-endpoint `404` isolation, PostgreSQL RLS (`17` tables) & rollback, 50-project dashboard latency (`5.3s`), and manifest cleanup; documented Security Verification Matrix & Findings Register in `TECHNICAL_DESIGN.md` (with 4 Prisma CLI `npm audit` advisories deferred to Phase 13).
 - **Phase 12 (Completed & Remediated):** Implemented `experiments/phase12/` (`60` core + `18` parameterized = `78` distinct cases, frozen ground truth at `a9561e4`, OFAT sensitivity, local CPU perf, `3` GH dispatches including `1` complete `expressjs/express` CI sample `49737879619`); SupplyGuard Layer C unsafe acceptance `4/57 (7.0%)` vs Baseline B `46/57 (80.7%)` & Baseline A `49/57 (86.0%)`, `78/78` replay determinism, `sbom.validator.ts:221–224` root-target unresolved-ref fix (`SCN-022` `PASS`→`BLOCK`), and 1-to-1 finding-level defect reanalysis (`TP=26/FP=281/FN=4`); live `HIGH`-reliability `PASS` & real Grype accuracy remain unverified.
-- **Phase 13:** Deploy Frontend (Vercel), Backend (Render), Database (Supabase), and finalize capstone documentation/reproducibility package.
+- **Phase 13 (Completed & Released — `v1.0.0`):** Deployed Frontend to Vercel Hobby (`https://supplyguard-bay.vercel.app`) and Backend to Render Free (`https://supplyguard-backend-2hmk.onrender.com`, app commit `41f8af0`), added `scripts/package-runtime.mjs` (`npm run package:runtime`) excluding Prisma CLI/config/effect/deepmerge-ts (`RESIDUAL_CLI_DIRS: 0`), added `TRUST_PROXY_HOPS=0` and optional production `DIRECT_URL`, verified live hosted API/CORS/Helmet/`429` rate-limiting/`404` isolation/`expressjs/express` GH Actions run `49791245276` + browser UI + cleanup, and finalized `README.md` and `docs/`.
 - **Phase 14:** Optional extensions (e.g., GitHub App private repos, commit checks/PR blocking, ZIP uploads) only if approved.
