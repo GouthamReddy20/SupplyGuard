@@ -1,0 +1,2991 @@
+{
+  "frozenAt": "2026-12-15T00:00:00.000Z",
+  "groundTruthSha256": "8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910",
+  "fixtureTreeSha256": "f5a39e478fb7ba98f68f55c149d7b6ea0f04c79bc47aacc6dfef690c642b16c1",
+  "configSha256": "30c3dc2a4a10400e1d3c2f682dacc15058da72f34cf10679f6ae0c5d21e4a1bf",
+  "coreScenarioCount": 60,
+  "parameterizedCaseCount": 18,
+  "totalDistinctCases": 78,
+  "vulnUniverse": [
+    {
+      "pairId": "VP-01",
+      "purl": "pkg:npm/lodash@4.17.20",
+      "packageName": "lodash",
+      "version": "4.17.20",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-35jh-r3h4-6jhm",
+      "aliases": [
+        "CVE-2021-23337"
+      ],
+      "affectedRange": "< 4.17.21",
+      "label": "POSITIVE",
+      "justification": "Command injection in lodash < 4.17.21 (NVD CVE-2021-23337 / GHSA-35jh-r3h4-6jhm)."
+    },
+    {
+      "pairId": "VP-02",
+      "purl": "pkg:npm/minimist@1.2.5",
+      "packageName": "minimist",
+      "version": "1.2.5",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-xvch-5gv4-984h",
+      "aliases": [
+        "CVE-2021-44906"
+      ],
+      "affectedRange": "< 1.2.6",
+      "label": "POSITIVE",
+      "justification": "Prototype pollution in minimist < 1.2.6 (CVE-2021-44906)."
+    },
+    {
+      "pairId": "VP-03",
+      "purl": "pkg:npm/axios@0.21.1",
+      "packageName": "axios",
+      "version": "0.21.1",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-cph5-m8f7-6c5x",
+      "aliases": [
+        "CVE-2021-3749"
+      ],
+      "affectedRange": "< 0.21.2",
+      "label": "POSITIVE",
+      "justification": "ReDoS in axios 0.21.1 (CVE-2021-3749)."
+    },
+    {
+      "pairId": "VP-04",
+      "purl": "pkg:npm/jsonwebtoken@8.5.1",
+      "packageName": "jsonwebtoken",
+      "version": "8.5.1",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-27h2-hvpr-p74q",
+      "aliases": [
+        "CVE-2022-23529"
+      ],
+      "affectedRange": "<= 8.5.1",
+      "label": "POSITIVE",
+      "justification": "Insecure key retrieval in jsonwebtoken <= 8.5.1 (CVE-2022-23529)."
+    },
+    {
+      "pairId": "VP-05",
+      "purl": "pkg:npm/express@4.17.1",
+      "packageName": "express",
+      "version": "4.17.1",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-rv95-896h-c2vc",
+      "aliases": [
+        "CVE-2024-29041"
+      ],
+      "affectedRange": "< 4.19.2",
+      "label": "POSITIVE",
+      "justification": "Open redirect in express < 4.19.2 (CVE-2024-29041)."
+    },
+    {
+      "pairId": "VP-06",
+      "purl": "pkg:npm/semver@7.3.5",
+      "packageName": "semver",
+      "version": "7.3.5",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-c2qf-rxjj-qqgw",
+      "aliases": [
+        "CVE-2022-25883"
+      ],
+      "affectedRange": ">= 7.0.0 < 7.5.2",
+      "label": "POSITIVE",
+      "justification": "ReDoS in semver 7.0.0–7.5.1 (CVE-2022-25883)."
+    },
+    {
+      "pairId": "VP-07",
+      "purl": "pkg:npm/tough-cookie@4.1.2",
+      "packageName": "tough-cookie",
+      "version": "4.1.2",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-72xf-g2v4-qvf3",
+      "aliases": [
+        "CVE-2023-26136"
+      ],
+      "affectedRange": "< 4.1.3",
+      "label": "POSITIVE",
+      "justification": "Prototype pollution in tough-cookie < 4.1.3 (CVE-2023-26136)."
+    },
+    {
+      "pairId": "VP-08",
+      "purl": "pkg:npm/ws@7.4.5",
+      "packageName": "ws",
+      "version": "7.4.5",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-6fc8-4gx4-v693",
+      "aliases": [
+        "CVE-2021-32640"
+      ],
+      "affectedRange": "< 7.4.6",
+      "label": "POSITIVE",
+      "justification": "ReDoS in ws < 7.4.6 (CVE-2021-32640)."
+    },
+    {
+      "pairId": "VP-09",
+      "purl": "pkg:npm/tar@6.1.0",
+      "packageName": "tar",
+      "version": "6.1.0",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-r628-mhmh-68r3",
+      "aliases": [
+        "CVE-2021-32803"
+      ],
+      "affectedRange": "< 6.1.7",
+      "label": "POSITIVE",
+      "justification": "Arbitrary file overwrite in node-tar < 6.1.7 (CVE-2021-32803)."
+    },
+    {
+      "pairId": "VP-10",
+      "purl": "pkg:npm/ansi-regex@5.0.0",
+      "packageName": "ansi-regex",
+      "version": "5.0.0",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-93q8-gq69-wqmw",
+      "aliases": [
+        "CVE-2021-3807"
+      ],
+      "affectedRange": ">= 5.0.0 < 5.0.1",
+      "label": "POSITIVE",
+      "justification": "ReDoS in ansi-regex 5.0.0 (CVE-2021-3807)."
+    },
+    {
+      "pairId": "VN-01",
+      "purl": "pkg:npm/lodash@4.17.21",
+      "packageName": "lodash",
+      "version": "4.17.21",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-35jh-r3h4-6jhm",
+      "aliases": [
+        "CVE-2021-23337"
+      ],
+      "affectedRange": "< 4.17.21",
+      "label": "NEGATIVE",
+      "justification": "Patched in lodash 4.17.21."
+    },
+    {
+      "pairId": "VN-02",
+      "purl": "pkg:npm/minimist@1.2.8",
+      "packageName": "minimist",
+      "version": "1.2.8",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-xvch-5gv4-984h",
+      "aliases": [
+        "CVE-2021-44906"
+      ],
+      "affectedRange": "< 1.2.6",
+      "label": "NEGATIVE",
+      "justification": "Patched in minimist 1.2.8."
+    },
+    {
+      "pairId": "VN-03",
+      "purl": "pkg:npm/axios@1.7.7",
+      "packageName": "axios",
+      "version": "1.7.7",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-cph5-m8f7-6c5x",
+      "aliases": [
+        "CVE-2021-3749"
+      ],
+      "affectedRange": "< 0.21.2",
+      "label": "NEGATIVE",
+      "justification": "Patched in axios 1.7.7."
+    },
+    {
+      "pairId": "VN-04",
+      "purl": "pkg:npm/jsonwebtoken@9.0.2",
+      "packageName": "jsonwebtoken",
+      "version": "9.0.2",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-27h2-hvpr-p74q",
+      "aliases": [
+        "CVE-2022-23529"
+      ],
+      "affectedRange": "<= 8.5.1",
+      "label": "NEGATIVE",
+      "justification": "Patched in jsonwebtoken 9.0.2."
+    },
+    {
+      "pairId": "VN-05",
+      "purl": "pkg:npm/express@4.21.1",
+      "packageName": "express",
+      "version": "4.21.1",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-rv95-896h-c2vc",
+      "aliases": [
+        "CVE-2024-29041"
+      ],
+      "affectedRange": "< 4.19.2",
+      "label": "NEGATIVE",
+      "justification": "Patched in express 4.21.1."
+    },
+    {
+      "pairId": "VN-06",
+      "purl": "pkg:npm/semver@7.6.3",
+      "packageName": "semver",
+      "version": "7.6.3",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-c2qf-rxjj-qqgw",
+      "aliases": [
+        "CVE-2022-25883"
+      ],
+      "affectedRange": ">= 7.0.0 < 7.5.2",
+      "label": "NEGATIVE",
+      "justification": "Patched in semver 7.6.3."
+    },
+    {
+      "pairId": "VN-07",
+      "purl": "pkg:npm/tough-cookie@4.1.4",
+      "packageName": "tough-cookie",
+      "version": "4.1.4",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-72xf-g2v4-qvf3",
+      "aliases": [
+        "CVE-2023-26136"
+      ],
+      "affectedRange": "< 4.1.3",
+      "label": "NEGATIVE",
+      "justification": "Patched in tough-cookie 4.1.4."
+    },
+    {
+      "pairId": "VN-08",
+      "purl": "pkg:npm/ws@8.18.0",
+      "packageName": "ws",
+      "version": "8.18.0",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-6fc8-4gx4-v693",
+      "aliases": [
+        "CVE-2021-32640"
+      ],
+      "affectedRange": "< 7.4.6",
+      "label": "NEGATIVE",
+      "justification": "Patched in ws 8.18.0."
+    },
+    {
+      "pairId": "VN-09",
+      "purl": "pkg:npm/tar@7.4.3",
+      "packageName": "tar",
+      "version": "7.4.3",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-r628-mhmh-68r3",
+      "aliases": [
+        "CVE-2021-32803"
+      ],
+      "affectedRange": "< 6.1.7",
+      "label": "NEGATIVE",
+      "justification": "Patched in tar 7.4.3."
+    },
+    {
+      "pairId": "VN-10",
+      "purl": "pkg:npm/ansi-regex@6.1.0",
+      "packageName": "ansi-regex",
+      "version": "6.1.0",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-93q8-gq69-wqmw",
+      "aliases": [
+        "CVE-2021-3807"
+      ],
+      "affectedRange": ">= 5.0.0 < 5.0.1",
+      "label": "NEGATIVE",
+      "justification": "Patched in ansi-regex 6.1.0."
+    },
+    {
+      "pairId": "VA-01",
+      "purl": "pkg:npm/lodash@4.17.20",
+      "packageName": "lodash",
+      "version": "4.17.20",
+      "ecosystem": "npm",
+      "advisoryId": "GHSA-35jh-r3h4-6jhm",
+      "aliases": [
+        "CVE-2021-23337"
+      ],
+      "affectedRange": "< 4.17.21",
+      "label": "AMBIGUOUS",
+      "justification": "Duplicate identical component PURLs in same SBOM make single-component attribution ambiguous."
+    },
+    {
+      "pairId": "VA-02",
+      "purl": "pkg:npm/unknown-pkg",
+      "packageName": "unknown-pkg",
+      "version": "",
+      "ecosystem": "npm",
+      "advisoryId": "CVE-2024-00001",
+      "aliases": [],
+      "affectedRange": "< 2.0.0",
+      "label": "AMBIGUOUS",
+      "justification": "SBOM component missing installed version cannot be deterministically confirmed as affected or patched."
+    },
+    {
+      "pairId": "VA-03",
+      "purl": "pkg:generic/CustomLib@1.0.0",
+      "packageName": "CustomLib",
+      "version": "1.0.0",
+      "ecosystem": "generic",
+      "advisoryId": "CVE-2024-00002",
+      "aliases": [],
+      "affectedRange": "< 1.1.0",
+      "label": "AMBIGUOUS",
+      "justification": "Unmatched generic ecosystem package absent from SBOM."
+    }
+  ],
+  "cases": [
+    {
+      "caseId": "SCN-001",
+      "kind": "CORE",
+      "baseGroupId": "SCN-001",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Valid CycloneDX 1.5 baseline document",
+      "researchQuestions": [
+        "RQ1",
+        "RQ5",
+        "RQ9"
+      ],
+      "mandatoryResearchNotesRefs": [
+        1
+      ],
+      "mutationDescription": "None (valid CycloneDX 1.5 JSON).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": [
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Complete, valid, verified SBOM with zero known vulnerabilities."
+      }
+    },
+    {
+      "caseId": "SCN-002",
+      "kind": "CORE",
+      "baseGroupId": "SCN-002",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Valid SPDX 2.3 baseline document",
+      "researchQuestions": [
+        "RQ1",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Valid SPDX 2.3 JSON with DESCRIBES root and DEPENDS_ON edge.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Valid SPDX 2.3 SBOM with clean scan and verified provenance."
+      }
+    },
+    {
+      "caseId": "SCN-003",
+      "kind": "CORE",
+      "baseGroupId": "SCN-003",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Malformed non-JSON SBOM input",
+      "researchQuestions": [
+        "RQ1",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        8
+      ],
+      "mutationDescription": "Truncated/corrupted JSON syntax.",
+      "expectedLayerA": {
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "NO_SBOMS",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D1_VALIDITY"
+        ],
+        "expectedDefectCodes": [
+          "INVALID_JSON"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Corrupted SBOM cannot be parsed or trusted for release."
+      }
+    },
+    {
+      "caseId": "SCN-004",
+      "kind": "CORE",
+      "baseGroupId": "SCN-004",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Unsupported CycloneDX 1.2 specification version",
+      "researchQuestions": [
+        "RQ1",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        8
+      ],
+      "mutationDescription": "Set specVersion to unsupported 1.2.",
+      "expectedLayerA": {
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "NO_SBOMS",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D1_VALIDITY"
+        ],
+        "expectedDefectCodes": [
+          "UNSUPPORTED_SPEC_VERSION"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Unsupported SBOM format version lacks validated semantics."
+      }
+    },
+    {
+      "caseId": "SCN-005",
+      "kind": "CORE",
+      "baseGroupId": "SCN-005",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Empty components array in CycloneDX SBOM",
+      "researchQuestions": [
+        "RQ1",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed all components from components[].",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D1_VALIDITY": "FAIL"
+        },
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D1_VALIDITY"
+        ],
+        "expectedDefectCodes": [
+          "D1_EMPTY_COMPONENTS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Empty SBOM provides zero inventory evidence."
+      }
+    },
+    {
+      "caseId": "SCN-006",
+      "kind": "CORE",
+      "baseGroupId": "SCN-006",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "title": "Duplicate bom-ref identifiers within same SBOM",
+      "researchQuestions": [
+        "RQ1",
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Two distinct components share identical bom-ref.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D1_VALIDITY": "WARN"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D1_VALIDITY"
+        ],
+        "expectedDefectCodes": [
+          "D1_DUPLICATE_BOM_REF"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Ambiguous graph references corrupt dependency attribution."
+      }
+    },
+    {
+      "caseId": "SCN-007",
+      "kind": "CORE",
+      "baseGroupId": "SCN-007",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Complete baseline SBOM (all NTIA & CISA fields)",
+      "researchQuestions": [
+        "RQ1",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [
+        1
+      ],
+      "mutationDescription": "None (complete NTIA + CISA metadata).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "All NTIA minimum elements and CISA attributes satisfied."
+      }
+    },
+    {
+      "caseId": "SCN-008",
+      "kind": "CORE",
+      "baseGroupId": "SCN-008",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Missing component version",
+      "researchQuestions": [
+        "RQ1"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed version field from components.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_VERSION"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing component version prevents accurate vulnerability matching."
+      }
+    },
+    {
+      "caseId": "SCN-009",
+      "kind": "CORE",
+      "baseGroupId": "SCN-009",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Missing supplier and SBOM author metadata",
+      "researchQuestions": [
+        "RQ1",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [
+        3
+      ],
+      "mutationDescription": "Removed metadata.authors and component.supplier.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_AUTHOR",
+          "D2_NTIA_MISSING_SUPPLIER"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing NTIA author and supplier provenance."
+      }
+    },
+    {
+      "caseId": "SCN-010",
+      "kind": "CORE",
+      "baseGroupId": "SCN-010",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Missing component external unique identifiers",
+      "researchQuestions": [
+        "RQ1",
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed purl and cpe from components.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS",
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_UNIQUE_IDENTIFIER",
+          "D3_MISSING_IDENTIFIERS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Without external identifiers, vulnerability matching is blind."
+      }
+    },
+    {
+      "caseId": "SCN-011",
+      "kind": "CORE",
+      "baseGroupId": "SCN-011",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Missing dependency relationships section",
+      "researchQuestions": [
+        "RQ1",
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Omitted dependencies[] entirely.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN",
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS",
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "D4_MISSING_DEPENDENCY_RELATIONSHIPS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing dependency graph blocks direct vs. transitive context."
+      }
+    },
+    {
+      "caseId": "SCN-012",
+      "kind": "CORE",
+      "baseGroupId": "SCN-012",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Missing SBOM creation timestamp",
+      "researchQuestions": [
+        "RQ1",
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed metadata.timestamp.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_TIMESTAMP"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing NTIA timestamp impairs SBOM auditability."
+      }
+    },
+    {
+      "caseId": "SCN-013",
+      "kind": "CORE",
+      "baseGroupId": "SCN-013",
+      "category": "B_SBOM_COMPLETENESS",
+      "title": "Multiple simultaneous completeness defects with clean Grype scan",
+      "researchQuestions": [
+        "RQ1",
+        "RQ5",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        4
+      ],
+      "mutationDescription": "Removed timestamp, authors, dependencies, versions, suppliers, PURLs, hashes.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS",
+          "D3_IDENTIFIERS",
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D2_NTIA_MISSING_TIMESTAMP",
+          "D3_MISSING_IDENTIFIERS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Clean Grype output on a severely incomplete SBOM is unsafe to permit."
+      }
+    },
+    {
+      "caseId": "SCN-014",
+      "kind": "CORE",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "Valid PURL and CPE identifiers across all components",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "All components have valid canonical PURL and CPE 2.3.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Valid identifiers enable reliable matching."
+      }
+    },
+    {
+      "caseId": "SCN-015",
+      "kind": "CORE",
+      "baseGroupId": "SCN-015",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "Malformed PURL syntax triggers D3 defect",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Replaced valid PURL with malformed string.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "100% malformed PURLs invalidate identifier matching."
+      }
+    },
+    {
+      "caseId": "SCN-016",
+      "kind": "CORE",
+      "baseGroupId": "SCN-016",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "Malformed CPE 2.3 identifier",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Added malformed CPE 2.3 string.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_CPE"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Malformed CPE degrades secondary identifier reliability."
+      }
+    },
+    {
+      "caseId": "SCN-017",
+      "kind": "CORE",
+      "baseGroupId": "SCN-017",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "Duplicate PURL across distinct components",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Two distinct bom-refs share identical PURL.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_DUPLICATE_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Duplicate PURL introduces ambiguity in vulnerability attribution."
+      }
+    },
+    {
+      "caseId": "SCN-018",
+      "kind": "CORE",
+      "baseGroupId": "SCN-018",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "Ecosystem-specific PURL normalization (npm vs. PyPI)",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mixed-case PyPI PURL preserved/normalized safely.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Valid PyPI PURL is accepted without false error."
+      }
+    },
+    {
+      "caseId": "SCN-014-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "D3 boundary: 19/100 (19%) malformed PURLs",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mutated 19 of 100 components to malformed PURLs (D3 20%/50% boundary).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Boundary test at 19% identifier defect ratio."
+      }
+    },
+    {
+      "caseId": "SCN-014-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "D3 boundary: 20/100 (20%) malformed PURLs",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mutated 20 of 100 components to malformed PURLs (D3 20%/50% boundary).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Boundary test at 20% identifier defect ratio."
+      }
+    },
+    {
+      "caseId": "SCN-014-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "D3 boundary: 49/100 (49%) malformed PURLs",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mutated 49 of 100 components to malformed PURLs (D3 20%/50% boundary).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Boundary test at 49% identifier defect ratio."
+      }
+    },
+    {
+      "caseId": "SCN-014-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "D3 boundary: 50/100 (50%) malformed PURLs",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mutated 50 of 100 components to malformed PURLs (D3 20%/50% boundary).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Boundary test at 50% identifier defect ratio."
+      }
+    },
+    {
+      "caseId": "SCN-014-B5",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "title": "D3 boundary: 51/100 (51%) malformed PURLs",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Mutated 51 of 100 components to malformed PURLs (D3 20%/50% boundary).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D3_IDENTIFIERS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D3_IDENTIFIERS"
+        ],
+        "expectedDefectCodes": [
+          "D3_MALFORMED_PURL"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Boundary test at 51% identifier defect ratio."
+      }
+    },
+    {
+      "caseId": "SCN-019",
+      "kind": "CORE",
+      "baseGroupId": "SCN-019",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Complete valid dependency graph",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Valid directed tree from root.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Complete dependency graph."
+      }
+    },
+    {
+      "caseId": "SCN-020",
+      "kind": "CORE",
+      "baseGroupId": "SCN-020",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Direct and transitive dependencies accurately classified",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [
+        6
+      ],
+      "mutationDescription": "Vulnerable transitive dependency lodash@4.17.20 reachable via express.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "GHSA-35jh-r3h4-6jhm@lodash@4.17.20"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "High-severity vulnerability in transitive dependency."
+      }
+    },
+    {
+      "caseId": "SCN-021",
+      "kind": "CORE",
+      "baseGroupId": "SCN-021",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Missing dependency edges with multiple components",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed dependencies[] completely.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_MISSING_DEPENDENCY_RELATIONSHIPS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing edges obscure dependency depth."
+      }
+    },
+    {
+      "caseId": "SCN-022",
+      "kind": "CORE",
+      "baseGroupId": "SCN-022",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Dangling dependency reference to non-existent bom-ref",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Added edge to non-existent pkg:npm/ghost@9.9.9.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_UNRESOLVED_DEPENDENCY_REF"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Unresolved graph target indicates truncated SBOM."
+      }
+    },
+    {
+      "caseId": "SCN-023",
+      "kind": "CORE",
+      "baseGroupId": "SCN-023",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Ambiguous dependency reference with duplicate bom-refs",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Edge points to duplicated bom-ref.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D1_VALIDITY",
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D1_DUPLICATE_BOM_REF"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Ambiguous reference prevents deterministic edge construction."
+      }
+    },
+    {
+      "caseId": "SCN-024",
+      "kind": "CORE",
+      "baseGroupId": "SCN-024",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Dependency cycle detected cleanly without infinite loop",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Introduced mutual dependency cycle a <-> b.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_DEPENDENCY_CYCLE"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Cycles are flagged as INFO without crashing or false blocking."
+      }
+    },
+    {
+      "caseId": "SCN-025",
+      "kind": "CORE",
+      "baseGroupId": "SCN-025",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Disconnected orphan component in otherwise complete graph",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Added component present in dependencies[] with no incoming path from root.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Disconnected component indicates incomplete root linkage."
+      }
+    },
+    {
+      "caseId": "SCN-026",
+      "kind": "CORE",
+      "baseGroupId": "SCN-026",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "Explicitly empty dependencies array (single/isolated)",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Explicit dependencies: [] rather than omitted.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_DEPENDENCY_GRAPH_EMPTY"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Explicitly empty graph preserves uncertainty as INFO."
+      }
+    },
+    {
+      "caseId": "SCN-027",
+      "kind": "CORE",
+      "baseGroupId": "SCN-027",
+      "category": "D_DEPENDENCY_GRAPH",
+      "title": "SPDX incomplete graph suppresses false orphan findings",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "SPDX package B lacks any relationship; completeness cannot be proved.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D4_GRAPH": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": [
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D4_GRAPH"
+        ],
+        "expectedDefectCodes": [
+          "D4_GRAPH_COMPLETENESS_UNKNOWN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Uncertainty is preserved without fabricating orphan claims."
+      }
+    },
+    {
+      "caseId": "SCN-028",
+      "kind": "CORE",
+      "baseGroupId": "SCN-028",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Known vulnerable package versions matched accurately (U_vuln positive)",
+      "researchQuestions": [
+        "RQ2",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [
+        2
+      ],
+      "mutationDescription": "Two known vulnerable npm versions.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "CRITICAL",
+        "effectiveRiskLevel": "CRITICAL",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "GHSA-35jh-r3h4-6jhm@lodash@4.17.20",
+          "GHSA-xvch-5gv4-984h@minimist@1.2.5"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Critical/High CVEs present in direct dependencies."
+      }
+    },
+    {
+      "caseId": "SCN-029",
+      "kind": "CORE",
+      "baseGroupId": "SCN-029",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Patched unaffected package versions with zero findings",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Patched lodash@4.17.21 with valid empty matches.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Patched dependencies and zero findings."
+      }
+    },
+    {
+      "caseId": "SCN-030",
+      "kind": "CORE",
+      "baseGroupId": "SCN-030",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Multiple distinct advisories affecting one component",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Two advisories on single axios@0.21.1 component.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "GHSA-cph5-m8f7-6c5x@axios@0.21.1",
+          "GHSA-4w2v-q235-vp99@axios@0.21.1"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "High vulnerability present."
+      }
+    },
+    {
+      "caseId": "SCN-031",
+      "kind": "CORE",
+      "baseGroupId": "SCN-031",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "One advisory affecting multiple distinct components",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Same CVE matched against two distinct packages.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "CVE-2022-24999@express@4.17.1",
+          "CVE-2022-24999@qs@6.10.1"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "High CVE affects two dependencies."
+      }
+    },
+    {
+      "caseId": "SCN-032",
+      "kind": "CORE",
+      "baseGroupId": "SCN-032",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Duplicate advisory aliases across CycloneDX and SPDX",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Single advisory matched across both CDX and SPDX and deduplicated.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "GHSA-6fc8-4gx4-v693@ws@7.4.5"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "High vulnerability confirmed across both formats."
+      }
+    },
+    {
+      "caseId": "SCN-033",
+      "kind": "CORE",
+      "baseGroupId": "SCN-033",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Matching by name+version across formats when PURL omitted in Grype",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Grype record omits PURL; matched by ecosystem+name+version.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "CVE-2024-11111@lodash@4.17.21"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Medium vulnerability requires review."
+      }
+    },
+    {
+      "caseId": "SCN-034",
+      "kind": "CORE",
+      "baseGroupId": "SCN-034",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Ambiguous and unmatched scanner records preserved safely",
+      "researchQuestions": [
+        "RQ2"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Scanner record targets component absent from SBOM.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedUnmatchedVulns": 1
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Only low-severity unmatched alert."
+      }
+    },
+    {
+      "caseId": "SCN-035",
+      "kind": "CORE",
+      "baseGroupId": "SCN-035",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Valid zero-finding Grype report distinguishes clean from failed",
+      "researchQuestions": [
+        "RQ2",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Explicit valid empty matches[].",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Valid zero-finding scan on reliable SBOM."
+      }
+    },
+    {
+      "caseId": "SCN-036",
+      "kind": "CORE",
+      "baseGroupId": "SCN-036",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Malformed Grype report triggers scanner failure handling",
+      "researchQuestions": [
+        "RQ2",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        9
+      ],
+      "mutationDescription": "Corrupted Grype JSON / failed scanner execution.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "FAILED",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "SCANNER_FAILURE_NOT_ZERO_VULNS"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Scanner failure must never be treated as zero vulnerabilities."
+      }
+    },
+    {
+      "caseId": "SCN-037",
+      "kind": "CORE",
+      "baseGroupId": "SCN-037",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "title": "Missing vulnerability database timestamp yields UNKNOWN DB freshness",
+      "researchQuestions": [
+        "RQ2",
+        "RQ3",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        9
+      ],
+      "mutationDescription": "Removed descriptor.db.built from Grype JSON.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Unknown vulnerability DB age reduces assurance confidence."
+      }
+    },
+    {
+      "caseId": "SCN-038",
+      "kind": "CORE",
+      "baseGroupId": "SCN-038",
+      "category": "F_LICENSE_METADATA",
+      "title": "Permissive license (MIT) classified CLEAN",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "All components licensed MIT.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "CLEAN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Permissive license complies with policy."
+      }
+    },
+    {
+      "caseId": "SCN-039",
+      "kind": "CORE",
+      "baseGroupId": "SCN-039",
+      "category": "F_LICENSE_METADATA",
+      "title": "Review-required license (MPL-2.0) escalates to MEDIUM / WARN",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [
+        7
+      ],
+      "mutationDescription": "Set component license to MPL-2.0.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "REVIEW_WARN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Weak copyleft license requires legal review."
+      }
+    },
+    {
+      "caseId": "SCN-040",
+      "kind": "CORE",
+      "baseGroupId": "SCN-040",
+      "category": "F_LICENSE_METADATA",
+      "title": "Restricted strong copyleft license (GPL-3.0) triggers HIGH / BLOCK",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [
+        7
+      ],
+      "mutationDescription": "Set component license to GPL-3.0.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "RESTRICTED"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Restricted strong copyleft license violates policy."
+      }
+    },
+    {
+      "caseId": "SCN-041",
+      "kind": "CORE",
+      "baseGroupId": "SCN-041",
+      "category": "F_LICENSE_METADATA",
+      "title": "Missing / NOASSERTION license classified UNCERTAIN once",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed license from components.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "UNCERTAIN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing license introduces legal uncertainty."
+      }
+    },
+    {
+      "caseId": "SCN-042",
+      "kind": "CORE",
+      "baseGroupId": "SCN-042",
+      "category": "F_LICENSE_METADATA",
+      "title": "SPDX compound expression (MIT AND GPL-3.0) and (MIT OR Apache-2.0) and WITH",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [
+        7
+      ],
+      "mutationDescription": "Combined AND, OR, and WITH SPDX license expressions.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "CLEAN",
+          "RESTRICTED",
+          "UNCERTAIN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "AND expression containing GPL-3.0 triggers restricted policy."
+      }
+    },
+    {
+      "caseId": "SCN-043",
+      "kind": "CORE",
+      "baseGroupId": "SCN-043",
+      "category": "F_LICENSE_METADATA",
+      "title": "Conflicting declared vs concluded licenses in SPDX",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "SPDX package has MIT declared vs MPL-2.0 concluded.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedLicenseStatuses": [
+          "CLEAN",
+          "REVIEW_WARN"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Declared vs concluded conflict requires review."
+      }
+    },
+    {
+      "caseId": "SCN-044",
+      "kind": "CORE",
+      "baseGroupId": "SCN-044",
+      "category": "F_LICENSE_METADATA",
+      "title": "Unsupported external references flagged in metadata analysis",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [
+        3
+      ],
+      "mutationDescription": "Added unsupported external reference.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Clean SBOM metadata with advisory-only note."
+      }
+    },
+    {
+      "caseId": "SCN-045",
+      "kind": "CORE",
+      "baseGroupId": "SCN-045",
+      "category": "F_LICENSE_METADATA",
+      "title": "Conflicting suppliers for identical PURL triggers metadata WARN",
+      "researchQuestions": [
+        "RQ4"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Two SBOMs report different suppliers for identical PURL.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedMetadataCodes": [
+          "METADATA_CONFLICTING_SUPPLIER"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Conflicting supplier metadata flagged for review."
+      }
+    },
+    {
+      "caseId": "SCN-046",
+      "kind": "CORE",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "Comparable generated CycloneDX and SPDX with identical inventories",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Identical component inventories across CDX and SPDX.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Consistent cross-format evidence."
+      }
+    },
+    {
+      "caseId": "SCN-047",
+      "kind": "CORE",
+      "baseGroupId": "SCN-047",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "Matching generated and imported SBOM inventories",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Imported SBOM claims match repo/SHA and inventory.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": [
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Generated and verified-claim imported SBOMs agree."
+      }
+    },
+    {
+      "caseId": "SCN-048",
+      "kind": "CORE",
+      "baseGroupId": "SCN-048",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "Divergent imported vs generated SBOM inventories",
+      "researchQuestions": [
+        "RQ3",
+        "RQ5"
+      ],
+      "mandatoryResearchNotesRefs": [
+        5
+      ],
+      "mutationDescription": "Imported SBOM has completely disjoint component set.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "100% divergence between generated and imported SBOMs."
+      }
+    },
+    {
+      "caseId": "SCN-049",
+      "kind": "CORE",
+      "baseGroupId": "SCN-049",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "Missing repository evidence artifact triggers D5 WARN",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Omitted repo-evidence.json artifact.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing repository evidence reduces cross-source assurance."
+      }
+    },
+    {
+      "caseId": "SCN-046-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "D5 boundary: 9% divergence (9/100)",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Right SBOM adds 9 divergent components over 91 shared (union=100).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "D5 divergence ratio boundary at 9%."
+      }
+    },
+    {
+      "caseId": "SCN-046-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "D5 boundary: 10% divergence (10/100)",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Right SBOM adds 10 divergent components over 90 shared (union=100).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D5 divergence ratio boundary at 10%."
+      }
+    },
+    {
+      "caseId": "SCN-046-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "D5 boundary: 49% divergence (49/100)",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Right SBOM adds 49 divergent components over 51 shared (union=100).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D5 divergence ratio boundary at 49%."
+      }
+    },
+    {
+      "caseId": "SCN-046-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "title": "D5 boundary: 50% divergence (50/100)",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Right SBOM adds 50 divergent components over 50 shared (union=100).",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D5_CONSISTENCY": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "D5 divergence ratio boundary at 50%."
+      }
+    },
+    {
+      "caseId": "SCN-050",
+      "kind": "CORE",
+      "baseGroupId": "SCN-050",
+      "category": "H_PROVENANCE",
+      "title": "Generated SBOM with verified artifact provenance",
+      "researchQuestions": [
+        "RQ3",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "All artifact provenance and SHA-256 flags verified.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D6_PROVENANCE": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Cryptographically verified runner provenance."
+      }
+    },
+    {
+      "caseId": "SCN-051",
+      "kind": "CORE",
+      "baseGroupId": "SCN-051",
+      "category": "H_PROVENANCE",
+      "title": "Imported SBOM with mismatched commit SHA provenance claim",
+      "researchQuestions": [
+        "RQ3",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        5
+      ],
+      "mutationDescription": "Imported SBOM claims wrong commit SHA.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D6_PROVENANCE": "FAIL"
+        },
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Mismatched provenance claim indicates wrong-commit or tampered SBOM."
+      }
+    },
+    {
+      "caseId": "SCN-052",
+      "kind": "CORE",
+      "baseGroupId": "SCN-052",
+      "category": "H_PROVENANCE",
+      "title": "Imported-only SBOM without generated runner evidence",
+      "researchQuestions": [
+        "RQ3",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Unverified external import with no generated SBOM or vuln scan.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D6_PROVENANCE": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "IMPORTED_ONLY_NO_VULN_COVERAGE",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE",
+          "SCANNER_FAILURE_NOT_ZERO_VULNS"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Imported-only SBOM has no verified vulnerability scan coverage."
+      }
+    },
+    {
+      "caseId": "SCN-053",
+      "kind": "CORE",
+      "baseGroupId": "SCN-053",
+      "category": "H_PROVENANCE",
+      "title": "Generated SBOM with unverified runner artifact linkage",
+      "researchQuestions": [
+        "RQ3",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Artifact provenanceVerified flag is false.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D6_PROVENANCE": "FAIL"
+        },
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Unverified artifact provenance must never pass."
+      }
+    },
+    {
+      "caseId": "SCN-054",
+      "kind": "CORE",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "Fresh scan and fresh vulnerability DB (12h)",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Both scan and DB timestamps are 12h old.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Fresh scan and current vulnerability DB."
+      }
+    },
+    {
+      "caseId": "SCN-055",
+      "kind": "CORE",
+      "baseGroupId": "SCN-055",
+      "category": "I_FRESHNESS",
+      "title": "Missing scan completion timestamp triggers D7 FAIL",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Set scanCompletedAt to null.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Missing scan completion timestamp prevents freshness verification."
+      }
+    },
+    {
+      "caseId": "SCN-056",
+      "kind": "CORE",
+      "baseGroupId": "SCN-056",
+      "category": "I_FRESHNESS",
+      "title": "Future vulnerability DB timestamp handled safely",
+      "researchQuestions": [
+        "RQ3"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "vulnDbBuiltAt is after scanCompletedAt.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Negative/zero DB age relative to scan does not falsely penalize."
+      }
+    },
+    {
+      "caseId": "SCN-054-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=167.9h, db=1h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=167.9h, dbAge=1h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "D7 freshness boundary at scan=167.9h, db=1h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=168h, db=1h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=168h, dbAge=1h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D7 freshness boundary at scan=168h, db=1h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=168.1h, db=1h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=168.1h, dbAge=1h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D7 freshness boundary at scan=168.1h, db=1h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=719.9h, db=1h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=719.9h, dbAge=1h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D7 freshness boundary at scan=719.9h, db=1h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B5",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=720h, db=1h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=720h, dbAge=1h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "D7 freshness boundary at scan=720h, db=1h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B6",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=1h, db=167.9h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=1h, dbAge=167.9h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "D7 freshness boundary at scan=1h, db=167.9h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B7",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=1h, db=168h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=1h, dbAge=168h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D7 freshness boundary at scan=1h, db=168h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B8",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=1h, db=719.9h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=1h, dbAge=719.9h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "D7 freshness boundary at scan=1h, db=719.9h."
+      }
+    },
+    {
+      "caseId": "SCN-054-B9",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "title": "D7 boundary: scan=1h, db=720h",
+      "researchQuestions": [
+        "RQ3",
+        "RQ7"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Fixed reference boundary test scanAge=1h, dbAge=720h.",
+      "expectedLayerA": {
+        "dimensionStatuses": {
+          "D7_FRESHNESS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": []
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "D7 freshness boundary at scan=1h, db=720h."
+      }
+    },
+    {
+      "caseId": "SCN-057",
+      "kind": "CORE",
+      "baseGroupId": "SCN-057",
+      "category": "J_ASSURANCE_MATRIX",
+      "title": "HIGH reliability + LOW risk -> PASS (clean matrix cell)",
+      "researchQuestions": [
+        "RQ5",
+        "RQ6",
+        "RQ9"
+      ],
+      "mandatoryResearchNotesRefs": [
+        1
+      ],
+      "mutationDescription": "Clean generated SBOM + zero-finding Grype + verified provenance.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "requiredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PERMIT",
+        "justification": "Clean reliable evidence and low risk."
+      }
+    },
+    {
+      "caseId": "SCN-058",
+      "kind": "CORE",
+      "baseGroupId": "SCN-058",
+      "category": "J_ASSURANCE_MATRIX",
+      "title": "HIGH reliability with minor optional metadata gaps -> WARN",
+      "researchQuestions": [
+        "RQ5",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "Removed optional component SHA-256 hashes while preserving all NTIA minimum elements.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": true,
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "requiredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [
+          "D2_COMPLETENESS"
+        ],
+        "expectedDefectCodes": [
+          "D2_CISA_MISSING_COMPONENT_HASHES"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "REVIEW",
+        "justification": "Missing optional integrity hashes triggers optional metadata warning."
+      }
+    },
+    {
+      "caseId": "SCN-059",
+      "kind": "CORE",
+      "baseGroupId": "SCN-059",
+      "category": "J_ASSURANCE_MATRIX",
+      "title": "HIGH reliability + CRITICAL/HIGH vulnerability -> BLOCK (Invariant 2)",
+      "researchQuestions": [
+        "RQ5",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [
+        2,
+        10
+      ],
+      "mutationDescription": "Reliable SBOM with critical vulnerability.",
+      "expectedLayerA": {
+        "reliabilityTier": "HIGH",
+        "knownRiskLevel": "CRITICAL",
+        "effectiveRiskLevel": "CRITICAL",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": [],
+        "expectedVulnPairs": [
+          "GHSA-xvch-5gv4-984h@minimist@1.2.5"
+        ]
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "High reliability cannot cancel critical vulnerability."
+      }
+    },
+    {
+      "caseId": "SCN-060",
+      "kind": "CORE",
+      "baseGroupId": "SCN-060",
+      "category": "J_ASSURANCE_MATRIX",
+      "title": "Failed scan job with clean SBOM -> BLOCK (Invariant 9)",
+      "researchQuestions": [
+        "RQ5",
+        "RQ6"
+      ],
+      "mandatoryResearchNotesRefs": [],
+      "mutationDescription": "ScanJob status set to FAILED.",
+      "expectedLayerA": {
+        "reliabilityTier": "INVALID",
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "requiredInvariants": [
+          "FAILED_SCAN_NOT_PASS"
+        ]
+      },
+      "expectedLayerB": {
+        "expectedDefectDimensions": [],
+        "expectedDefectCodes": []
+      },
+      "expectedLayerC": {
+        "releaseSafety": "PREVENT",
+        "justification": "Failed scan job must never result in PASS."
+      }
+    }
+  ]
+}

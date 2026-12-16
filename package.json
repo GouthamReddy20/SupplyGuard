@@ -15,11 +15,12 @@
     "dev:backend": "npm run dev --workspace=backend",
     "dev:frontend": "npm run dev --workspace=frontend",
     "build": "npm run build --workspace=backend && npm run build --workspace=frontend",
-    "typecheck": "npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend",
+    "typecheck": "npm run typecheck --workspace=backend && npm run typecheck --workspace=frontend && npx tsc -p experiments/phase12/tsconfig.json --noEmit",
     "lint": "eslint .",
     "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"backend/src/**/*.ts\" \"*.{json,mjs}\"",
     "format:check": "prettier --check \"frontend/src/**/*.{ts,tsx,css}\" \"backend/src/**/*.ts\" \"*.{json,mjs}\"",
-    "test": "npm run test --workspace=backend && npm run test --workspace=frontend"
+    "test": "npm run test --workspace=backend && npm run test --workspace=frontend && npx vitest run experiments/phase12/__tests__/phase12Harness.test.ts",
+    "eval:phase12": "npx tsx experiments/phase12/src/runner.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
