@@ -20,6 +20,8 @@ After signing in, the **Overview Dashboard** displays:
 - **Deduplicated Vulnerability Posture:** Distinct advisories aggregated across current scans.
 - **Recent Scans:** Quick links into each project and scan workspace.
 
+![Portfolio Assurance Overview](screenshots/overview-dashboard.png)
+
 ---
 
 ## 3. Registering a Project & Queueing a Scan (`/projects`)
@@ -44,6 +46,8 @@ Inside a scan workspace, you can collect evidence via the trusted runner or impo
 1. In the **SBOM Explorer / Import** section, upload or paste a **CycloneDX JSON (`1.4–1.6`)** or **SPDX JSON (`2.2–2.3`)** document.
 2. SupplyGuard validates the schema, normalizes components/edges, and records `IMPORTED` provenance. *(Note: Vulnerability matching against Grype requires generated runner artifacts; imported-only scans can still run Quality, License, Metadata, and Assurance evaluation.)*
 
+![Scan Workspace](screenshots/scan-workspace.png)
+
 ---
 
 ## 5. Running Analysis & Viewing Assurance Reports
@@ -55,3 +59,7 @@ Inside a scan workspace, you can collect evidence via the trusted runner or impo
    - **Analyze Metadata** (provenance & repository metadata checks)
 2. Click **Evaluate Assurance** to compute the 7-dimension reliability tier, effective security risk, triggered invariants, rationale codes, and final decision (`PASS`, `WARN`, or `BLOCK`).
 3. Open **History** → **Open Printable Report** (`/scans/:scanId/reports/:decisionId`) to inspect the immutable decision snapshot, print/save as PDF, or export **JSON** and formula-safe **CSV** reports.
+
+![Assurance Report](screenshots/assurance-report.png)
+
+> **Screenshot Note:** The screenshots above were captured from the live hosted frontend (`https://supplyguard-bay.vercel.app`) during Phase 13 browser verification using a temporary synthetic demo project (`Demo-Express-Showcase`, `SBOMs: 0 ingested`). Populated SBOM component/dependency tables and findings pagination views were verified separately via hosted runner E2E API tests and Phase 10 local browser verification.
