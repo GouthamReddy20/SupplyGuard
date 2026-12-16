@@ -149,7 +149,7 @@ describe('Environment configuration & CORS allowlist validation', () => {
   });
 
   it('rejects missing required database or SUPABASE_URL in production', () => {
-    for (const key of ['DATABASE_URL', 'DIRECT_URL', 'SUPABASE_URL'] as const) {
+    for (const key of ['DATABASE_URL', 'SUPABASE_URL'] as const) {
       const env = { ...validProdBase };
       delete env[key];
       expect(() => parseEnv(env)).toThrow(EnvValidationError);
@@ -173,5 +173,20 @@ describe('Environment configuration & CORS allowlist validation', () => {
     expect(() => parseEnv({ PORT: '70000' })).toThrow(EnvValidationError);
     expect(() => parseEnv({ PORT: 'abc' })).toThrow(EnvValidationError);
     expect(() => parseEnv({ NODE_ENV: 'staging' })).toThrow(EnvValidationError);
+  });
+
+  it('validates TRUST_PROXY_HOPS (defaults to 0, allows 0-5, rejects invalid) and allows DIRECT_URL to be omitted in production runtime', () => {
+    expect(parseEnv({}).trustProxyHops).toBe(0);
+    expect(parseEnv({ TRUST_PROXY_HOPS: '1' }).trustProxyHops).toBe(1);
+    expect(() => parseEnv({ TRUST_PROXY_HOPS: '-1' })).toThrow(EnvValidationError);
+    expect(() => parseEnv({ TRUST_PROXY_HOPS: '6' })).toThrow(EnvValidationError);
+    expect(() => parseEnv({ TRUST_PROXY_HOPS: 'true' })).toThrow(EnvValidationError);
+    expect(() => parseEnv({ TRUST_PROXY_HOPS: '1.5' })).toThrow(EnvValidationError);
+
+    const { DIRECT_URL: _omitted, ...prodWithoutDirect } = validProdBase;
+    void _omitted;
+    const parsed = parseEnv(prodWithoutDirect);
+    expect(parsed.directUrl).toBeUndefined();
+    expect(parsed.databaseUrl).toBe(validProdBase.DATABASE_URL);
   });
 });

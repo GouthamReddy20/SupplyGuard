@@ -32,6 +32,31 @@ describe('Phase 11 HTTP Rate Limiting & Resource Protection', () => {
     expect(health.status).toBe(200);
   });
 
+  it('under TRUST_PROXY_HOPS=1 uses rightmost edge IP and blocks forged left-hand X-Forwarded-For bypasses', async () => {
+    const app = createApp({ trustProxyHops: 1 });
+    expect(app.get('trust proxy')).toBe(1);
+
+    for (let i = 0; i < 60; i++) {
+      const r = await request(app)
+        .get('/api/v1/projects')
+        .set('X-Forwarded-For', `10.99.0.${i % 250}, 198.51.100.7`);
+      expect([401, 503]).toContain(r.status);
+    }
+
+    const blocked = await request(app)
+      .get('/api/v1/projects')
+      .set('X-Forwarded-For', '203.0.113.250, 198.51.100.7');
+    expect(blocked.status).toBe(429);
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+    expect(blocked.body.error.code).toBe('RATE_LIMITED');
+
+    // A distinct real edge client IP still has its own quota
+    const otherClient = await request(app)
+      .get('/api/v1/projects')
+      .set('X-Forwarded-For', '198.51.100.8');
+    expect([401, 503]).toContain(otherClient.status);
+  });
+
   it('isolates per-user authenticated quotas (120/min general, 20/min expensive), prevents concurrent burst bypass, and preserves polling', async () => {
     let now = 1_000_000;
     const limiters = createAppRateLimiters({ nowFn: () => now });

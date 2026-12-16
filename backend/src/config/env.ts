@@ -7,6 +7,7 @@ export type NodeEnv = 'development' | 'test' | 'production';
 export interface AppEnv {
   readonly port: number;
   readonly nodeEnv: NodeEnv;
+  readonly trustProxyHops: number;
   readonly corsOrigins: readonly string[];
   readonly databaseUrl?: string;
   readonly directUrl?: string;
@@ -50,6 +51,19 @@ function parsePort(value: string | undefined): number {
   if (!Number.isInteger(parsed) || parsed < 1 || parsed > 65535) {
     throw new EnvValidationError(
       `Invalid PORT "${value}". Expected an integer between 1 and 65535.`,
+    );
+  }
+  return parsed;
+}
+
+function parseTrustProxyHops(value: string | undefined): number {
+  if (value === undefined || value.trim() === '') {
+    return 0;
+  }
+  const parsed = Number(value.trim());
+  if (!Number.isInteger(parsed) || parsed < 0 || parsed > 5) {
+    throw new EnvValidationError(
+      `Invalid TRUST_PROXY_HOPS "${value}". Expected an integer between 0 and 5.`,
     );
   }
   return parsed;
@@ -218,6 +232,7 @@ function parseSupabaseAuthConfig(
 export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
   const nodeEnv = parseNodeEnv(raw.NODE_ENV);
   const port = parsePort(raw.PORT);
+  const trustProxyHops = parseTrustProxyHops(raw.TRUST_PROXY_HOPS);
   const corsOrigins = parseCorsOrigins(raw.CORS_ORIGIN, nodeEnv);
   const isProd = nodeEnv === 'production';
 
@@ -227,7 +242,8 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
     ['postgresql:', 'postgres:'],
     isProd,
   );
-  const directUrl = validateUrl('DIRECT_URL', raw.DIRECT_URL, ['postgresql:', 'postgres:'], isProd);
+  // DIRECT_URL is only used by Prisma CLI migrations, never by the hosted runtime.
+  const directUrl = validateUrl('DIRECT_URL', raw.DIRECT_URL, ['postgresql:', 'postgres:'], false);
   const { supabaseUrl, supabaseJwksUrl, supabaseJwtIssuer } = parseSupabaseAuthConfig(raw, isProd);
 
   const rawRepoId = raw.SUPPLYGUARD_RUNNER_REPO_ID?.trim();
@@ -243,6 +259,7 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
   return {
     port,
     nodeEnv,
+    trustProxyHops,
     corsOrigins,
     databaseUrl,
     directUrl,

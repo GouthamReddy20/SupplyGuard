@@ -1,0 +1,37 @@
+services:
+  - type: web
+    name: supplyguard-backend
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm ci && npm run prisma:generate --workspace=backend && npm run build --workspace=backend && npm run package:runtime
+    startCommand: npm run start --workspace=backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY_HOPS
+        value: "1"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_ARTIFACTS_BUCKET
+        value: supplyguard-artifacts
+      - key: SUPPLYGUARD_RUNNER_OWNER
+        value: GouthamReddy20
+      - key: SUPPLYGUARD_RUNNER_REPO
+        value: supplyguard-runner
+      - key: SUPPLYGUARD_RUNNER_REPO_ID
+        sync: false
+      - key: SUPPLYGUARD_WORKFLOW_ID
+        value: "449478063"
+      - key: SUPPLYGUARD_WORKFLOW_PATH
+        value: .github/workflows/analyze.yml
+      - key: GITHUB_RUNNER_PAT
+        sync: false

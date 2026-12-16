@@ -20,6 +20,7 @@
     "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"backend/src/**/*.ts\" \"*.{json,mjs}\"",
     "format:check": "prettier --check \"frontend/src/**/*.{ts,tsx,css}\" \"backend/src/**/*.ts\" \"*.{json,mjs}\"",
     "test": "npm run test --workspace=backend && npm run test --workspace=frontend && npx vitest run experiments/phase12/__tests__/phase12Harness.test.ts",
+    "package:runtime": "node scripts/package-runtime.mjs",
     "eval:phase12": "npx tsx experiments/phase12/src/runner.ts"
   },
   "devDependencies": {

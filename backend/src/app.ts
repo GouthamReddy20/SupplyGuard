@@ -25,6 +25,7 @@ import type { RunnerDispatchService } from './services/runnerDispatch.service.js
 import type { ScanService } from './services/scan.service.js';
 
 export interface CreateAppOptions {
+  trustProxyHops?: number;
   authMiddleware?: RequestHandler;
   rateLimiters?: AppRateLimiters;
   projectService?: ProjectService;
@@ -39,7 +40,8 @@ export interface CreateAppOptions {
 
 export function createApp(options: CreateAppOptions = {}): Express {
   const app = express();
-  app.set('trust proxy', false);
+  const hops = options.trustProxyHops ?? env.trustProxyHops;
+  app.set('trust proxy', hops === 0 ? false : hops);
 
   const limiters = options.rateLimiters ?? createAppRateLimiters();
   const baseAuth = options.authMiddleware ?? requireAuth;
