@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { evaluateSbomQualityInMemory } from '../services/qualityAnalysis.service.js';
 import {
   evaluateImportedProvenance,
   MAX_JSON_DEPTH,
@@ -190,5 +191,93 @@ describe('sbom.validator', () => {
       { ref: 'dup-ref', target: 'child-ref' },
     ]);
     expect(parsed.rawMetadata.warnings).toContain('Duplicate bom-ref detected: dup-ref');
+  });
+
+  it('validates CycloneDX root-component dependsOn targets (missing, mixed, ambiguous, valid, and non-root) and propagates to quality analysis', () => {
+    for (const specVersion of ['1.4', '1.5', '1.6']) {
+      // 1. Valid root dependencies
+      const validDoc = parseAndValidateSbomBuffer(
+        Buffer.from(
+          JSON.stringify({
+            bomFormat: 'CycloneDX',
+            specVersion,
+            metadata: { component: { 'bom-ref': 'root', name: 'app', version: '1.0.0' } },
+            components: [{ 'bom-ref': 'pkg-a', name: 'pkg-a', version: '1.0.0' }],
+            dependencies: [{ ref: 'root', dependsOn: ['pkg-a'] }],
+          }),
+        ),
+      );
+      expect(validDoc.rawMetadata.unresolvedDependencies).toEqual([]);
+      expect(validDoc.rawMetadata.rootDependencies).toEqual([
+        { ref: 'root', dependsOn: ['pkg-a'] },
+      ]);
+
+      // 2. Missing + mixed valid/unresolved root targets
+      const mixedDoc = parseAndValidateSbomBuffer(
+        Buffer.from(
+          JSON.stringify({
+            bomFormat: 'CycloneDX',
+            specVersion,
+            metadata: { component: { 'bom-ref': 'root', name: 'app', version: '1.0.0' } },
+            components: [{ 'bom-ref': 'pkg-a', name: 'pkg-a', version: '1.0.0' }],
+            dependencies: [{ ref: 'root', dependsOn: ['pkg-a', 'pkg-ghost'] }],
+          }),
+        ),
+      );
+      expect(mixedDoc.rawMetadata.rootDependencies).toEqual([
+        { ref: 'root', dependsOn: ['pkg-a'] },
+      ]);
+      expect(mixedDoc.rawMetadata.unresolvedDependencies).toEqual([
+        { ref: 'root', target: 'pkg-ghost' },
+      ]);
+
+      // 3. Ambiguous root target + non-root unresolved target
+      const ambigDoc = parseAndValidateSbomBuffer(
+        Buffer.from(
+          JSON.stringify({
+            bomFormat: 'CycloneDX',
+            specVersion,
+            metadata: { component: { 'bom-ref': 'root', name: 'app', version: '1.0.0' } },
+            components: [
+              { 'bom-ref': 'dup-pkg', name: 'dup-1', version: '1.0.0' },
+              { 'bom-ref': 'dup-pkg', name: 'dup-2', version: '1.0.0' },
+              { 'bom-ref': 'pkg-b', name: 'pkg-b', version: '1.0.0' },
+            ],
+            dependencies: [
+              { ref: 'root', dependsOn: ['dup-pkg'] },
+              { ref: 'pkg-b', dependsOn: ['missing-child'] },
+            ],
+          }),
+        ),
+      );
+      expect(ambigDoc.rawMetadata.rootDependencies).toEqual([{ ref: 'root', dependsOn: [] }]);
+      expect(ambigDoc.rawMetadata.unresolvedDependencies).toEqual([
+        { ref: 'root', target: 'dup-pkg' },
+        { ref: 'pkg-b', target: 'missing-child' },
+      ]);
+
+      // 4. Quality analysis propagates unresolved root ref into D1_UNRESOLVED_DEPENDENCY_REF (WARN)
+      const q = evaluateSbomQualityInMemory({
+        scanId: 'scan-1',
+        sbomArtifactId: 'sbom-1',
+        format: 'CYCLONEDX',
+        toolName: 'syft',
+        rawMetadata: mixedDoc.rawMetadata,
+        components: mixedDoc.components.map((c, idx) => ({
+          id: `c-${idx}`,
+          bomRef: c.bomRef,
+          name: c.name,
+          version: c.version,
+          purl: c.purl,
+          cpe: c.cpe,
+          supplier: c.supplier,
+          hasHashes: c.hasHashes,
+        })),
+        edges: [],
+      });
+      expect(
+        q.findings.some((f) => f.code === 'D1_UNRESOLVED_DEPENDENCY_REF' && f.severity === 'WARN'),
+      ).toBe(true);
+    }
   });
 });

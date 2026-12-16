@@ -1,0 +1,40 @@
+{
+  "remediationTarget": "backend/src/validators/sbom.validator.ts:221-224",
+  "note": "Original raw-results.json and frozen scenarios.manifest.json preserved untouched.",
+  "originalResult": {
+    "caseId": "SCN-022",
+    "qualityFindingCodes": [
+      "D4_ORPHANED_COMPONENTS"
+    ],
+    "dimensionStatuses": {
+      "D1_VALIDITY": "PASS",
+      "D2_COMPLETENESS": "PASS",
+      "D3_IDENTIFIERS": "PASS",
+      "D4_GRAPH": "PASS",
+      "D5_CONSISTENCY": "PASS",
+      "D6_PROVENANCE": "PASS",
+      "D7_FRESHNESS": "PASS"
+    },
+    "reliabilityTier": "HIGH",
+    "decisionOutcome": "PASS"
+  },
+  "postRemediationResult": {
+    "caseId": "SCN-022",
+    "qualityFindingCodes": [
+      "D1_UNRESOLVED_DEPENDENCY_REF",
+      "D4_UNKNOWN_SCOPE_COMPONENTS"
+    ],
+    "dimensionStatuses": {
+      "D1_VALIDITY": "WARN",
+      "D2_COMPLETENESS": "PASS",
+      "D3_IDENTIFIERS": "PASS",
+      "D4_GRAPH": "UNKNOWN",
+      "D5_CONSISTENCY": "PASS",
+      "D6_PROVENANCE": "PASS",
+      "D7_FRESHNESS": "PASS"
+    },
+    "reliabilityTier": "LOW",
+    "decisionOutcome": "BLOCK",
+    "replayMatches": true
+  }
+}

@@ -219,7 +219,20 @@ function parseCycloneDx(
       : [];
 
     if (rootBomRef && ref === rootBomRef) {
-      rootDependencies.push({ ref, dependsOn });
+      const validRootTargets: string[] = [];
+      for (const target of dependsOn) {
+        if (target === ref) {
+          warnings.push(`Skipped self-referential root dependency: ${ref}`);
+          continue;
+        }
+        if (duplicateBomRefs.has(target) || !seenBomRefs.has(target)) {
+          unresolvedDependencies.push({ ref, target });
+          warnings.push(`Unresolved or ambiguous root dependency target ref: ${target}`);
+          continue;
+        }
+        validRootTargets.push(target);
+      }
+      rootDependencies.push({ ref, dependsOn: validRootTargets });
       continue;
     }
 

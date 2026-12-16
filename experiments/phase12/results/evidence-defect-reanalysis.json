@@ -1,0 +1,1643 @@
+{
+  "methodology": "One-to-one finding-level matching on preserved raw-results.json (INFO findings retained in FP; TN undefined at finding level).",
+  "originalScenarioLevelStrictMetrics": {
+    "tp": 10,
+    "tn": 0,
+    "fp": 52,
+    "fn": 16,
+    "accuracy": {
+      "numerator": 10,
+      "denominator": 78,
+      "percentage": 12.82,
+      "formatted": "10/78 (12.8%)"
+    },
+    "precision": {
+      "numerator": 10,
+      "denominator": 62,
+      "percentage": 16.13,
+      "formatted": "10/62 (16.1%)"
+    },
+    "recall": {
+      "numerator": 10,
+      "denominator": 26,
+      "percentage": 38.46,
+      "formatted": "10/26 (38.5%)"
+    },
+    "f1Score": {
+      "numerator": 20,
+      "denominator": 88,
+      "percentage": 22.73,
+      "formatted": "20/88 (22.7%)"
+    },
+    "falsePositiveRate": {
+      "numerator": 52,
+      "denominator": 52,
+      "percentage": 100,
+      "formatted": "52/52 (100.0%)"
+    },
+    "falseNegativeRate": {
+      "numerator": 16,
+      "denominator": 26,
+      "percentage": 61.54,
+      "formatted": "16/26 (61.5%)"
+    }
+  },
+  "correctedFindingLevelMetrics": {
+    "evaluationUnit": "FINDING_1_TO_1",
+    "totalExpectedDefects": 30,
+    "totalPredictedFindings": 307,
+    "tp": 26,
+    "fp": 281,
+    "fn": 4,
+    "tn": "UNDEFINED (no finite negative finding universe)",
+    "precision": "26/307 (8.5%)",
+    "recall": "26/30 (86.7%)",
+    "f1Score": "52/337 (15.4%)",
+    "conservationChecks": {
+      "tpPlusFnEqualsExpected": true,
+      "tpPlusFpEqualsPredicted": true
+    }
+  },
+  "perCaseRecords": [
+    {
+      "caseId": "SCN-001",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-002",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-003",
+      "expectedCodes": [
+        "INVALID_JSON"
+      ],
+      "actualCodes": [
+        "INVALID_JSON"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "INVALID_JSON",
+          "actual": "INVALID_JSON",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-004",
+      "expectedCodes": [
+        "UNSUPPORTED_SPEC_VERSION"
+      ],
+      "actualCodes": [
+        "UNSUPPORTED_SPEC_VERSION"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "UNSUPPORTED_SPEC_VERSION",
+          "actual": "UNSUPPORTED_SPEC_VERSION",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-005",
+      "expectedCodes": [
+        "D1_EMPTY_COMPONENTS"
+      ],
+      "actualCodes": [
+        "D1_EMPTY_INVENTORY"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D1_EMPTY_COMPONENTS",
+          "actual": "D1_EMPTY_INVENTORY",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-006",
+      "expectedCodes": [
+        "D1_DUPLICATE_BOM_REF"
+      ],
+      "actualCodes": [
+        "D1_DUPLICATE_BOM_REF",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D1_DUPLICATE_BOM_REF",
+          "actual": "D1_DUPLICATE_BOM_REF",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-007",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-008",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_VERSION"
+      ],
+      "actualCodes": [
+        "D2_NTIA_MISSING_VERSION",
+        "D2_NTIA_MISSING_VERSION",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_NTIA_MISSING_VERSION",
+          "actual": "D2_NTIA_MISSING_VERSION",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D2_NTIA_MISSING_VERSION",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-009",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_AUTHOR",
+        "D2_NTIA_MISSING_SUPPLIER"
+      ],
+      "actualCodes": [
+        "D2_NTIA_MISSING_AUTHOR",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_NTIA_MISSING_AUTHOR",
+          "actual": "D2_NTIA_MISSING_AUTHOR",
+          "matchType": "EXACT"
+        },
+        {
+          "expected": "D2_NTIA_MISSING_SUPPLIER",
+          "actual": "D2_NTIA_MISSING_SUPPLIER",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-010",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_UNIQUE_IDENTIFIER",
+        "D3_MISSING_IDENTIFIERS"
+      ],
+      "actualCodes": [
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_NTIA_MISSING_UNIQUE_IDENTIFIER",
+          "actual": "D2_NTIA_MISSING_UNIQUE_ID",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [
+        "D3_MISSING_IDENTIFIERS"
+      ],
+      "unmatchedActualFp": [
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-011",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_DEPENDENCY_RELATIONSHIPS",
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS"
+      ],
+      "actualCodes": [
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "actual": "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [
+        "D2_NTIA_MISSING_DEPENDENCY_RELATIONSHIPS"
+      ],
+      "unmatchedActualFp": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-012",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_TIMESTAMP"
+      ],
+      "actualCodes": [
+        "D2_NTIA_MISSING_TIMESTAMP",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_NTIA_MISSING_TIMESTAMP",
+          "actual": "D2_NTIA_MISSING_TIMESTAMP",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-013",
+      "expectedCodes": [
+        "D2_NTIA_MISSING_TIMESTAMP",
+        "D3_MISSING_IDENTIFIERS"
+      ],
+      "actualCodes": [
+        "D2_NTIA_MISSING_TIMESTAMP",
+        "D2_NTIA_MISSING_AUTHOR",
+        "D2_NTIA_MISSING_VERSION",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D2_CISA_MISSING_HASHES",
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D2_NTIA_MISSING_VERSION",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D2_CISA_MISSING_HASHES",
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_NTIA_MISSING_TIMESTAMP",
+          "actual": "D2_NTIA_MISSING_TIMESTAMP",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [
+        "D3_MISSING_IDENTIFIERS"
+      ],
+      "unmatchedActualFp": [
+        "D2_NTIA_MISSING_AUTHOR",
+        "D2_NTIA_MISSING_VERSION",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D2_CISA_MISSING_HASHES",
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D2_NTIA_MISSING_VERSION",
+        "D2_NTIA_MISSING_SUPPLIER",
+        "D2_CISA_MISSING_HASHES",
+        "D2_NTIA_MISSING_UNIQUE_ID",
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D3_DUPLICATE_CPE",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_DUPLICATE_CPE",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-015",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-016",
+      "expectedCodes": [
+        "D3_MALFORMED_CPE"
+      ],
+      "actualCodes": [
+        "D3_INVALID_CPE_SYNTAX",
+        "D3_INVALID_CPE_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_CPE",
+          "actual": "D3_INVALID_CPE_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_CPE_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-017",
+      "expectedCodes": [
+        "D3_DUPLICATE_PURL"
+      ],
+      "actualCodes": [
+        "D3_DUPLICATE_PURL"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_DUPLICATE_PURL",
+          "actual": "D3_DUPLICATE_PURL",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-018",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014-B1",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014-B2",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014-B3",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014-B4",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-014-B5",
+      "expectedCodes": [
+        "D3_MALFORMED_PURL"
+      ],
+      "actualCodes": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D3_MALFORMED_PURL",
+          "actual": "D3_INVALID_PURL_SYNTAX",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D3_INVALID_PURL_SYNTAX",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-019",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-020",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-021",
+      "expectedCodes": [
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS"
+      ],
+      "actualCodes": [
+        "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "actual": "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-022",
+      "expectedCodes": [
+        "D4_UNRESOLVED_DEPENDENCY_REF"
+      ],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [
+        "D4_UNRESOLVED_DEPENDENCY_REF"
+      ],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-023",
+      "expectedCodes": [
+        "D1_DUPLICATE_BOM_REF"
+      ],
+      "actualCodes": [
+        "D1_DUPLICATE_BOM_REF",
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D1_DUPLICATE_BOM_REF",
+          "actual": "D1_DUPLICATE_BOM_REF",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-024",
+      "expectedCodes": [
+        "D4_DEPENDENCY_CYCLE"
+      ],
+      "actualCodes": [
+        "D4_CYCLE_DETECTED",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_DEPENDENCY_CYCLE",
+          "actual": "D4_CYCLE_DETECTED",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-025",
+      "expectedCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_ORPHANED_COMPONENTS",
+          "actual": "D4_ORPHANED_COMPONENTS",
+          "matchType": "EXACT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-026",
+      "expectedCodes": [
+        "D4_DEPENDENCY_GRAPH_EMPTY"
+      ],
+      "actualCodes": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_DEPENDENCY_GRAPH_EMPTY",
+          "actual": "D4_UNKNOWN_SCOPE_COMPONENTS",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-027",
+      "expectedCodes": [
+        "D4_GRAPH_COMPLETENESS_UNKNOWN"
+      ],
+      "actualCodes": [
+        "D4_UNKNOWN_SCOPE_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D4_GRAPH_COMPLETENESS_UNKNOWN",
+          "actual": "D4_UNKNOWN_SCOPE_COMPONENTS",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": []
+    },
+    {
+      "caseId": "SCN-028",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-029",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-030",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-031",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-032",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-033",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-034",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-035",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-036",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-037",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-038",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-039",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-040",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-041",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-042",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-043",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-044",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-045",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-046",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-047",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-048",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-049",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-046-B1",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-046-B2",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-046-B3",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-046-B4",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-050",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-051",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-052",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-053",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-055",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-056",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B1",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B2",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B3",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B4",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B5",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B6",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B7",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B8",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-054-B9",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-057",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-058",
+      "expectedCodes": [
+        "D2_CISA_MISSING_COMPONENT_HASHES"
+      ],
+      "actualCodes": [
+        "D2_CISA_MISSING_HASHES",
+        "D2_CISA_MISSING_HASHES",
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [
+        {
+          "expected": "D2_CISA_MISSING_COMPONENT_HASHES",
+          "actual": "D2_CISA_MISSING_HASHES",
+          "matchType": "SEMANTIC_EQUIVALENT"
+        }
+      ],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D2_CISA_MISSING_HASHES",
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-059",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    },
+    {
+      "caseId": "SCN-060",
+      "expectedCodes": [],
+      "actualCodes": [
+        "D4_ORPHANED_COMPONENTS"
+      ],
+      "matchedPairs": [],
+      "unmatchedExpectedFn": [],
+      "unmatchedActualFp": [
+        "D4_ORPHANED_COMPONENTS"
+      ]
+    }
+  ]
+}
