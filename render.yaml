@@ -12,7 +12,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: TRUST_PROXY_HOPS
-        value: "1"
+        value: "0"
       - key: CORS_ORIGIN
         sync: false
       - key: DATABASE_URL
