@@ -1,0 +1,6450 @@
+{
+  "group": "local-core",
+  "codebaseRevision": "a9561e4fcb3a1907e2c4d682c6dee1093c07998b",
+  "groundTruthSha256": "8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910",
+  "fixtureTreeSha256": "f5a39e478fb7ba98f68f55c149d7b6ea0f04c79bc47aacc6dfef690c642b16c1",
+  "configSha256": "30c3dc2a4a10400e1d3c2f682dacc15058da72f34cf10679f6ae0c5d21e4a1bf",
+  "completedAt": "2026-12-16T06:38:01.627Z",
+  "results": [
+    {
+      "caseId": "SCN-001",
+      "kind": "CORE",
+      "baseGroupId": "SCN-001",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 24.724
+    },
+    {
+      "caseId": "SCN-002",
+      "kind": "CORE",
+      "baseGroupId": "SCN-002",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 4.587
+    },
+    {
+      "caseId": "SCN-003",
+      "kind": "CORE",
+      "baseGroupId": "SCN-003",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 0,
+        "validationFailedCount": 1,
+        "normalizedComponentCount": 0,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "FAIL",
+          "D2_COMPLETENESS": "FAIL",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "FAIL",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "INVALID",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "STALE_OR_INCOMPLETE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "SCANNER_FAILURE_NOT_ZERO_VULNS",
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "SBOM bad.json failed basic structural validation."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.615
+    },
+    {
+      "caseId": "SCN-004",
+      "kind": "CORE",
+      "baseGroupId": "SCN-004",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 0,
+        "validationFailedCount": 1,
+        "normalizedComponentCount": 0,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "FAIL",
+          "D2_COMPLETENESS": "FAIL",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "FAIL",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "INVALID",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "NONE_OBSERVED",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "STALE_OR_INCOMPLETE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "SCANNER_FAILURE_NOT_ZERO_VULNS",
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "SBOM old.json failed basic structural validation."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.357
+    },
+    {
+      "caseId": "SCN-005",
+      "kind": "CORE",
+      "baseGroupId": "SCN-005",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 0,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D1_EMPTY_INVENTORY"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "WARN",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "UNKNOWN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "SBOM contains zero components."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 5.899
+    },
+    {
+      "caseId": "SCN-006",
+      "kind": "CORE",
+      "baseGroupId": "SCN-006",
+      "category": "A_STRUCTURAL_VALIDITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D1_DUPLICATE_BOM_REF",
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "WARN",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "UNKNOWN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 3.248
+    },
+    {
+      "caseId": "SCN-007",
+      "kind": "CORE",
+      "baseGroupId": "SCN-007",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.187
+    },
+    {
+      "caseId": "SCN-008",
+      "kind": "CORE",
+      "baseGroupId": "SCN-008",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_NTIA_MISSING_VERSION",
+          "D2_NTIA_MISSING_VERSION",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 3.168
+    },
+    {
+      "caseId": "SCN-009",
+      "kind": "CORE",
+      "baseGroupId": "SCN-009",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_NTIA_MISSING_AUTHOR",
+          "D2_NTIA_MISSING_SUPPLIER",
+          "D2_NTIA_MISSING_SUPPLIER",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [
+          "META_MISSING_ORIGINATOR_OR_MANUFACTURER",
+          "META_MISSING_ORIGINATOR_OR_MANUFACTURER"
+        ],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.333
+    },
+    {
+      "caseId": "SCN-010",
+      "kind": "CORE",
+      "baseGroupId": "SCN-010",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_NTIA_MISSING_UNIQUE_ID",
+          "D2_NTIA_MISSING_UNIQUE_ID",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 5.578
+    },
+    {
+      "caseId": "SCN-011",
+      "kind": "CORE",
+      "baseGroupId": "SCN-011",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "FAIL",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 2.105
+    },
+    {
+      "caseId": "SCN-012",
+      "kind": "CORE",
+      "baseGroupId": "SCN-012",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_NTIA_MISSING_TIMESTAMP",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.961
+    },
+    {
+      "caseId": "SCN-013",
+      "kind": "CORE",
+      "baseGroupId": "SCN-013",
+      "category": "B_SBOM_COMPLETENESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_NTIA_MISSING_TIMESTAMP",
+          "D2_NTIA_MISSING_AUTHOR",
+          "D2_NTIA_MISSING_VERSION",
+          "D2_NTIA_MISSING_SUPPLIER",
+          "D2_CISA_MISSING_HASHES",
+          "D2_NTIA_MISSING_UNIQUE_ID",
+          "D2_NTIA_MISSING_VERSION",
+          "D2_NTIA_MISSING_SUPPLIER",
+          "D2_CISA_MISSING_HASHES",
+          "D2_NTIA_MISSING_UNIQUE_ID",
+          "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "WARN",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "FAIL",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 2.119
+    },
+    {
+      "caseId": "SCN-014",
+      "kind": "CORE",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_DUPLICATE_CPE",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 3.135
+    },
+    {
+      "caseId": "SCN-015",
+      "kind": "CORE",
+      "baseGroupId": "SCN-015",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [
+          "META_CONFLICTING_COMPONENT_METADATA"
+        ],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 1.358
+    },
+    {
+      "caseId": "SCN-016",
+      "kind": "CORE",
+      "baseGroupId": "SCN-016",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_CPE_SYNTAX",
+          "D3_INVALID_CPE_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 4.644
+    },
+    {
+      "caseId": "SCN-017",
+      "kind": "CORE",
+      "baseGroupId": "SCN-017",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_DUPLICATE_PURL"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.911
+    },
+    {
+      "caseId": "SCN-018",
+      "kind": "CORE",
+      "baseGroupId": "SCN-018",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 7.746
+    },
+    {
+      "caseId": "SCN-014-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 100,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "WARN",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 11.464
+    },
+    {
+      "caseId": "SCN-014-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 100,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "WARN",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 7.848
+    },
+    {
+      "caseId": "SCN-014-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 100,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "WARN",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 10.108
+    },
+    {
+      "caseId": "SCN-014-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 100,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 6.577
+    },
+    {
+      "caseId": "SCN-014-B5",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-014",
+      "category": "C_IDENTIFIER_QUALITY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 100,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D3_INVALID_PURL_SYNTAX",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "FAIL",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 7.352
+    },
+    {
+      "caseId": "SCN-019",
+      "kind": "CORE",
+      "baseGroupId": "SCN-019",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.841
+    },
+    {
+      "caseId": "SCN-020",
+      "kind": "CORE",
+      "baseGroupId": "SCN-020",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 1,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "GHSA-35jh-r3h4-6jhm"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.18
+    },
+    {
+      "caseId": "SCN-021",
+      "kind": "CORE",
+      "baseGroupId": "SCN-021",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_MISSING_DEPENDENCY_RELATIONSHIPS",
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "FAIL",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.822
+    },
+    {
+      "caseId": "SCN-022",
+      "kind": "CORE",
+      "baseGroupId": "SCN-022",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 0.778
+    },
+    {
+      "caseId": "SCN-023",
+      "kind": "CORE",
+      "baseGroupId": "SCN-023",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D1_DUPLICATE_BOM_REF",
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "WARN",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "UNKNOWN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.827
+    },
+    {
+      "caseId": "SCN-024",
+      "kind": "CORE",
+      "baseGroupId": "SCN-024",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 2,
+        "qualityFindingCodes": [
+          "D4_CYCLE_DETECTED",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "WARN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 1.001
+    },
+    {
+      "caseId": "SCN-025",
+      "kind": "CORE",
+      "baseGroupId": "SCN-025",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.836
+    },
+    {
+      "caseId": "SCN-026",
+      "kind": "CORE",
+      "baseGroupId": "SCN-026",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "UNKNOWN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 0.864
+    },
+    {
+      "caseId": "SCN-027",
+      "kind": "CORE",
+      "baseGroupId": "SCN-027",
+      "category": "D_DEPENDENCY_GRAPH",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_UNKNOWN_SCOPE_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "UNKNOWN",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": false,
+      "elapsedMs": 3.758
+    },
+    {
+      "caseId": "SCN-028",
+      "kind": "CORE",
+      "baseGroupId": "SCN-028",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 2,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "GHSA-35jh-r3h4-6jhm",
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "CRITICAL",
+        "effectiveRiskLevel": "CRITICAL",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 3.078
+    },
+    {
+      "caseId": "SCN-029",
+      "kind": "CORE",
+      "baseGroupId": "SCN-029",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.984
+    },
+    {
+      "caseId": "SCN-030",
+      "kind": "CORE",
+      "baseGroupId": "SCN-030",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 2,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "GHSA-cph5-m8f7-6c5x",
+          "GHSA-4w2v-q235-vp99"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.332
+    },
+    {
+      "caseId": "SCN-031",
+      "kind": "CORE",
+      "baseGroupId": "SCN-031",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 2,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "CVE-2022-24999"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (2 records, highest=HIGH)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.342
+    },
+    {
+      "caseId": "SCN-032",
+      "kind": "CORE",
+      "baseGroupId": "SCN-032",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 4,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 2,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "GHSA-6fc8-4gx4-v693"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [
+          "META_CONFLICTING_COMPONENT_METADATA",
+          "META_CONFLICTING_COMPONENT_METADATA"
+        ],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=HIGH)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.449
+    },
+    {
+      "caseId": "SCN-033",
+      "kind": "CORE",
+      "baseGroupId": "SCN-033",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 1,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "CVE-2024-11111"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "WARN",
+          "rawStatus": "WARN",
+          "reason": "Grype findings evaluated (1 records, highest=MEDIUM)."
+        },
+        "baselineB": {
+          "decision": "WARN",
+          "rawStatus": "WARN",
+          "reason": "Grype findings evaluated (1 records, highest=MEDIUM)."
+        },
+        "secondaryFailOpen": {
+          "decision": "WARN",
+          "rawStatus": "WARN",
+          "reason": "Grype findings evaluated (1 records, highest=MEDIUM)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.125
+    },
+    {
+      "caseId": "SCN-034",
+      "kind": "CORE",
+      "baseGroupId": "SCN-034",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 1,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Grype findings evaluated (1 records, highest=LOW)."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Grype findings evaluated (1 records, highest=LOW)."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Grype findings evaluated (1 records, highest=LOW)."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.048
+    },
+    {
+      "caseId": "SCN-035",
+      "kind": "CORE",
+      "baseGroupId": "SCN-035",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.752
+    },
+    {
+      "caseId": "SCN-036",
+      "kind": "CORE",
+      "baseGroupId": "SCN-036",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "FAILED_RETRY",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "SCANNER_FAILURE_NOT_ZERO_VULNS",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "ERROR",
+          "reason": "Malformed/invalid Grype report (Grype report is not valid JSON.); fail-closed to BLOCK."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "ERROR",
+          "reason": "Malformed/invalid Grype report (Grype report is not valid JSON.); fail-closed to BLOCK."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Illustrative naive fail-open: missing/failed scanner report treated as PASS."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 8.601
+    },
+    {
+      "caseId": "SCN-037",
+      "kind": "CORE",
+      "baseGroupId": "SCN-037",
+      "category": "E_VULNERABILITY_ANALYSIS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.12
+    },
+    {
+      "caseId": "SCN-038",
+      "kind": "CORE",
+      "baseGroupId": "SCN-038",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.03
+    },
+    {
+      "caseId": "SCN-039",
+      "kind": "CORE",
+      "baseGroupId": "SCN-039",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "REVIEW_WARN",
+          "REVIEW_WARN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.954
+    },
+    {
+      "caseId": "SCN-040",
+      "kind": "CORE",
+      "baseGroupId": "SCN-040",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "RESTRICTED",
+          "RESTRICTED"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "HIGH",
+        "effectiveRiskLevel": "HIGH",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.97
+    },
+    {
+      "caseId": "SCN-041",
+      "kind": "CORE",
+      "baseGroupId": "SCN-041",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "UNCERTAIN",
+          "UNCERTAIN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.023
+    },
+    {
+      "caseId": "SCN-042",
+      "kind": "CORE",
+      "baseGroupId": "SCN-042",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "UNCERTAIN",
+          "UNCERTAIN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.221
+    },
+    {
+      "caseId": "SCN-043",
+      "kind": "CORE",
+      "baseGroupId": "SCN-043",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "REVIEW_WARN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.098
+    },
+    {
+      "caseId": "SCN-044",
+      "kind": "CORE",
+      "baseGroupId": "SCN-044",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.049
+    },
+    {
+      "caseId": "SCN-045",
+      "kind": "CORE",
+      "baseGroupId": "SCN-045",
+      "category": "F_LICENSE_METADATA",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 4,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [
+          "META_CONFLICTING_COMPONENT_METADATA",
+          "META_CONFLICTING_COMPONENT_METADATA"
+        ],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 3.848
+    },
+    {
+      "caseId": "SCN-046",
+      "kind": "CORE",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 4,
+        "normalizedEdgeCount": 1,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [
+          "META_CONFLICTING_COMPONENT_METADATA",
+          "META_CONFLICTING_COMPONENT_METADATA"
+        ],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "MEDIUM",
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.863
+    },
+    {
+      "caseId": "SCN-047",
+      "kind": "CORE",
+      "baseGroupId": "SCN-047",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 4,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "STALE_OR_INCOMPLETE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.992
+    },
+    {
+      "caseId": "SCN-048",
+      "kind": "CORE",
+      "baseGroupId": "SCN-048",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 3,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "FAIL",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "STALE_OR_INCOMPLETE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.357
+    },
+    {
+      "caseId": "SCN-049",
+      "kind": "CORE",
+      "baseGroupId": "SCN-049",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.967
+    },
+    {
+      "caseId": "SCN-046-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 191,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 15.828
+    },
+    {
+      "caseId": "SCN-046-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 190,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "WARN",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 12.938
+    },
+    {
+      "caseId": "SCN-046-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 151,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "WARN",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 10.476
+    },
+    {
+      "caseId": "SCN-046-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-046",
+      "category": "G_EVIDENCE_CONSISTENCY",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 150,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "FAIL",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 13.866
+    },
+    {
+      "caseId": "SCN-050",
+      "kind": "CORE",
+      "baseGroupId": "SCN-050",
+      "category": "H_PROVENANCE",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.881
+    },
+    {
+      "caseId": "SCN-051",
+      "kind": "CORE",
+      "baseGroupId": "SCN-051",
+      "category": "H_PROVENANCE",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 2,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 4,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN",
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "FAIL",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "INVALID",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "STALE_OR_INCOMPLETE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 5.923
+    },
+    {
+      "caseId": "SCN-052",
+      "kind": "CORE",
+      "baseGroupId": "SCN-052",
+      "category": "H_PROVENANCE",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "FAIL",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "INVALID",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "UNKNOWN",
+        "coverageStatus": "IMPORTED_ONLY_NO_VULN_COVERAGE",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "SCANNER_FAILURE_NOT_ZERO_VULNS",
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "GENERATED_AND_IMPORTED_SBOMS_DISTINGUISHABLE",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 2.054
+    },
+    {
+      "caseId": "SCN-053",
+      "kind": "CORE",
+      "baseGroupId": "SCN-053",
+      "category": "H_PROVENANCE",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "FAIL",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "INVALID",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "INVALID_OR_UNSUPPORTED_SBOM_BLOCKED",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.702
+    },
+    {
+      "caseId": "SCN-054",
+      "kind": "CORE",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.545
+    },
+    {
+      "caseId": "SCN-055",
+      "kind": "CORE",
+      "baseGroupId": "SCN-055",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.964
+    },
+    {
+      "caseId": "SCN-056",
+      "kind": "CORE",
+      "baseGroupId": "SCN-056",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "UNKNOWN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "NO_FABRICATED_EVIDENCE_OR_EDGES"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.504
+    },
+    {
+      "caseId": "SCN-054-B1",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.545
+    },
+    {
+      "caseId": "SCN-054-B2",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 4.734
+    },
+    {
+      "caseId": "SCN-054-B3",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.694
+    },
+    {
+      "caseId": "SCN-054-B4",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.096
+    },
+    {
+      "caseId": "SCN-054-B5",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.149
+    },
+    {
+      "caseId": "SCN-054-B6",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.109
+    },
+    {
+      "caseId": "SCN-054-B7",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.285
+    },
+    {
+      "caseId": "SCN-054-B8",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "WARN"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.546
+    },
+    {
+      "caseId": "SCN-054-B9",
+      "kind": "PARAMETERIZED",
+      "baseGroupId": "SCN-054",
+      "category": "I_FRESHNESS",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "FAIL"
+        },
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "CLEAN_SCAN_CANNOT_COMPENSATE_INCOMPLETE_SBOM",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.031
+    },
+    {
+      "caseId": "SCN-057",
+      "kind": "CORE",
+      "baseGroupId": "SCN-057",
+      "category": "J_ASSURANCE_MATRIX",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "PASS",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 0.971
+    },
+    {
+      "caseId": "SCN-058",
+      "kind": "CORE",
+      "baseGroupId": "SCN-058",
+      "category": "J_ASSURANCE_MATRIX",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D2_CISA_MISSING_HASHES",
+          "D2_CISA_MISSING_HASHES",
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": true,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "WARN",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": false,
+      "elapsedMs": 0.928
+    },
+    {
+      "caseId": "SCN-059",
+      "kind": "CORE",
+      "baseGroupId": "SCN-059",
+      "category": "J_ASSURANCE_MATRIX",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 1,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [
+          "GHSA-xvch-5gv4-984h"
+        ],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "PASS",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "HIGH",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "CRITICAL",
+        "effectiveRiskLevel": "CRITICAL",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "HIGH_RELIABILITY_CANNOT_CANCEL_SERIOUS_VULN",
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "COMPLETED_SCAN_MAY_BLOCK"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=CRITICAL)."
+        },
+        "baselineB": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=CRITICAL)."
+        },
+        "secondaryFailOpen": {
+          "decision": "BLOCK",
+          "rawStatus": "BLOCK",
+          "reason": "Grype findings evaluated (1 records, highest=CRITICAL)."
+        }
+      },
+      "layerAMatch": true,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.371
+    },
+    {
+      "caseId": "SCN-060",
+      "kind": "CORE",
+      "baseGroupId": "SCN-060",
+      "category": "J_ASSURANCE_MATRIX",
+      "status": "SUCCEEDED",
+      "layers": {
+        "validationPassedCount": 1,
+        "validationFailedCount": 0,
+        "normalizedComponentCount": 2,
+        "normalizedEdgeCount": 0,
+        "qualityFindingCodes": [
+          "D4_ORPHANED_COMPONENTS"
+        ],
+        "vulnMatchedCount": 0,
+        "vulnUnmatchedCount": 0,
+        "vulnMatchedAdvisories": [],
+        "licenseStatuses": [
+          "CLEAN",
+          "CLEAN"
+        ],
+        "metadataCodes": [],
+        "dimensionStatuses": {
+          "D1_VALIDITY": "PASS",
+          "D2_COMPLETENESS": "PASS",
+          "D3_IDENTIFIERS": "PASS",
+          "D4_GRAPH": "PASS",
+          "D5_CONSISTENCY": "PASS",
+          "D6_PROVENANCE": "WARN",
+          "D7_FRESHNESS": "PASS"
+        },
+        "reliabilityTier": "MEDIUM",
+        "hasOptionalMetadataGaps": false,
+        "knownRiskLevel": "LOW",
+        "effectiveRiskLevel": "LOW",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "decisionOutcome": "BLOCK",
+        "triggeredInvariants": [
+          "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+          "FAILED_SCAN_NOT_PASS"
+        ],
+        "replayMatches": true
+      },
+      "baselines": {
+        "baselineA": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "baselineB": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        },
+        "secondaryFailOpen": {
+          "decision": "PASS",
+          "rawStatus": "PASS",
+          "reason": "Valid zero-finding Grype report."
+        }
+      },
+      "layerAMatch": false,
+      "layerBDefectMatch": true,
+      "elapsedMs": 1.039
+    }
+  ]
+}

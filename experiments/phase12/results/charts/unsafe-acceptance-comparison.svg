@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="244" viewBox="0 0 640 244">
+  <rect width="100%" height="100%" fill="#ffffff" stroke="#e2e8f0"/>
+  <text x="16" y="28" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Unsafe Acceptance Rate (False PASS / Should-Not-PASS, Lower is Better)</text>
+  
+  <text x="16" y="66" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e293b">SupplyGuard (policy_v2)</text>
+  <rect x="210" y="48" width="310" height="24" rx="4" fill="#f1f5f9"/>
+  <rect x="210" y="48" width="21.8" height="24" rx="4" fill="#0f766e"/>
+  <text x="532" y="65" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f172a">4/57 (7.0%)</text>
+
+  <text x="16" y="112" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e293b">Baseline B (Vuln + Basic SBOM)</text>
+  <rect x="210" y="94" width="310" height="24" rx="4" fill="#f1f5f9"/>
+  <rect x="210" y="94" width="250.2" height="24" rx="4" fill="#2563eb"/>
+  <text x="532" y="111" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f172a">46/57 (80.7%)</text>
+
+  <text x="16" y="158" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e293b">Baseline A (Fail-Closed Vuln)</text>
+  <rect x="210" y="140" width="310" height="24" rx="4" fill="#f1f5f9"/>
+  <rect x="210" y="140" width="266.5" height="24" rx="4" fill="#d97706"/>
+  <text x="532" y="157" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f172a">49/57 (86.0%)</text>
+
+  <text x="16" y="204" font-family="Segoe UI, Arial, sans-serif" font-size="13" fill="#1e293b">Secondary (Naive Fail-Open)</text>
+  <rect x="210" y="186" width="310" height="24" rx="4" fill="#f1f5f9"/>
+  <rect x="210" y="186" width="271.9" height="24" rx="4" fill="#dc2626"/>
+  <text x="532" y="203" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="600" fill="#0f172a">50/57 (87.7%)</text>
+</svg>

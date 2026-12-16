@@ -1,0 +1,83 @@
+{
+  "groundTruthSha256": "8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910",
+  "fixtureTreeSha256": "f5a39e478fb7ba98f68f55c149d7b6ea0f04c79bc47aacc6dfef690c642b16c1",
+  "configSha256": "30c3dc2a4a10400e1d3c2f682dacc15058da72f34cf10679f6ae0c5d21e4a1bf",
+  "codebaseRevision": "a9561e4fcb3a1907e2c4d682c6dee1093c07998b",
+  "data": {
+    "mode": "live-pass",
+    "dispatchesUsedTotal": 1,
+    "dispatchBudgetRemaining": 2,
+    "runs": [
+      {
+        "label": "live-pass-attempt",
+        "targetRepo": "octocat/Hello-World",
+        "targetRef": "master",
+        "resolvedCommitSha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+        "workflowRunId": "49736900521",
+        "status": "SUCCEEDED",
+        "queueAndDispatchMs": 131483,
+        "runnerSteps": {
+          "baselineScanStepProxyMs": 84000,
+          "syftCdxMs": 4000,
+          "syftSpdxMs": 2000,
+          "grypeMs": 80000,
+          "collectorMs": 0,
+          "manifestMs": 0,
+          "uploadMs": 1000,
+          "additionalRunnerOverheadMs": 3000,
+          "totalRunnerExecMs": 97000
+        },
+        "reconcileIngestionMs": 6556,
+        "sbomIngestMs": 6567,
+        "qualityMs": 5756,
+        "vulnMs": 4549,
+        "licenseMs": 3648,
+        "metadataMs": 3980,
+        "assuranceMs": 21234,
+        "endToEndMs": 188610,
+        "provenanceAllVerified": true,
+        "artifactCount": 5,
+        "assuranceOutcome": "BLOCK",
+        "reliabilityTier": "LOW",
+        "hasOptionalMetadataGaps": false,
+        "effectiveRiskLevel": "MEDIUM",
+        "coverageStatus": "COMPLETE_CURRENT",
+        "triggeredInvariants": [
+          {
+            "code": "INV_MISSING_REQUIRED_EVIDENCE",
+            "name": "MISSING_REQUIRED_EVIDENCE_NOT_CLEAN",
+            "message": "Missing or stale required evidence prevents a clean PASS outcome.",
+            "outcome": "BLOCK"
+          },
+          {
+            "code": "INV_EXPLAINABLE_POLICY_PROVENANCE",
+            "name": "EXPLAINABLE_FINDINGS_AND_POLICY_VERSION",
+            "message": "Evaluated deterministically under policy_v1 (f65586c6ebdc).",
+            "outcome": "PASS"
+          },
+          {
+            "code": "INV_NO_FABRICATED_EVIDENCE",
+            "name": "NO_FABRICATED_EVIDENCE_OR_EDGES",
+            "message": "Unresolved graph edges, unmatched scanner findings, or license/freshness uncertainty preserved.",
+            "outcome": "WARN"
+          },
+          {
+            "code": "INV_COMPLETED_SCAN_BLOCKED",
+            "name": "COMPLETED_SCAN_MAY_BLOCK",
+            "message": "A completed runner scan is blocked due to security risk or evidence reliability defects.",
+            "outcome": "BLOCK"
+          }
+        ]
+      }
+    ],
+    "cleanupVerified": {
+      "cleanOk": true,
+      "leftoverAuth": 0,
+      "remDbUsers": 0,
+      "remProjects": 0,
+      "remScans": 0,
+      "remStorage": 0,
+      "teamTaskManagerIntact": true
+    }
+  }
+}

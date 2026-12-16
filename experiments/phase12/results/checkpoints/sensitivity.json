@@ -1,0 +1,543 @@
+{
+  "groundTruthSha256": "8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910",
+  "fixtureTreeSha256": "f5a39e478fb7ba98f68f55c149d7b6ea0f04c79bc47aacc6dfef690c642b16c1",
+  "configSha256": "30c3dc2a4a10400e1d3c2f682dacc15058da72f34cf10679f6ae0c5d21e4a1bf",
+  "codebaseRevision": "a9561e4fcb3a1907e2c4d682c6dee1093c07998b",
+  "data": {
+    "splitMeta": {
+      "seed": 20261216,
+      "algorithm": "GROUPED_BASE_FIXTURE_MULBERRY32_50_50",
+      "calibrationGroupCount": 30,
+      "heldOutGroupCount": 30,
+      "calibrationCaseCount": 30,
+      "heldOutCaseCount": 48,
+      "calibrationGroupIds": [
+        "SCN-002",
+        "SCN-003",
+        "SCN-007",
+        "SCN-009",
+        "SCN-012",
+        "SCN-016",
+        "SCN-017",
+        "SCN-018",
+        "SCN-023",
+        "SCN-024",
+        "SCN-025",
+        "SCN-026",
+        "SCN-028",
+        "SCN-029",
+        "SCN-030",
+        "SCN-031",
+        "SCN-032",
+        "SCN-033",
+        "SCN-034",
+        "SCN-035",
+        "SCN-036",
+        "SCN-037",
+        "SCN-038",
+        "SCN-040",
+        "SCN-045",
+        "SCN-047",
+        "SCN-049",
+        "SCN-050",
+        "SCN-055",
+        "SCN-056"
+      ],
+      "heldOutGroupIds": [
+        "SCN-001",
+        "SCN-004",
+        "SCN-005",
+        "SCN-006",
+        "SCN-008",
+        "SCN-010",
+        "SCN-011",
+        "SCN-013",
+        "SCN-014",
+        "SCN-015",
+        "SCN-019",
+        "SCN-020",
+        "SCN-021",
+        "SCN-022",
+        "SCN-027",
+        "SCN-039",
+        "SCN-041",
+        "SCN-042",
+        "SCN-043",
+        "SCN-044",
+        "SCN-046",
+        "SCN-048",
+        "SCN-051",
+        "SCN-052",
+        "SCN-053",
+        "SCN-054",
+        "SCN-057",
+        "SCN-058",
+        "SCN-059",
+        "SCN-060"
+      ]
+    },
+    "points": [
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.1,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.1,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.2,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.2,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.3,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.warnMissingOrMalformedRatio",
+        "candidateValue": 0.3,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.4,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.4,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "39/48 (81.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "5/30 (16.7%)",
+        "thresholdStability": "47/48 (97.9%)",
+        "flippedCaseIds": [
+          "SCN-014-B3"
+        ]
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.5,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.5,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.6,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "21/30 (70.0%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "3/22 (13.6%)",
+        "thresholdStability": "29/30 (96.7%)",
+        "flippedCaseIds": [
+          "SCN-017"
+        ]
+      },
+      {
+        "parameter": "d3.blockMissingOrMalformedRatio",
+        "candidateValue": 0.6,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "38/48 (79.2%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "3/30 (10.0%)",
+        "thresholdStability": "45/48 (93.8%)",
+        "flippedCaseIds": [
+          "SCN-014",
+          "SCN-014-B4",
+          "SCN-014-B5"
+        ]
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.05,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.05,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "39/48 (81.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "47/48 (97.9%)",
+        "flippedCaseIds": [
+          "SCN-046-B1"
+        ]
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.1,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.1,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.2,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.warnDivergenceRatio",
+        "candidateValue": 0.2,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "39/48 (81.3%)",
+        "unsafeAcceptanceRate": "2/38 (5.3%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "47/48 (97.9%)",
+        "flippedCaseIds": [
+          "SCN-046-B2"
+        ]
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.4,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.4,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "39/48 (81.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "5/30 (16.7%)",
+        "thresholdStability": "47/48 (97.9%)",
+        "flippedCaseIds": [
+          "SCN-046-B3"
+        ]
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.5,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.5,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.6,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "d5.blockDivergenceRatio",
+        "candidateValue": 0.6,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "39/48 (81.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "47/48 (97.9%)",
+        "flippedCaseIds": [
+          "SCN-046-B4"
+        ]
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 72,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 72,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "38/48 (79.2%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "46/48 (95.8%)",
+        "flippedCaseIds": [
+          "SCN-054-B1",
+          "SCN-054-B6"
+        ]
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 168,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 168,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 336,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.warnHours",
+        "candidateValue": 336,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "37/48 (77.1%)",
+        "unsafeAcceptanceRate": "4/38 (10.5%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "45/48 (93.8%)",
+        "flippedCaseIds": [
+          "SCN-054-B2",
+          "SCN-054-B3",
+          "SCN-054-B7"
+        ]
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 360,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 360,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "38/48 (79.2%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "6/30 (20.0%)",
+        "thresholdStability": "46/48 (95.8%)",
+        "flippedCaseIds": [
+          "SCN-054-B4",
+          "SCN-054-B8"
+        ]
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 720,
+        "isProductionDefault": true,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 720,
+        "isProductionDefault": true,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "40/48 (83.3%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "48/48 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 1440,
+        "isProductionDefault": false,
+        "subset": "CALIBRATION",
+        "caseCount": 30,
+        "decisionAgreement": "20/30 (66.7%)",
+        "unsafeAcceptanceRate": "3/19 (15.8%)",
+        "overBlockingRate": "4/22 (18.2%)",
+        "thresholdStability": "30/30 (100.0%)",
+        "flippedCaseIds": []
+      },
+      {
+        "parameter": "freshness.blockHours",
+        "candidateValue": 1440,
+        "isProductionDefault": false,
+        "subset": "HELD_OUT",
+        "caseCount": 48,
+        "decisionAgreement": "38/48 (79.2%)",
+        "unsafeAcceptanceRate": "1/38 (2.6%)",
+        "overBlockingRate": "4/30 (13.3%)",
+        "thresholdStability": "46/48 (95.8%)",
+        "flippedCaseIds": [
+          "SCN-054-B5",
+          "SCN-054-B9"
+        ]
+      }
+    ]
+  }
+}

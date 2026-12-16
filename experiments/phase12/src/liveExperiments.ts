@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 import request from 'supertest';
 import { createApp } from '../../../backend/src/app.js';
 import { prisma } from '../../../backend/src/lib/prisma.js';
-import { EXPRESS_COMMIT_SHA, EXPRESS_REPO } from './fixtures.js';
+import { EXPRESS_REPO } from './fixtures.js';
 
 export const MAX_PHASE12_LIVE_DISPATCHES = 3;
 const BUCKET = process.env.SUPABASE_STORAGE_BUCKET || 'supplyguard-artifacts';
@@ -155,11 +155,8 @@ export async function runLiveExperimentGroup(mode: 'live-pass' | 'live-ci-overhe
   const runs: LiveRunRecord[] = [];
   const targets =
     mode === 'live-pass'
-      ? [{ label: 'live-pass-attempt', repo: 'GouthamReddy20/SupplyGuard', ref: 'main' }]
-      : [
-          { label: 'ci-overhead-run-1', repo: EXPRESS_REPO, ref: 'master' },
-          { label: 'ci-overhead-run-2', repo: EXPRESS_REPO, ref: 'master' },
-        ];
+      ? [{ label: 'live-pass-attempt', repo: 'octocat/Hello-World', ref: 'master' }]
+      : [{ label: 'ci-overhead-run-2', repo: EXPRESS_REPO, ref: 'master' }];
 
   const app = createApp();
   const createdStorageInThisRun: string[] = [];

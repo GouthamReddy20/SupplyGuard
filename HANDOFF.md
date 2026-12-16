@@ -1,6 +1,6 @@
 # SupplyGuard — Phase Handoff & Review Summary
 
-**Current Status:** Phase 11 Completed & Validated — **Ready for Phase 12 Authorization**  
+**Current Status:** Phase 12 Completed & Validated — **Ready for Phase 13 Authorization**  
 **Workspace:** `C:\Users\Admin\OneDrive\Desktop\Goutham-DevsecOps` (`GouthamReddy20/SupplyGuard`, branch `main`)
 
 ---
@@ -55,8 +55,12 @@
    - **Security Hardening:** Implemented `backend/src/middleware/rateLimit.ts` (`BoundedRateLimitStore` max `10,000` buckets, `60/min` unauth IP, `120/min` auth general, `20/min` auth expensive, `trust proxy = false`, `429` + `Retry-After`, single-process in-memory limit documented for Phase 13); implemented `CurrentnessSemaphore` (`10` active, `25` queued, `5s` `REPO_EVIDENCE` download timeout, `AbortSignal` cleanup, `CURRENTNESS_CHECK_UNAVAILABLE`) in `assurance.service.ts` and `dashboard.service.ts`; fixed `errorHandler.ts` to return `413 PAYLOAD_TOO_LARGE` instead of `500` on `entity.too.large`.
    - **Automated & Live Verification:** Added `phase11AuthzMatrix.test.ts`, `phase11Security.test.ts`, `phase11InputSecurity.test.ts`, `phase11Concurrency.test.ts`, and `phase11FrontendSecurity.test.tsx`; verified fresh live GH Actions E2E (`expressjs/express` @ `master`), live Account A/B `404` isolation across all 29 resource-scoped endpoints, PostgreSQL RLS (`17` tables) & `PUBLIC`/`anon` zero-grant checks, atomic DB rollback, 50-project `dashboard/overview` latency (`5.3s`), and manifest cleanup (`0` leftover test rows/accounts, `c8f8a946-5038-4e1c-b370-b07f73d078b6` intact). Documented 4 Prisma `6.19.3` CLI `npm audit` advisories as an approved Phase 13 deferral (`prisma@7` major upgrade out of scope).
 
+10. **Phase 12 (Controlled Experiments & Evaluation — Completed & Validated):**
+    - **Experimental Harness (`experiments/phase12/`):** Frozen at `a9561e4` (`groundTruthSha256: 8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910`), executing actual production validators/analyzers/assurance (`matchRecordInSbom` exported behavior-preservingly) across `60` core + `18` parameterized = `78` distinct cases and `U_vuln` (`10` pos / `10` neg / `3` ambiguous).
+    - **Measured Results:** `78/78 (100.0%)` deterministic replay; Layer A policy conformance `59/78 (75.6%)`; Layer C independent release-safety accuracy `60/78 (76.9%)` and unsafe acceptance `4/57 (7.0%)` vs. Baseline B `32/78 (41.0%)` / `46/57 (80.7%)` and Baseline A `29/78 (37.2%)` / `49/57 (86.0%)`; vuln matching `10/10 (100.0%)`; local median CPU `1.97 ms` (small) / `4.33 ms` (medium) / `22.33 ms` (large); `3` bounded live GH dispatches (`49736900521`, `49737879619`, `3s` runner overhead over `84s` scan-step proxy, `cleanOk: true`, `c8f8a946-...` intact). Live `HIGH`-reliability `PASS` remains a documented limitation; `d3.warnMissingOrMalformedRatio` (`0.20`) shadowing by `hasWarnFinding` documented in sensitivity findings.
+
 ---
 
 ## 3. Next Recommended Step
 
-Begin **Phase 12: Controlled Experiments and Evaluation** upon project-owner authorization.
+Begin **Phase 13: Deployment and Final Documentation** upon project-owner authorization.

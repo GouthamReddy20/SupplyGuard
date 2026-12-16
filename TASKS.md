@@ -15,8 +15,8 @@
 - [x] **Phase 8:** Vulnerability, license and metadata analysis *(Completed & Closed — `393ed11`, `70aa477`)*
 - [x] **Phase 9:** Evidence reliability and assurance engine *(Completed & Closed — `472e5fb`)*
 - [x] **Phase 10:** Frontend dashboard and reports *(Completed & Closed — `f9d0fbb`)*
-- [x] **Phase 11:** Integration and security testing *(Completed & Validated)*
-- [ ] **Phase 12:** Controlled experiments and evaluation
+- [x] **Phase 11:** Integration and security testing *(Completed & Closed — `ab59811`)*
+- [x] **Phase 12:** Controlled experiments and evaluation *(Completed & Validated)*
 - [ ] **Phase 13:** Deployment and final documentation
 - [ ] **Phase 14:** Optional extensions
 
@@ -74,6 +74,6 @@
 - **Phase 9:** Implement independent Evidence Reliability assessor, Security Risk assessor, and explainable Assurance Engine (`PASS` / `WARN` / `BLOCK` + policy versioning + all 10 invariants).
 - **Phase 10:** Build dashboard UI for project intake, scan lifecycle monitoring, findings, evidence reliability vs. security risk breakdown, SBOM comparison, and reports.
 - **Phase 11 (Completed & Validated):** Pinned `jsdom@29.1.1` for deterministic `npm ci` without workarounds (`Node >= 22.13.0`); added bounded in-memory HTTP rate limiting (`rateLimit.ts`), global `CurrentnessSemaphore` (`assurance.service.ts` + `dashboard.service.ts`), and `413 PAYLOAD_TOO_LARGE` error handling (`errorHandler.ts`); added automated Phase 11 security/authz/input/concurrency/frontend suites; executed live GH Actions E2E, Account A/B 29-endpoint `404` isolation, PostgreSQL RLS (`17` tables) & rollback, 50-project dashboard latency (`5.3s`), and manifest cleanup; documented Security Verification Matrix & Findings Register in `TECHNICAL_DESIGN.md` (with 4 Prisma CLI `npm audit` advisories deferred to Phase 13).
-- **Phase 12:** Run controlled experiments across all 10 required scenarios, compare Baselines A & B vs. Proposed approach, and record verified metrics.
+- **Phase 12 (Completed & Validated):** Implemented `experiments/phase12/` (`60` core + `18` parameterized = `78` distinct cases, frozen 3-layer ground truth at `a9561e4`, Primary Baselines A/B + Secondary Fail-Open, OFAT sensitivity with grouped 50/50 split, local CPU perf, 3 bounded live GH dispatches `49736900521` & `49737879619`, SVG charts, CSV/JSON/Markdown deliverables); observed SupplyGuard unsafe acceptance `4/57 (7.0%)` vs. Baseline B `46/57 (80.7%)` & Baseline A `49/57 (86.0%)`, `78/78` replay determinism, and `4/4` harness unit tests (`194/194` total).
 - **Phase 13:** Deploy Frontend (Vercel), Backend (Render), Database (Supabase), and finalize capstone documentation/reproducibility package.
 - **Phase 14:** Optional extensions (e.g., GitHub App private repos, commit checks/PR blocking, ZIP uploads) only if approved.

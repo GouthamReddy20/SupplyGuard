@@ -1,0 +1,108 @@
+{
+  "groundTruthSha256": "8791b92471a7e424e2153170d6cf7c31bb3234074bf2af87fdf9b405f806d910",
+  "fixtureTreeSha256": "f5a39e478fb7ba98f68f55c149d7b6ea0f04c79bc47aacc6dfef690c642b16c1",
+  "configSha256": "30c3dc2a4a10400e1d3c2f682dacc15058da72f34cf10679f6ae0c5d21e4a1bf",
+  "codebaseRevision": "a9561e4fcb3a1907e2c4d682c6dee1093c07998b",
+  "data": {
+    "environment": {
+      "nodeVersion": "v22.19.0",
+      "platform": "win32",
+      "arch": "x64",
+      "cpuModel": "Intel(R) Core(TM) i5-4300U CPU @ 1.90GHz",
+      "cpuCount": 4,
+      "totalMemoryGb": 7.69
+    },
+    "tiers": [
+      {
+        "tier": "SMALL",
+        "componentCount": 6,
+        "edgeCount": 5,
+        "warmupExcluded": true,
+        "repetitions": 10,
+        "supplyguardTotalMs": {
+          "count": 10,
+          "median": 1.972,
+          "min": 0.994,
+          "max": 5.444,
+          "iqr": 1.042
+        },
+        "baselineAMs": {
+          "count": 10,
+          "median": 0.058,
+          "min": 0.033,
+          "max": 0.097,
+          "iqr": 0.027
+        },
+        "baselineBMs": {
+          "count": 10,
+          "median": 0.313,
+          "min": 0.228,
+          "max": 1.11,
+          "iqr": 0.119
+        },
+        "overheadOverBaselineAMs": 1.914,
+        "overheadOverBaselineBMs": 1.659
+      },
+      {
+        "tier": "MEDIUM",
+        "componentCount": 100,
+        "edgeCount": 99,
+        "warmupExcluded": true,
+        "repetitions": 10,
+        "supplyguardTotalMs": {
+          "count": 10,
+          "median": 4.331,
+          "min": 3.448,
+          "max": 13.221,
+          "iqr": 2.612
+        },
+        "baselineAMs": {
+          "count": 10,
+          "median": 0.13,
+          "min": 0.106,
+          "max": 4.136,
+          "iqr": 0.025
+        },
+        "baselineBMs": {
+          "count": 10,
+          "median": 1.346,
+          "min": 1.204,
+          "max": 3.772,
+          "iqr": 0.294
+        },
+        "overheadOverBaselineAMs": 4.201,
+        "overheadOverBaselineBMs": 2.985
+      },
+      {
+        "tier": "LARGE",
+        "componentCount": 500,
+        "edgeCount": 499,
+        "warmupExcluded": true,
+        "repetitions": 10,
+        "supplyguardTotalMs": {
+          "count": 10,
+          "median": 22.333,
+          "min": 14.737,
+          "max": 62.889,
+          "iqr": 11.338
+        },
+        "baselineAMs": {
+          "count": 10,
+          "median": 0.204,
+          "min": 0.115,
+          "max": 0.234,
+          "iqr": 0.029
+        },
+        "baselineBMs": {
+          "count": 10,
+          "median": 13.462,
+          "min": 5.844,
+          "max": 37.525,
+          "iqr": 7.249
+        },
+        "overheadOverBaselineAMs": 22.129,
+        "overheadOverBaselineBMs": 8.871
+      }
+    ]
+  }
+}
